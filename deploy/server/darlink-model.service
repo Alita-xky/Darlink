@@ -1,0 +1,27 @@
+[Unit]
+Description=Darlink model_service (port 8001, calls Claude via xhub)
+After=network.target
+
+[Service]
+Type=simple
+# 占位符在 deploy/bootstrap.sh 安装时被 sed 替换：
+#   xuhaiyu  → 部署用户（默认当前用户）
+#   /home/xuhaiyu/Darlink    → 仓库绝对路径
+User=xuhaiyu
+Group=xuhaiyu
+WorkingDirectory=/home/xuhaiyu/Darlink/model_service
+EnvironmentFile=/home/xuhaiyu/Darlink/.env
+ExecStart=/home/xuhaiyu/Darlink/.venv/bin/uvicorn service:app \
+    --host 127.0.0.1 --port 8001
+Restart=on-failure
+RestartSec=3
+StandardOutput=append:/var/log/darlink/model.log
+StandardError=append:/var/log/darlink/model.log
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/darlink
+
+[Install]
+WantedBy=multi-user.target

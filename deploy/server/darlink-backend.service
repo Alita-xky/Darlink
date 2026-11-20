@@ -1,0 +1,31 @@
+[Unit]
+Description=Darlink FastAPI backend (port 8000)
+After=network.target darlink-model.service
+Requires=darlink-model.service
+
+[Service]
+Type=simple
+# 占位符在 deploy/bootstrap.sh 安装时被 sed 替换：
+#   xuhaiyu  → 部署用户（默认当前用户）
+#   /home/xuhaiyu/Darlink    → 仓库绝对路径
+User=xuhaiyu
+Group=xuhaiyu
+WorkingDirectory=/home/xuhaiyu/Darlink/backend
+EnvironmentFile=/home/xuhaiyu/Darlink/.env
+# 反向代理后面跑：trust X-Forwarded-* from local proxy
+ExecStart=/home/xuhaiyu/Darlink/.venv/bin/uvicorn app:app \
+    --host 127.0.0.1 --port 8000 \
+    --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=3
+StandardOutput=append:/var/log/darlink/backend.log
+StandardError=append:/var/log/darlink/backend.log
+
+# 安全加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/xuhaiyu/Darlink/data /var/log/darlink
+
+[Install]
+WantedBy=multi-user.target

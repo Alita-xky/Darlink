@@ -1,0 +1,16 @@
+[Unit]
+Description=Darlink Cloudflare Quick Tunnel (→ nginx :8080)
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xuhaiyu
+ExecStart=/usr/local/bin/cloudflared tunnel --url http://127.0.0.1:8080 --protocol http2
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -17,3 +17,17 @@ __pycache__/
 .env
 .env.local
 .env.*
+
+# Live user data: never commit (the server keeps it in data/, backups go elsewhere)
+data/*.sqlite
+data/*.sqlite-*
+data/*.db
+data/exports/
+
+# Editor / backup leftovers
+.DS_Store
+.cursor/
+.backups/
+*.bak
+*.backup-*
+*.log

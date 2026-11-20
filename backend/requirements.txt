@@ -6,7 +6,8 @@ jinja2==3.1.2
 pydantic==2.6.0
 email-validator>=2.0.0
 SQLAlchemy==2.0.22
-sentence-transformers>=3.0.1
+# optional (only for EMBEDDING_BACKEND=auto with a local model; pulls ~5 GB of torch/CUDA):
+# sentence-transformers>=3.0.1
 numpy==1.26.2
 python-dotenv==1.0.0
 openai>=1.0.0
