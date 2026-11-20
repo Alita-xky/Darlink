@@ -114,6 +114,14 @@ Target length: 1200-2200 Chinese characters (or equivalent in English).
 Output ONLY the markdown body, no JSON wrapper, no code fences."""
 
 
+# Answers that stay with the owner and must never reach a twin that strangers can chat with.
+PRIVATE_QUESTIONNAIRE_KEYS = {"email", "contact", "contactValue", "phone", "wechat", "heightWeight"}
+
+
+def public_questionnaire(questionnaire: Optional[dict]) -> dict:
+    return {k: v for k, v in (questionnaire or {}).items() if k not in PRIVATE_QUESTIONNAIRE_KEYS}
+
+
 async def build_onboarding_skill(
     intent: str,
     questionnaire: dict,
@@ -124,6 +132,7 @@ async def build_onboarding_skill(
     lang: str = "zhHans",
 ) -> str:
     twin_tags = twin_tags or []
+    questionnaire = public_questionnaire(questionnaire)
     try:
         raw, _provider = await _call_llm(
             system="You distill onboarding data into a compact runnable user-twin SKILL markdown.",
@@ -151,7 +160,7 @@ def build_profile_text(
     twin_name: str,
     twin_tags: list,
 ) -> str:
-    q = questionnaire or {}
+    q = public_questionnaire(questionnaire)
     p = persona or {}
     card_bits = []
     for card in (cards or [])[:3]:

@@ -55,13 +55,10 @@ async def chat_message(req: ChatMessageReq, background_tasks: BackgroundTasks):
         reply_text = await _self_avatar_reply(s.user_id, req.text)
     else:
         # 普通人物聊天：走 model_service
-        sims = embeddings.search_similar(req.text, topk=2)
-        context_texts = [p.profile_text for _, p in sims if getattr(p, 'profile_text', None)]
-        context_blob = "\n".join(context_texts)
-
+        # Never mix other users' profiles into this prompt (they could be read back).
         payload = {
             'text': req.text,
-            'context': context_blob,
+            'context': '',
             'persona_id': s.persona_id,
         }
         async with httpx.AsyncClient() as client:

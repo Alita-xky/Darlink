@@ -143,21 +143,49 @@
       }
     }
 
+    function bodyFingerprint(text) {
+      let hash = 5381;
+      for (let i = 0; i < text.length; i += 1) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+      return `${text.length}:${hash >>> 0}`;
+    }
+
     window.fetch = function darlinkPerfFetch(input, init) {
       const url = String(typeof input === "string" ? input : input?.url || "");
       const method = String(init?.method || "GET").toUpperCase();
 
       if (url.includes("/api/user/onboarding-complete") && method === "POST") {
+        // Only skip an exact repeat of the last successful publish; edits must always reach the server.
+        const bodyKey = typeof init?.body === "string" ? bodyFingerprint(init.body) : "";
         const skipUntil = Number(sessionStorage.getItem("darlink-home-publish-skip-until") || 0);
-        if (skipUntil > Date.now()) {
+        const lastKey = sessionStorage.getItem("darlink-home-publish-last-body") || "";
+        if (bodyKey && bodyKey === lastKey && skipUntil > Date.now()) {
           return Promise.resolve(new Response(
             JSON.stringify({ ok: true, deduped: true }),
             { status: 200, headers: { "Content-Type": "application/json" } },
           ));
         }
+        return nativeFetch(input, init).then(async (response) => {
+          try {
+            const data = await response.clone().json();
+            if (response.ok && data?.ok) {
+              sessionStorage.setItem("darlink-home-publish-skip-until", String(Date.now() + 20 * 60 * 1000));
+              sessionStorage.setItem("darlink-home-publish-last-body", bodyKey);
+              sessionStorage.removeItem("darlink-onboarding-profile-cache");
+            }
+          } catch (_error) {
+            /* not JSON: nothing to remember */
+          }
+          return response;
+        });
+      }
+
+      if (url.includes("/api/user/") && method !== "GET") {
+        // any profile write makes the cached profile stale
         return nativeFetch(input, init).then((response) => {
-          if (response.ok) {
-            sessionStorage.setItem("darlink-home-publish-skip-until", String(Date.now() + 20 * 60 * 1000));
+          try {
+            sessionStorage.removeItem("darlink-onboarding-profile-cache");
+          } catch (_error) {
+            /* ignore */
           }
           return response;
         });
@@ -278,8 +306,33 @@
     return raw === page;
   }
 
+  // The iframe is navigated with location.replace (no extra browser-history entry),
+  // which leaves frame.src stale, so read where the frame really is.
+  function frameHref() {
+    try {
+      const href = frame.contentWindow && frame.contentWindow.location && frame.contentWindow.location.href;
+      if (href && href !== "about:blank") return href;
+    } catch (_error) {
+      /* not ready yet */
+    }
+    return frame.getAttribute("src") || "";
+  }
+
+  function loadFramePage(url) {
+    const absolute = new URL(url, window.location.href).href;
+    try {
+      if (frame.contentWindow && frame.contentWindow.location) {
+        frame.contentWindow.location.replace(absolute);
+        return;
+      }
+    } catch (_error) {
+      /* fall back to src below */
+    }
+    frame.src = absolute;
+  }
+
   function pageFromFrameSrc() {
-    const match = (frame.src || "").match(/\/pages\/([^/]+)\/code\.html/);
+    const match = frameHref().match(/\/pages\/([^/]+)\/code\.html/);
     return match && PAGES.has(match[1]) ? normalizeRoutePage(match[1]) : null;
   }
 
@@ -292,23 +345,65 @@
     navigate(page, { replace: true, immediate: true, force: true, fromHistory: true });
   }
 
-  function shouldReplaceHash(page, options = {}) {
+  // Back-stack policy: login never stays in the stack, onboarding steps and detail pages
+  // can be stepped back through, switching between main tabs replaces the entry.
+  function shouldReplaceHash(page, options = {}, fromPage = currentPage) {
     if (options.pushHistory) return false;
     if (options.replace || options.fromBack || options.fromHistory) return true;
+    if (!fromPage || fromPage === page) return true;
+    if (fromPage === PAGE.login || page === PAGE.login) return true;
+    if (ONBOARD_PAGES.has(fromPage)) return !ONBOARD_PAGES.has(page);
+    if (ONBOARD_PAGES.has(page)) return true;
     if (SHELL_TABS.has(page)) return true;
-    if (currentPage && SHELL_TABS.has(currentPage) && SHELL_TABS.has(page)) return true;
-    if (ONBOARD_PAGES.has(page) || ONBOARD_PAGES.has(currentPage)) return false;
-    return true;
+    return false;
+  }
+
+  const HISTORY_PAGES_KEY = "darlink-history-pages";
+  let historyPages = (() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(HISTORY_PAGES_KEY) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch (_error) {
+      return [];
+    }
+  })();
+
+  function saveHistoryPages() {
+    try {
+      sessionStorage.setItem(HISTORY_PAGES_KEY, JSON.stringify(historyPages.slice(-80)));
+    } catch (_error) {
+      /* private mode: in-memory only */
+    }
+  }
+
+  function historyIndex() {
+    const state = window.history.state;
+    return state && Number.isInteger(state.darlinkIdx) ? state.darlinkIdx : 0;
   }
 
   function syncHash(page, replace) {
     const target = `#${encodeURIComponent(page)}`;
-    if (window.location.hash === target) return;
-    if (replace) {
-      window.history.replaceState(null, "", target);
+    let idx = historyIndex();
+    if (replace || window.location.hash === target) {
+      window.history.replaceState({ darlink: PAGE_ASSET_VERSION, darlinkIdx: idx, page }, "", target);
     } else {
-      window.history.pushState(null, "", target);
+      idx += 1;
+      historyPages.length = Math.min(historyPages.length, idx);
+      window.history.pushState({ darlink: PAGE_ASSET_VERSION, darlinkIdx: idx, page }, "", target);
     }
+    historyPages[idx] = page;
+    saveHistoryPages();
+  }
+
+  // An in-app back button whose target is the previous browser entry should behave
+  // exactly like the browser back button instead of adding a new entry.
+  function tryHistoryBack(page) {
+    const idx = historyIndex();
+    if (idx > 0 && historyPages[idx - 1] === page) {
+      window.history.back();
+      return true;
+    }
+    return false;
   }
 
   function updateProfileHotspot(page) {
@@ -326,7 +421,8 @@
   function navigate(page, options = {}) {
     page = normalizeRoutePage(page);
     if (!PAGES.has(page)) return;
-    const frameMatches = frame.src && frame.src.includes(`/pages/${page}/code.html`);
+    if (options.fromBack && !options.fromHistory && page !== currentPage && tryHistoryBack(page)) return;
+    const frameMatches = frameHref().includes(`/pages/${page}/code.html`);
     if (!options.force && page === currentPage && frameMatches) {
       if (!hashMatchesPage(page)) syncHash(page, true);
       return;
@@ -348,7 +444,7 @@
 
     frame.classList.add("is-loading");
     frame.setAttribute("title", uiLabel("Darlink connected app flow", "Darlink 连贯应用流程", "Darlink 連貫應用流程"));
-    syncHash(page, shouldReplaceHash(page, options));
+    syncHash(page, shouldReplaceHash(page, options, oldPage));
     document.title = `Darlink - ${prettyPage(page)}`;
     if (status) {
       const label = prettyPage(page);
@@ -358,8 +454,32 @@
     const bustCache = Boolean(options.force || options.fromHistory || options.fromBack);
     window.setTimeout(() => {
       if (nextToken !== routeToken) return;
-      frame.src = pageUrl(page, bustCache);
+      loadFramePage(pageUrl(page, bustCache));
     }, options.immediate ? 0 : 120);
+  }
+
+  // Apple-style polish layer (frontend/files/darlink-polish.css). Re-appended after the page
+  // enhancers have injected their own <style> tags so it stays last in the cascade.
+  const POLISH_CSS_HREF = "/files/darlink-polish.css?v=20261120-5";
+  function ensurePolishCss(doc) {
+    try {
+      if (!doc || !doc.head) return;
+      let link = doc.querySelector("link[data-darlink-polish]");
+      if (!link) {
+        link = doc.createElement("link");
+        link.rel = "stylesheet";
+        link.href = POLISH_CSS_HREF;
+        link.setAttribute("data-darlink-polish", "true");
+      }
+      if (doc.head.lastElementChild !== link) doc.head.appendChild(link);
+    } catch (_error) {
+      /* cosmetic only */
+    }
+  }
+
+  function schedulePolishCss(doc) {
+    ensurePolishCss(doc);
+    [600, 1800, 4000].forEach((ms) => window.setTimeout(() => ensurePolishCss(doc), ms));
   }
 
   function isRealFramePageSrc(src) {
@@ -516,7 +636,7 @@
     localStorage.setItem("darlink-lang", code);
     const page = currentPage || pageFromFrameSrc() || pageFromHash();
     if (page && PAGES.has(page) && frame) {
-      frame.src = pageUrl(page, true);
+      loadFramePage(pageUrl(page, true));
       return;
     }
     window.location.reload();
@@ -1151,7 +1271,9 @@
           `/api/friends/dm/${encodeURIComponent(activeDm.conversationId)}/messages?user_token=${encodeURIComponent(token)}&after_id=${encodeURIComponent(activeDm.lastId || 0)}`,
         ).then((r) => r.json());
         if (!res.ok || !Array.isArray(res.messages) || !res.messages.length) return;
-        activeDm.messages.push(...res.messages);
+        const known = new Set(activeDm.messages.map((m) => m.id));
+        activeDm.messages.push(...res.messages.filter((m) => !known.has(m.id)));
+        activeDm.messages.sort((a, b) => a.id - b.id);
         activeDm.lastId = res.messages[res.messages.length - 1].id;
         const box = doc.querySelector(".darlink-friend-dm-messages");
         if (box) renderDmMessages(box, activeDm.messages, activeDm.myUserId);
@@ -1221,8 +1343,8 @@
         }).then((r) => r.json());
         if (!sendRes.ok || !sendRes.message) return;
         input.value = "";
+        // keep lastId where it is: the next poll still picks up replies that arrived meanwhile
         activeDm.messages.push(sendRes.message);
-        activeDm.lastId = sendRes.message.id;
         renderDmMessages(box, activeDm.messages, activeDm.myUserId);
       });
       dmPollTimer = window.setInterval(pollDmMessages, 3000);
@@ -1423,6 +1545,7 @@
     } catch (_error) {
       /* keep navigation usable */
     }
+    schedulePolishCss(doc);
   }
 
   function collectText(element) {
@@ -2055,6 +2178,19 @@
     doc.addEventListener(
       "click",
       (event) => {
+        const anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+        if (anchor) {
+          const href = (anchor.getAttribute("href") || "").trim();
+          if (href === "#" || href === "" || href.toLowerCase().startsWith("javascript:")) {
+            event.preventDefault();
+          } else if (href.startsWith("#")) {
+            const target = doc.getElementById(decodeURIComponent(href.slice(1)));
+            if (target) {
+              event.preventDefault();
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        }
         if (doc.getElementById("darlinkAuthForm") || doc.body.classList.contains("darlink-onboarding-body")) return;
 
         const element = clickableFromEvent(event);
@@ -2073,7 +2209,11 @@
         event.stopImmediatePropagation();
 
         if (route === LANDING) {
-          window.location.href = "/v14";
+          if (historyIndex() === 0 && document.referrer && new URL(document.referrer, window.location.href).origin === window.location.origin) {
+            window.history.back();
+          } else {
+            window.location.href = "/";
+          }
           return;
         }
         const replaceHistory = fromBack || SHELL_TABS.has(route) || (currentPage && SHELL_TABS.has(currentPage) && SHELL_TABS.has(route));
@@ -2084,12 +2224,12 @@
   }
 
   frame.addEventListener("load", () => {
-    if (!isRealFramePageSrc(frame.src)) {
+    if (!isRealFramePageSrc(frameHref())) {
       window.requestAnimationFrame(() => frame.classList.remove("is-loading"));
       return;
     }
 
-    const rawMatch = (frame.src || "").match(/\/pages\/([^/]+)\/code\.html/);
+    const rawMatch = frameHref().match(/\/pages\/([^/]+)\/code\.html/);
     const rawPage = rawMatch && PAGES.has(rawMatch[1]) ? rawMatch[1] : null;
     if (rawPage === PAGE.digitalPlaza) {
       navigate(PAGE.home, { replace: true, immediate: true, force: true, fromHistory: true });
@@ -2106,6 +2246,7 @@
     const enhancePage = srcPage || currentPage || pageFromHash();
     if (enhancePage === PAGE.home && frame.contentDocument) {
       runHomeEnhancement(frame.contentDocument);
+      schedulePolishCss(frame.contentDocument);
       return;
     }
     try {
@@ -2119,6 +2260,7 @@
     } catch (_error) {
       /* keep shell usable if a page enhancer throws */
     }
+    schedulePolishCss(frame.contentDocument);
     window.requestAnimationFrame(() => frame.classList.remove("is-loading"));
   });
 
@@ -2151,24 +2293,28 @@
       return;
     }
     if (event.data.type !== "darlink:navigate") return;
-    navigate(event.data.page, { replace: !ONBOARD_PAGES.has(event.data.page) });
+    navigate(event.data.page, {});
   });
 
-  window.addEventListener("hashchange", () => {
+  function onBrowserHistoryMove() {
+    const target = pageFromHash();
+    const onboarded = Boolean(window.DarlinkSession?.isOnboarded?.());
+    if (onboarded && ONBOARD_PAGES.has(target)) {
+      navigate(PAGE.home, { replace: true, immediate: true, force: true, fromHistory: true });
+      return;
+    }
+    if (target === currentPage && frameHref().includes(`/pages/${target}/code.html`)) return;
     syncRouteFromHash();
-  });
+  }
 
-  window.addEventListener("popstate", () => {
-    frame.src = "about:blank";
-    syncRouteFromHash();
-    window.setTimeout(() => reEnhanceFrame(pageFromHash()), 320);
-  });
+  // popstate covers back/forward and manual hash edits; hashchange only matters
+  // when popstate did not already move us there.
+  window.addEventListener("popstate", onBrowserHistoryMove);
+  window.addEventListener("hashchange", onBrowserHistoryMove);
 
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
-    frame.src = "about:blank";
     syncRouteFromHash();
-    window.setTimeout(() => reEnhanceFrame(pageFromHash()), 320);
   });
 
   function resolveInitialPage() {
@@ -2183,5 +2329,5 @@
   prefetchHomeData();
   const bootPage = resolveInitialPage();
   navigate(bootPage, { replace: true, immediate: true, force: true });
-  window.history.replaceState({ darlink: PAGE_ASSET_VERSION, page: bootPage }, "", `#${encodeURIComponent(bootPage)}`);
+  syncHash(currentPage || bootPage, true);
 })();

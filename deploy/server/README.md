@@ -23,3 +23,15 @@ sudo journalctl -u darlink-tunnel --since "-2min" | grep -o 'https://[a-z0-9-]*\
 
 Then update the link in the top-level README. A fixed address needs a named Cloudflare tunnel
 with your own domain.
+
+## Sign-in modes
+
+- Production `.env` must have `DARLINK_TEST_MODE=0`: sign-up and password reset then need the
+  code that is emailed (SMTP settings in `.env`).
+- The web client uses real email codes by default. `app.html?auth=test` switches the client to the
+  team test flow, which only works against a backend with `DARLINK_TEST_MODE=1` (local/staging only).
+
+## Privacy maintenance
+
+`scripts/scrub_private_from_twins.py <db>` removes emails and height/weight that older versions
+copied into the public twin persona text (dry run without `--apply`).

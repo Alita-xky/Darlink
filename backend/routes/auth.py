@@ -1,10 +1,11 @@
 import os
+import asyncio
+import threading
 import time
 from typing import Optional
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, EmailStr
-from schemas import SendEmailReq, ConfirmEmailReq
 import crud
 import email_service
 
@@ -68,7 +69,7 @@ def _send_code_response(email: str, code: str, lang: Optional[str], sent: bool):
                 '驗證碼已發送到你的郵箱。',
             ),
         }
-    if EXPOSE_DEV_CODE or not email_service.is_configured():
+    if EXPOSE_DEV_CODE:
         return {
             'ok': True, 'sent': False, 'mode': 'dev', 'dev_code': code,
             'message': _copy(
@@ -89,6 +90,61 @@ def _send_code_response(email: str, code: str, lang: Optional[str], sent: bool):
     }
 
 
+# ---- brute-force protection (single uvicorn worker, so in-memory is enough) ----
+_FAIL_WINDOW_SECONDS = 15 * 60
+_FAIL_LIMIT_PER_EMAIL = 8
+_FAIL_LIMIT_PER_IP = 40
+_fail_lock = threading.Lock()
+_failures: dict = {}
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get('cf-connecting-ip') or request.headers.get('x-real-ip') or ''
+    if forwarded:
+        return forwarded.strip()
+    return request.client.host if request.client else 'unknown'
+
+
+def _recent_failures(key: str) -> int:
+    now = time.time()
+    with _fail_lock:
+        hits = [t for t in _failures.get(key, []) if now - t < _FAIL_WINDOW_SECONDS]
+        if hits:
+            _failures[key] = hits
+        else:
+            _failures.pop(key, None)
+        return len(hits)
+
+
+def _locked_out(email: str, ip: str) -> bool:
+    return _recent_failures(f'email:{email}') >= _FAIL_LIMIT_PER_EMAIL or _recent_failures(f'ip:{ip}') >= _FAIL_LIMIT_PER_IP
+
+
+def _record_failure(email: str, ip: str) -> None:
+    now = time.time()
+    with _fail_lock:
+        _failures.setdefault(f'email:{email}', []).append(now)
+        _failures.setdefault(f'ip:{ip}', []).append(now)
+
+
+def _clear_failures(email: str) -> None:
+    with _fail_lock:
+        _failures.pop(f'email:{email}', None)
+
+
+def _locked_out_response(lang: Optional[str]):
+    return {
+        'ok': False,
+        'reason': 'too_many_attempts',
+        'error': _copy(
+            lang,
+            'Too many failed attempts. Please wait 15 minutes and try again.',
+            '尝试次数过多，请 15 分钟后再试。',
+            '嘗試次數過多，請 15 分鐘後再試。',
+        ),
+    }
+
+
 @router.post('/api/auth/request-code')
 async def request_code(req: RequestCodeReq):
     """生成并发送6位验证码。未配置邮件服务时降级为 dev_code 直接返回验证码。"""
@@ -103,7 +159,7 @@ async def request_code(req: RequestCodeReq):
 
 
 @router.post('/api/auth/verify')
-async def verify_code(req: VerifyCodeReq):
+async def verify_code(req: VerifyCodeReq, request: Request):
     """注册或登录。
     - 已注册且设了密码的邮箱：走登录（只校验密码，无需验证码）。
     - 新邮箱或老 magic-link 用户：走注册（需验证码 + 设置密码）。
@@ -118,14 +174,21 @@ async def verify_code(req: VerifyCodeReq):
             'error': _copy(req.lang, 'Password must be at least 6 characters.', '密码至少需要 6 位。', '密碼至少需要 6 位。'),
         }
 
+    ip = _client_ip(request)
+    if _locked_out(email, ip):
+        return _locked_out_response(req.lang)
+
     # ---- 登录路径：邮箱已注册且有密码 ----
     if crud.email_has_password(email):
-        user_token = crud.authenticate_user(email, password)
+        # password hashing is slow; keep it off the event loop
+        user_token = await asyncio.to_thread(crud.authenticate_user, email, password)
         if not user_token:
+            _record_failure(email, ip)
             return {
                 'ok': False, 'reason': 'invalid_credentials',
                 'error': _copy(req.lang, 'Incorrect email or password.', '邮箱或密码错误。', '郵箱或密碼錯誤。'),
             }
+        _clear_failures(email)
         return _session_resp(email, user_token)
 
     # ---- 注册路径：新用户或无密码的老用户，需要验证码 ----
@@ -133,6 +196,7 @@ async def verify_code(req: VerifyCodeReq):
     if not code_ok and TEST_MODE and code == TEST_AUTH_CODE:
         code_ok = True
     if not code_ok:
+        _record_failure(email, ip)
         return {
             'ok': False, 'reason': 'invalid_code',
             'error': _copy(req.lang, 'Invalid or expired verification code.', '验证码错误或已过期。', '驗證碼錯誤或已過期。'),
@@ -181,9 +245,12 @@ async def forgot_password_request_code(req: RequestCodeReq):
 
 
 @router.post('/api/auth/forgot-password/reset')
-async def forgot_password_reset(req: ResetPasswordReq):
-    """校验验证码并重置密码。"""
+async def forgot_password_reset(req: ResetPasswordReq, request: Request):
+    """校验验证码并重置密码。测试码在这里永远无效。"""
     email = _norm_email(req.email)
+    ip = _client_ip(request)
+    if _locked_out(email, ip):
+        return _locked_out_response(req.lang)
     code = ''.join(ch for ch in str(req.code or '') if ch.isdigit())
     password = req.password or ''
 
@@ -201,15 +268,15 @@ async def forgot_password_reset(req: ResetPasswordReq):
         }
 
     code_ok = crud.verify_code(email, code)
-    if not code_ok and TEST_MODE and code == TEST_AUTH_CODE:
-        code_ok = True
     if not code_ok:
+        _record_failure(email, ip)
         return {
             'ok': False,
             'reason': 'invalid_code',
             'error': _copy(req.lang, 'Invalid or expired verification code.', '验证码错误或已过期。', '驗證碼錯誤或已過期。'),
         }
-    if not crud.update_user_password(email, password):
+    _clear_failures(email)
+    if not await asyncio.to_thread(crud.update_user_password, email, password):
         return {
             'ok': False,
             'reason': 'reset_failed',
@@ -236,19 +303,3 @@ def _session_resp(email: str, user_token: str):
             'mode': 'email',
         },
     }
-
-
-# ========== 旧版 Magic Link（保留兼容）==========
-
-@router.post('/verify_email/send')
-async def send_verify_email(req: SendEmailReq):
-    token = crud.create_email_verification(str(req.email))
-    return {'ok': True, 'sent': True, 'debug_token': token}
-
-
-@router.post('/verify_email/confirm')
-async def confirm_email(req: ConfirmEmailReq):
-    user_token = crud.confirm_token_create_user(req.token)
-    if not user_token:
-        return {'ok': False, 'reason': 'invalid_token'}
-    return {'ok': True, 'user_token': user_token}

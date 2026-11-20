@@ -1,0 +1,185 @@
+/*
+ * Darlink polish layer: Apple-style refinements on top of the existing pages.
+ * Styles only (no layout logic). To revert, delete this file; flow-router.js
+ * simply skips it when it is missing.
+ */
+:root {
+  --dl-ink: #1d1d1f;
+  --dl-ink-2: #424245;
+  --dl-ink-3: #6e6e73;
+  --dl-hairline: rgba(0, 0, 0, 0.08);
+  --dl-fill: rgba(118, 118, 128, 0.12);
+  --dl-fill-2: rgba(118, 118, 128, 0.08);
+  --dl-accent: #5b3d8a;
+  --dl-accent-hover: #4d3277;
+  --dl-accent-tint: rgba(91, 61, 138, 0.1);
+  --dl-card: rgba(255, 255, 255, 0.9);
+  --dl-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --dl-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.06), 0 14px 34px rgba(0, 0, 0, 0.08);
+  --dl-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* ---------- type: system font stack, calmer weights ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue",
+    "PingFang SC", "PingFang TC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body :where(h1, h2, h3, h4, h5, p, span, a, button, input, textarea, select, label, li, div, strong, em, small)
+  :not(.material-symbols-outlined):not(.material-icons):not(.material-symbols-rounded) {
+  font-family: inherit;
+}
+/* body:not(#dl-polish) lifts specificity above the pages' own body.class rules */
+body:not(#dl-polish) :is(h1, h2) { letter-spacing: -0.022em !important; font-weight: 700 !important; }
+body:not(#dl-polish) :is(h3, h4) { letter-spacing: -0.012em; font-weight: 650 !important; }
+body :is(button, .darlink-chip, .darlink-lang-btn, .darlink-standard-tabs a, .darlink-plaza-tags span) {
+  font-weight: 600 !important;
+}
+::selection { background: rgba(91, 61, 138, 0.18); }
+
+/* ---------- top bar: translucent material + segmented tabs ---------- */
+.darlink-standard-topbar {
+  background: rgba(255, 255, 255, 0.72) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+  border-bottom: 0.5px solid var(--dl-hairline) !important;
+  box-shadow: none !important;
+}
+.darlink-standard-topbar-inner { height: 64px !important; }
+.darlink-standard-brand { font-size: 22px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; }
+.darlink-standard-tabs {
+  background: var(--dl-fill-2);
+  padding: 3px;
+  border-radius: 999px;
+  gap: 2px !important;
+}
+.darlink-standard-tabs a {
+  min-height: 32px !important;
+  padding: 0 16px !important;
+  font-size: 14px !important;
+  color: var(--dl-ink-2) !important;
+  transition: background 0.2s var(--dl-ease), color 0.2s var(--dl-ease) !important;
+}
+.darlink-standard-tabs a:hover { transform: none !important; background: rgba(255, 255, 255, 0.6) !important; }
+.darlink-standard-tabs a.is-active {
+  background: #fff !important;
+  color: var(--dl-ink) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04) !important;
+}
+.darlink-lang-switch { background: var(--dl-fill-2) !important; border: 0 !important; padding: 3px !important; gap: 2px !important; }
+.darlink-lang-btn { color: var(--dl-ink-3) !important; box-shadow: none !important; background: transparent !important; }
+.darlink-lang-btn.is-active { background: #fff !important; color: var(--dl-ink) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important; }
+.darlink-standard-avatar { border: 0.5px solid var(--dl-hairline) !important; background: #fff !important; box-shadow: none !important; }
+
+/* ---------- surfaces: hairline borders, soft neutral shadows ---------- */
+:is(.darlink-plaza-person, .darlink-home-twin-card, .darlink-ranking-row, .darlink-profile-card, .darlink-profile-hero-card,
+    .darlink-profile-campus-card, .darlink-path-profile-card, .darlink-profile-friends-card, .darlink-suggestion-card,
+    .darlink-friend-hub, .darlink-my-twin, .darlink-challenge-panel) {
+  border: 0.5px solid var(--dl-hairline) !important;
+  box-shadow: var(--dl-shadow) !important;
+  background: var(--dl-card) !important;
+  transition: box-shadow 0.25s var(--dl-ease), transform 0.25s var(--dl-ease);
+}
+.darlink-plaza-person { border-radius: 22px !important; }
+@media (hover: hover) {
+  :is(.darlink-plaza-person, .darlink-suggestion-card):hover { box-shadow: var(--dl-shadow-hover) !important; transform: translateY(-1px); }
+}
+
+/* ---------- controls: solid accent buttons, iOS-style capsules ---------- */
+:is(.darlink-primary-btn, .darlink-plaza-person button, .darlink-plaza-chat-btn, .darlink-plaza-filters button.is-active) {
+  background: var(--dl-accent) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  transition: background 0.2s var(--dl-ease), transform 0.12s var(--dl-ease) !important;
+}
+:is(.darlink-primary-btn, .darlink-plaza-person button, .darlink-plaza-chat-btn):hover { background: var(--dl-accent-hover) !important; }
+.darlink-plaza-chat-btn { border-radius: 14px !important; }
+:is(.darlink-primary-btn, .darlink-secondary-btn, .darlink-plaza-person button, .darlink-chip):active { transform: scale(0.98); }
+.darlink-plaza-person button { border-radius: 14px !important; }
+.darlink-secondary-btn { background: var(--dl-fill-2) !important; border: 0 !important; color: var(--dl-ink) !important; }
+:is(.darlink-plaza-filters button:not(.is-active), .darlink-plaza-refresh) {
+  background: var(--dl-fill-2) !important;
+  border: 0 !important;
+  color: var(--dl-ink-2) !important;
+}
+.darlink-plaza-tags span { background: var(--dl-fill-2) !important; color: var(--dl-ink-2) !important; font-size: 12px !important; }
+.darlink-home-tags { align-content: flex-start; }
+.darlink-home-tags span {
+  flex: 0 0 auto !important;
+  max-width: 100% !important;
+  background: var(--dl-fill-2) !important;
+  color: var(--dl-ink-2) !important;
+  padding: 4px 10px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.darlink-chip { background: var(--dl-fill-2) !important; border: 0 !important; color: var(--dl-ink-2) !important; }
+.darlink-chip:hover { background: var(--dl-accent-tint) !important; color: var(--dl-accent) !important; transform: none !important; }
+.darlink-icon-btn { box-shadow: none !important; }
+
+/* inputs: quiet fill, clear focus ring */
+:is(.darlink-textarea, .darlink-auth-input) {
+  background: #fff !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.12) !important;
+  box-shadow: none !important;
+}
+:is(.darlink-textarea, .darlink-auth-input):focus { border-color: rgba(91, 61, 138, 0.5) !important; box-shadow: 0 0 0 4px rgba(91, 61, 138, 0.12) !important; }
+:focus-visible { outline: 2px solid rgba(91, 61, 138, 0.55); outline-offset: 2px; }
+
+/* ---------- phone ---------- */
+@media (max-width: 640px) {
+  /* iOS zooms into inputs under 16px */
+  input:not([type="checkbox"]):not([type="radio"]), textarea, select { font-size: 16px !important; }
+  html, body { overflow-x: clip; }
+  .darlink-standard-topbar, .darlink-standard-topbar-inner, .darlink-standard-tabs { box-sizing: border-box !important; max-width: 100vw; }
+  .darlink-standard-topbar-inner { width: 100% !important; height: auto !important; min-height: 0 !important; padding: 10px 16px !important; row-gap: 10px !important; column-gap: 10px !important; }
+  .darlink-standard-brand { font-size: 20px !important; }
+  .darlink-standard-actions { gap: 8px !important; min-width: 0; }
+  .darlink-lang-btn { min-width: 30px !important; height: 28px !important; padding: 0 6px !important; font-size: 12px !important; }
+  .darlink-standard-avatar { width: 34px !important; height: 34px !important; }
+  .darlink-standard-tabs { order: 3; width: 100%; display: grid !important; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .darlink-standard-tabs a { padding: 0 8px !important; min-width: 0 !important; }
+  body:not(#dl-polish) :is(.darlink-home-hero h1, main h1) { font-size: clamp(24px, 6.6vw, 30px) !important; line-height: 1.22 !important; }
+  .darlink-plaza-filters {
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -4px;
+    padding: 2px 4px;
+  }
+  .darlink-plaza-filters::-webkit-scrollbar { display: none; }
+  .darlink-plaza-filters button { flex: 0 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- remaining gradient controls and the community composer ---------- */
+body:not(#dl-polish) :is(button[class*="bg-gradient-to-"], .darlink-path-start-btn, .darlink-community-composer-submit) {
+  background-image: none !important;
+  background-color: var(--dl-accent) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+body:not(#dl-polish) :is(button[class*="bg-gradient-to-"], .darlink-path-start-btn, .darlink-community-composer-submit):hover {
+  background-color: var(--dl-accent-hover) !important;
+}
+body:not(#dl-polish) .darlink-community-composer {
+  background: var(--dl-card) !important;
+  border: 0.5px solid var(--dl-hairline) !important;
+  box-shadow: var(--dl-shadow) !important;
+}
+/* the purple wash is painted by a gradient pseudo-element */
+body:not(#dl-polish) .darlink-community-composer::before { opacity: 0 !important; }
+.darlink-community-composer textarea { background: var(--dl-fill-2) !important; border: 0 !important; }
+.darlink-community-composer-tools button { background: var(--dl-fill-2) !important; border: 0 !important; color: var(--dl-ink-2) !important; }
+.darlink-module-back { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important; border: 0.5px solid var(--dl-hairline) !important; }
+@media (max-width: 640px) {
+  .darlink-module-back { width: 40px !important; height: 40px !important; border-radius: 12px !important; }
+}

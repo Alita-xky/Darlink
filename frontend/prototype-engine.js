@@ -1494,15 +1494,15 @@
   }
 
   function testAuthEnabled() {
-    // 默认=测试模式(000000)。在 app.html 加 ?auth=real 走真实邮箱验证。
+    // 默认走真实邮箱验证码。只有团队本地联调时在 app.html 加 ?auth=test 才进入测试模式。
     const readAuthMode = (search) => new URLSearchParams(search || "").get("auth");
-    if (readAuthMode(window.location.search) === "real") return false;
+    if (readAuthMode(window.location.search) === "test") return true;
     try {
-      if (window.parent && window.parent !== window && readAuthMode(window.parent.location.search) === "real") {
-        return false;
+      if (window.parent && window.parent !== window && readAuthMode(window.parent.location.search) === "test") {
+        return true;
       }
     } catch (_) {}
-    return true;
+    return false;
   }
 
   function testAuthCopy(kind) {
@@ -2733,6 +2733,11 @@
     card.dataset.enhanced = "true";
     const t = tr();
     const remembered = read(STORAGE.remembered, {});
+    if (remembered && remembered.password) {
+      // older builds stored the password in plain text; keep only the email
+      delete remembered.password;
+      write(STORAGE.remembered, remembered);
+    }
     const auth = read(STORAGE.auth, null);
     if (auth?.email && getUserProgress(auth.email) && hasCompletedOnboarding(auth.email)) {
       clearActiveUserSessionStorage();
@@ -2848,7 +2853,7 @@
         }
         persistCurrentUserProgressBeforeSwitch(payload.email);
         write(STORAGE.auth, testRes.session);
-        if (payload.remember) write(STORAGE.remembered, { email: payload.email, password: payload.password });
+        if (payload.remember) write(STORAGE.remembered, { email: payload.email });
         else localStorage.removeItem(STORAGE.remembered);
         const testDestination = prepareLoginForEmail(payload.email);
         if (testDestination === "home") await syncOnboardingProfileFromServer();
@@ -2860,14 +2865,14 @@
       setStatus(t.loginChecking);
       const res = await postJSON("/api/auth/verify", payload);
       if (!res.ok) {
-        const fallback = lang() === "en" ? "Verification failed. In temporary mode, use code 000000." : lang() === "zhHant" ? "驗證失敗。臨時測試模式請使用驗證碼 000000。" : "验证失败。临时测试模式请使用验证码 000000。";
+        const fallback = lang() === "en" ? "Verification failed. Please check the code and try again." : lang() === "zhHant" ? "驗證失敗，請檢查驗證碼後重試。" : "验证失败，请检查验证码后重试。";
         setStatus(res.error || fallback, "error");
         submittingAuth = false;
         return;
       }
       persistCurrentUserProgressBeforeSwitch(payload.email);
       write(STORAGE.auth, res.session);
-      if (payload.remember) write(STORAGE.remembered, { email: payload.email, password: payload.password });
+      if (payload.remember) write(STORAGE.remembered, { email: payload.email });
       else localStorage.removeItem(STORAGE.remembered);
       const destination = prepareLoginForEmail(payload.email);
       if (destination === "home") await syncOnboardingProfileFromServer();
@@ -3067,7 +3072,7 @@
       if (event.target.name === "goal") syncRomanceFields();
     });
     syncRomanceFields();
-    doc.querySelector("[data-action='previous']")?.addEventListener("click", () => api.navigate(api.page.login, { immediate: true }));
+    doc.querySelector("[data-action='previous']")?.addEventListener("click", () => api.navigate(api.page.login, { immediate: true, fromBack: true }));
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const fields = {};
@@ -3100,7 +3105,7 @@
       write(STORAGE.chat1, { lang: lang(), complete: true, answers: fields, messages: [] });
       status.textContent = copy("Saved. Continuing...", "已保存，正在进入下一步...", "已保存，正在進入下一步...");
       status.dataset.tone = "success";
-      window.setTimeout(() => api.navigate(api.page.onboard2, { replace: true }), 320);
+      window.setTimeout(() => api.navigate(api.page.onboard2), 320);
     });
   }
 
@@ -3708,8 +3713,8 @@
         input.focus();
         return;
       }
-      if (phase === 2) api.navigate(api.page.onboard1, { immediate: true });
-      if (phase === 3) api.navigate(api.page.onboard2, { immediate: true });
+      if (phase === 2) api.navigate(api.page.onboard1, { immediate: true, fromBack: true });
+      if (phase === 3) api.navigate(api.page.onboard2, { immediate: true, fromBack: true });
     });
     nextButton.addEventListener("click", async () => {
       if (phase === 1) api.navigate(api.page.onboard2);
@@ -8598,6 +8603,15 @@
   };
 
   window.DarlinkSession = {
+    // Pure check (no side effects): signed in and finished onboarding.
+    isOnboarded() {
+      try {
+        const email = read(STORAGE.auth, null)?.email;
+        return Boolean(email && hasCompletedOnboarding(normalizeEmail(email)));
+      } catch (_error) {
+        return false;
+      }
+    },
     resolveInitialPage() {
       const auth = read(STORAGE.auth, null);
       const email = auth?.email;

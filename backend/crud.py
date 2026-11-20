@@ -135,6 +135,7 @@ def update_user_password(email: str, password: str) -> bool:
         if not user:
             return False
         user.password_hash = security.hash_password(password)
+        user.user_token = str(uuid.uuid4())
         db.commit()
         return True
     finally:
@@ -707,6 +708,21 @@ def get_friend_request_by_id(request_id: int):
 def create_friend_request(from_user_id: int, to_user_id: int, source_profile_id: str, message: str = ""):
     db = SessionLocal()
     try:
+        # the other person may already have asked us (or we are already friends)
+        reverse = (
+            db.query(FriendRequest)
+            .filter_by(from_user_id=to_user_id, to_user_id=from_user_id)
+            .order_by(FriendRequest.updated_at.desc())
+            .first()
+        )
+        if reverse and reverse.status == "accepted":
+            return None, "already_friends"
+        if reverse and reverse.status == "pending":
+            reverse.status = "accepted"
+            reverse.updated_at = datetime.utcnow()
+            db.commit()
+            db.refresh(reverse)
+            return reverse, None
         existing = (
             db.query(FriendRequest)
             .filter_by(from_user_id=from_user_id, to_user_id=to_user_id)
@@ -903,7 +919,7 @@ def ensure_community_seed_posts():
     return None
 
 
-def increment_plaza_click(item_type: str, item_id: str, name: str = "", meta: str = "") -> dict:
+def increment_plaza_click(item_type: str, item_id: str, name: str = "", meta: str = "", overwrite: bool = False) -> dict:
     db = SessionLocal()
     try:
         row = (
@@ -921,9 +937,10 @@ def increment_plaza_click(item_type: str, item_id: str, name: str = "", meta: st
             )
             db.add(row)
         row.count = int(row.count or 0) + 1
-        if name:
+        # client-supplied labels only fill a new row; they can't rename an existing entry
+        if name and (overwrite or not row.name):
             row.name = name
-        if meta:
+        if meta and (overwrite or not row.meta):
             row.meta = meta
         row.updated_at = datetime.utcnow()
         db.commit()
@@ -1024,8 +1041,10 @@ def list_dm_messages(conversation_id: int, user_id: int, after_id: int = 0, limi
     try:
         q = db.query(DmMessage).filter_by(conversation_id=conversation_id)
         if after_id:
-            q = q.filter(DmMessage.id > after_id)
-        rows = q.order_by(DmMessage.id.asc()).limit(limit).all()
+            rows = q.filter(DmMessage.id > after_id).order_by(DmMessage.id.asc()).limit(limit).all()
+        else:
+            # first load: the newest messages, shown oldest-first
+            rows = list(reversed(q.order_by(DmMessage.id.desc()).limit(limit).all()))
         return [_dm_message_row(m) for m in rows], None
     finally:
         db.close()

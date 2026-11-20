@@ -26,15 +26,12 @@ app.add_middleware(
 
         "http://localhost:8000",
         "http://127.0.0.1:8000",
-        "http://10.7.94.211:8000",
 
         "http://localhost:8081",
         "http://127.0.0.1:8081",
-        "http://10.7.94.211:8081",
 
         "http://localhost:8082",
         "http://127.0.0.1:8082",
-        "http://10.7.94.211:8082",
 
         "http://localhost:54113",
         "http://127.0.0.1:54113",
@@ -47,6 +44,55 @@ app.add_middleware(
 )
 
 app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
+
+
+# ---- abuse guard for the LLM endpoints: per-IP rate limit + request size cap ----
+import threading
+import time as _time
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+_LLM_PREFIXES = ("/api/ai/", "/chat/", "/api/self-chat/", "/distill/", "/api/plaza/click")
+_LLM_MAX_BODY = 64 * 1024
+_LLM_LIMIT = int(os.getenv("DARLINK_LLM_RATE_LIMIT", "90"))  # requests per window per client
+_LLM_WINDOW = 300
+_llm_hits: dict = {}
+_llm_lock = threading.Lock()
+
+
+def _client_ip(request: Request) -> str:
+    return (
+        request.headers.get("x-real-ip")
+        or request.headers.get("cf-connecting-ip")
+        or (request.client.host if request.client else "unknown")
+    ).strip()
+
+
+@app.middleware("http")
+async def llm_abuse_guard(request: Request, call_next):
+    if request.method == "POST" and request.url.path.startswith(_LLM_PREFIXES):
+        try:
+            length = int(request.headers.get("content-length") or 0)
+        except ValueError:
+            length = 0
+        if length > _LLM_MAX_BODY:
+            return JSONResponse({"ok": False, "reason": "payload_too_large"}, status_code=413)
+        ip = _client_ip(request)
+        now = _time.time()
+        with _llm_lock:
+            if len(_llm_hits) > 5000:
+                for key in [k for k, v in _llm_hits.items() if not v or now - v[-1] > _LLM_WINDOW]:
+                    _llm_hits.pop(key, None)
+            hits = [t for t in _llm_hits.get(ip, []) if now - t < _LLM_WINDOW]
+            if len(hits) >= _LLM_LIMIT:
+                _llm_hits[ip] = hits
+                return JSONResponse(
+                    {"ok": False, "reason": "rate_limited", "error": "请求太频繁，请稍后再试。"},
+                    status_code=429,
+                )
+            hits.append(now)
+            _llm_hits[ip] = hits
+    return await call_next(request)
 
 
 @app.on_event('startup')

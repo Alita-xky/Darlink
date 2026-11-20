@@ -271,7 +271,8 @@ def list_community_feed(user_token: str | None = None, limit: int = 30):
                 row.post_id
                 for row in db.query(CommunityLike.post_id).filter_by(user_id=user.id).all()
             }
-        posts = db.query(CommunityPost).all()
+        # cap what one feed request loads (posts can carry large inline images)
+        posts = db.query(CommunityPost).order_by(CommunityPost.created_at.desc()).limit(200).all()
 
         def sort_key(post):
             ts = post.created_at.timestamp() if post.created_at else 0

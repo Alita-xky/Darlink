@@ -419,14 +419,19 @@ async def contextual_chat_stream(req: ContextualChatReq):
             import json
             from routes.ai import _sse_event
 
-            reply = await distillation.generate_user_persona_reply(
-                user_id,
-                message,
-                audience="plaza",
-                session_id=session_id,
-                recent_messages=req.recent_messages,
-                lang=req.lang,
-            )
+            try:
+                reply = await distillation.generate_user_persona_reply(
+                    user_id,
+                    message,
+                    audience="plaza",
+                    session_id=session_id,
+                    recent_messages=req.recent_messages,
+                    lang=req.lang,
+                )
+            except Exception as exc:  # LLM down/timeout: tell the client instead of dropping the stream
+                print(f"⚠ user twin stream failed: {type(exc).__name__}: {exc}")
+                yield _sse_event("error", {"ok": False, "reason": "model_unavailable", "session_id": session_id or None})
+                return
             if session_id and user:
                 await asyncio.to_thread(_persist_bot_message, session_id, reply)
             yield _sse_event("done", {"reply": reply, "session_id": session_id or None, "ok": True})
@@ -442,7 +447,7 @@ async def contextual_chat_stream(req: ContextualChatReq):
             user=_build_user_prompt(req),
             max_tokens=_chat_max_tokens(req),
             temperature=_chat_temperature(req),
-            extra_done={"session_id": session_id or None, "ok": True},
+            extra_done={"lang": req.lang, "session_id": session_id or None, "ok": True},
         ):
             if chunk.startswith("event: done"):
                 for line in chunk.split("\n"):

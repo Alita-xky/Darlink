@@ -50,7 +50,16 @@ async def plaza_click(req: PlazaClickRequest):
     item_id = (req.id or "").strip()
     if item_type not in allowed_types or not item_id:
         return {"ok": False, "reason": "invalid_item"}
-    row = crud.increment_plaza_click(item_type, item_id, req.name or "", req.meta or "")
+    name, meta, trusted = req.name or "", req.meta or "", False
+    if item_type == "user_twin":
+        # names of real users come from their own card, never from the click payload
+        card = crud.get_plaza_card_by_profile_id(item_id)
+        if not card:
+            return {"ok": False, "reason": "invalid_item"}
+        public = card.get("public_card") or {}
+        name = public.get("name") or card.get("twinName") or ""
+        trusted = True
+    row = crud.increment_plaza_click(item_type, item_id, name, meta, overwrite=trusted)
     return {"ok": True, "item": row}
 
 
@@ -85,6 +94,4 @@ async def plaza_card(profile_id: str):
         "nickname": card.get("nickname"),
         "twinName": card.get("twinName"),
         "intent": intent,
-        "step3_sync": step3_sync,
-        "persona": onboarding.get("persona") or {},
     }
