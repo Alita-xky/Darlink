@@ -90,6 +90,48 @@ def _send_code_response(email: str, code: str, lang: Optional[str], sent: bool):
     }
 
 
+# ---- new accounts need a university email ----
+# Mainland universities use *.edu.cn, most Hong Kong ones *.edu.hk; several HK universities use a
+# bare .hk domain (connect.hku.hk, connect.ust.hk, connect.polyu.hk, s.eduhk.hk, ln.hk, ...).
+# Other academic suffixes (.edu, .edu.xx, .ac.xx) are accepted as well. Existing accounts are never
+# blocked; extra domains can be allowed with DARLINK_EXTRA_EMAIL_DOMAINS=a.com,b.org.
+_HK_UNIVERSITY_DOMAINS = {
+    "hku.hk", "ust.hk", "hkust.hk", "polyu.hk", "eduhk.hk", "ln.hk", "hkmu.hk", "cuhk.hk", "cityu.hk", "hkbu.hk",
+}
+_EXTRA_EMAIL_DOMAINS = {
+    d.strip().lower().lstrip("@.") for d in os.getenv("DARLINK_EXTRA_EMAIL_DOMAINS", "").split(",") if d.strip()
+}
+
+
+def _is_university_email(email: str) -> bool:
+    domain = (email or "").rsplit("@", 1)[-1].strip().lower().rstrip(".")
+    labels = domain.split(".")
+    if len(labels) < 2 or not all(labels):
+        return False
+    if any(domain == base or domain.endswith("." + base) for base in _HK_UNIVERSITY_DOMAINS | _EXTRA_EMAIL_DOMAINS):
+        return True
+    if labels[-1] == "edu":
+        return True
+    return len(labels) >= 3 and labels[-2] in ("edu", "ac") and len(labels[-1]) == 2
+
+
+def _needs_university_email(email: str) -> bool:
+    return not crud.get_user_token_by_email(email) and not _is_university_email(email)
+
+
+def _university_email_response(lang: Optional[str]):
+    return {
+        'ok': False,
+        'reason': 'university_email_required',
+        'error': _copy(
+            lang,
+            'Please sign up with your university email (e.g. name@pku.edu.cn or name@connect.hku.hk).',
+            '请使用大学邮箱注册（例如 name@pku.edu.cn、name@connect.hku.hk）。',
+            '請使用大學郵箱註冊（例如 name@pku.edu.cn、name@connect.hku.hk）。',
+        ),
+    }
+
+
 # ---- brute-force protection (single uvicorn worker, so in-memory is enough) ----
 _FAIL_WINDOW_SECONDS = 15 * 60
 _FAIL_LIMIT_PER_EMAIL = 8
@@ -149,6 +191,8 @@ def _locked_out_response(lang: Optional[str]):
 async def request_code(req: RequestCodeReq):
     """生成并发送6位验证码。未配置邮件服务时降级为 dev_code 直接返回验证码。"""
     email = _norm_email(req.email)
+    if _needs_university_email(email):
+        return _university_email_response(req.lang)
     remaining = crud.get_code_send_cooldown_remaining(email)
     if remaining > 0:
         return _rate_limit_response(req.lang, remaining)
@@ -192,6 +236,8 @@ async def verify_code(req: VerifyCodeReq, request: Request):
         return _session_resp(email, user_token)
 
     # ---- 注册路径：新用户或无密码的老用户，需要验证码 ----
+    if _needs_university_email(email):
+        return _university_email_response(req.lang)
     code_ok = crud.verify_code(email, code)
     if not code_ok and TEST_MODE and code == TEST_AUTH_CODE:
         code_ok = True
