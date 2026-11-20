@@ -854,9 +854,10 @@
   }
 
 
+  // Same rule as prototype-engine's testAuthEnabled(): real email codes unless app.html?auth=test.
   function authTestModeEnabled() {
     try {
-      return new URLSearchParams(window.parent.location.search).get("auth") !== "real";
+      return new URLSearchParams(window.parent.location.search).get("auth") === "test";
     } catch (_error) {
       return false;
     }
@@ -947,7 +948,11 @@
           return;
         }
         if (!res.ok) {
-          setStatus(res.error || uiLabel("Failed to send code.", "验证码发送失败。", "驗證碼發送失敗。"), "error");
+          // a 422 from the API means the address itself was rejected as malformed
+          const fallback = res.detail
+            ? uiLabel("Enter a valid email.", "请输入有效邮箱。", "請輸入有效郵箱。")
+            : uiLabel("Failed to send code.", "验证码发送失败。", "驗證碼發送失敗。");
+          setStatus(res.error || fallback, "error");
           return;
         }
         if (res.dev_code && codeInput) codeInput.value = res.dev_code;
@@ -968,6 +973,7 @@
       (event) => {
         const btn = event.target.closest("[data-action='request-code']");
         if (!btn || btn.closest(".darlink-forgot-modal")) return;
+        if (authTestModeEnabled()) return; // test mode: let the page fill the test code itself
         event.stopImmediatePropagation();
         event.preventDefault();
         requestCodeWithCooldown(
