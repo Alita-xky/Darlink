@@ -1,0 +1,8 @@
+[Unit]
+Description=Publish the Darlink tunnel address to alitaxky.icu/darlink
+After=network-online.target darlink-tunnel.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/darlink-publish-url

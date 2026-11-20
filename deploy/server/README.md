@@ -7,22 +7,31 @@ Copies of the live config, kept here so the setup can be rebuilt.
 | `darlink-backend.service` | `/etc/systemd/system/` | FastAPI backend on 127.0.0.1:8000 |
 | `darlink-model.service` | `/etc/systemd/system/` | model_service on 127.0.0.1:8001 |
 | `darlink-tunnel.service` | `/etc/systemd/system/` | Cloudflare quick tunnel -> nginx :8080 (public URL) |
+| `darlink-publish-url.service` / `.timer` | `/etc/systemd/system/` | keep alitaxky.icu/darlink pointing at the tunnel |
+| `publish-tunnel-url.sh` | `/usr/local/bin/darlink-publish-url` | the publisher itself |
 | `nginx-darlink.conf` | `/etc/nginx/sites-enabled/darlink` | static frontend + proxy to the backend on 127.0.0.1:8080 |
 
 Code lives in `/home/xuhaiyu/Darlink`, user data in `/home/xuhaiyu/Darlink/data/` (not in git).
 
-## The public link stopped working
+## Public address
 
-The quick tunnel gets a random `*.trycloudflare.com` address, and Cloudflare can drop it
-(logs then show `Unauthorized: Tunnel not found`). Restart it and read the new address:
+Share **https://alitaxky.icu/darlink/** (a small page in the `Alita-xky.github.io` repo). It reads
+`darlink/backend.json` and forwards visitors to the server's current quick-tunnel address.
+
+The quick tunnel gets a random `*.trycloudflare.com` address that changes whenever cloudflared
+restarts. `darlink-publish-url.timer` (every 2 min, root) runs `publish-tunnel-url.sh`
+(installed as `/usr/local/bin/darlink-publish-url`): it asks cloudflared for the current address
+(`http://127.0.0.1:20241/quicktunnel`) and, when it changed, commits a new `backend.json` with the
+deploy key `/etc/darlink/pages_deploy_key` (must be added to Alita-xky.github.io → Settings →
+Deploy keys, with write access).
+
+If the logs show `Unauthorized: Tunnel not found`, restart the tunnel; the timer publishes the new
+address within a few minutes:
 
 ```bash
 sudo systemctl restart darlink-tunnel
-sudo journalctl -u darlink-tunnel --since "-2min" | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com'
+sudo journalctl -u darlink-publish-url --since "-10min"
 ```
-
-Then update the link in the top-level README. A fixed address needs a named Cloudflare tunnel
-with your own domain.
 
 ## Sign-in modes
 

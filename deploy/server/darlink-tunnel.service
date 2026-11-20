@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=xuhaiyu
-ExecStart=/usr/local/bin/cloudflared tunnel --url http://127.0.0.1:8080 --protocol http2
+ExecStart=/usr/local/bin/cloudflared tunnel --metrics 127.0.0.1:20241 --url http://127.0.0.1:8080 --protocol http2
 Restart=on-failure
 RestartSec=5
 StandardOutput=journal

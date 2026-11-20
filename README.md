@@ -6,7 +6,7 @@ Darlink 通过引导式对话理解用户的兴趣、价值观、思维方式和
 
 **Darlink 不试图让 AI 代替真实关系，而是让 AI 降低第一次认识、判断是否合拍和发起交流的成本。**
 
-[在线体验](https://lime-pressure-questions-miss.trycloudflare.com/app.html?auth=real#login_luminous_identity_english_refined) · [Demo 与参赛材料](https://disk.pku.edu.cn/link/AA881213215C314A5F990FFC16AE22EB31) · [问题反馈](https://v.wjx.cn/vm/eRwV0sS.aspx)
+[在线体验](https://alitaxky.icu/darlink/) · [Demo 与参赛材料](https://disk.pku.edu.cn/link/AA881213215C314A5F990FFC16AE22EB31) · [问题反馈](https://v.wjx.cn/vm/eRwV0sS.aspx)
 
 ---
 
