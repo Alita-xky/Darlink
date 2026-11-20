@@ -482,6 +482,26 @@
     [600, 1800, 4000].forEach((ms) => window.setTimeout(() => ensurePolishCss(doc), ms));
   }
 
+  // Chinese/Japanese input methods use Enter to confirm the typed letters (e.g. "yinwen").
+  // That Enter must not reach the pages' "Enter = send/save" handlers. Chrome marks it with
+  // isComposing, Safari with keyCode 229 (its compositionend fires first), so check both.
+  function installImeEnterGuard(doc) {
+    if (!doc || doc.__darlinkImeGuard) return;
+    doc.__darlinkImeGuard = true;
+    let composing = false;
+    doc.addEventListener("compositionstart", () => { composing = true; }, true);
+    doc.addEventListener("compositionend", () => { composing = false; }, true);
+    doc.addEventListener(
+      "keydown",
+      (event) => {
+        const isEnter = event.key === "Enter" || event.code === "Enter" || event.code === "NumpadEnter";
+        if (!isEnter) return;
+        if (event.isComposing || event.keyCode === 229 || composing) event.stopImmediatePropagation();
+      },
+      true,
+    );
+  }
+
   function isRealFramePageSrc(src) {
     return /\/pages\/[^/]+\/code\.html/.test(String(src || ""));
   }
@@ -2235,6 +2255,7 @@
       return;
     }
 
+    installImeEnterGuard(frame.contentDocument);
     const rawMatch = frameHref().match(/\/pages\/([^/]+)\/code\.html/);
     const rawPage = rawMatch && PAGES.has(rawMatch[1]) ? rawMatch[1] : null;
     if (rawPage === PAGE.digitalPlaza) {
