@@ -100,3 +100,49 @@ async def twin_take(req: TakeBody):
         print(f"⚠ twin take failed: {type(exc).__name__}: {exc}")
         return {"ok": False, "reason": "model_unavailable"}
     return {"ok": True, "text": text[:200], "stance": (mine or {}).get("stance", "")}
+
+
+class OpenerBody(BaseModel):
+    user_token: str = Field("", max_length=64)
+    profile_id: str = Field(..., max_length=64)
+    session_id: str = Field("", max_length=64)
+    lang: str = Field("zhHans", max_length=8)
+
+
+@router.post("/api/twin/opener")
+async def twin_opener(req: OpenerBody):
+    """The other student's twin opens the chat: natural, from common ground or its latest opinion."""
+    import distillation
+    from zhihu_reco import _llm
+
+    owner_id = crud.parse_user_profile_id(req.profile_id)
+    if not owner_id or not crud.get_plaza_card_by_profile_id(req.profile_id):
+        return {"ok": False, "reason": "not_found"}
+    visitor = _user(req.user_token)
+    if visitor and visitor.id == owner_id:
+        visitor = None
+    system = distillation.build_plaza_twin_system_prompt(owner_id, req.lang, adaptive_lang=False,
+                                                         visitor_id=visitor.id if visitor else None)
+    hooks = []
+    latest = stances.user_stances(owner_id, 1)
+    if latest:
+        hooks.append(f"你最近在「{latest[0]['question']}」上的态度是「{latest[0]['stance']}」")
+    prompt = (
+        "有个同学刚点开和你的聊天，由你先开口。\n"
+        + ("可以用的话头：" + "；".join(hooks) + "\n" if hooks else "")
+        + "要求：像真人发微信的第一句，1 到 2 句，不超过 40 字；优先从「对方信息」里找一个具体共同点或好奇点切入，"
+        "没有就从你自己最近在意的事切入；带一个容易接的话头；不要说你好我是谁、不要自称分身或 AI、不要问对方是哪个学校。"
+    )
+    try:
+        text = (await _llm(system, prompt, max_tokens=120)).strip().strip("\"“”")[:80]
+    except Exception:
+        return {"ok": False, "reason": "model_unavailable"}
+    if visitor:  # save into the visitor's own session with this twin (never a client-supplied id)
+        try:
+            from routes.contextual_chat import _persist_bot_message
+            sid = crud.get_or_create_contextual_session(req.user_token.strip(), "user_twin", req.profile_id)
+            if sid:
+                _persist_bot_message(sid, text)
+        except Exception:
+            pass
+    return {"ok": True, "text": text}

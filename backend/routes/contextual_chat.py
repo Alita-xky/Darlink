@@ -367,6 +367,7 @@ async def contextual_chat(req: ContextualChatReq, background_tasks: BackgroundTa
                 session_id=session_id,
                 recent_messages=req.recent_messages,
                 lang=req.lang,
+                visitor_id=user.id if user else None,
             )
             provider = "volcengine-ark-user-persona"
         else:
@@ -427,6 +428,7 @@ async def contextual_chat_stream(req: ContextualChatReq):
                     session_id=session_id,
                     recent_messages=req.recent_messages,
                     lang=req.lang,
+                    visitor_id=user.id if user else None,
                 )
             except Exception as exc:  # LLM down/timeout: tell the client instead of dropping the stream
                 print(f"⚠ user twin stream failed: {type(exc).__name__}: {exc}")

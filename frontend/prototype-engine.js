@@ -1752,7 +1752,7 @@
       if (cached) return buildUserTwinChatProfile(cached);
       return buildUserTwinChatProfile({
         id: context.id,
-        name: copy("Campus Twin", "校园孪生", "校園孿生"),
+        name: copy("Classmate", "同学", "同學"),
         initials: "DT",
         colors: ["#6f5092", "#fcaad6"],
         body: "",
@@ -1949,7 +1949,7 @@
       type: "user_twin",
       name: item.name,
       initials: item.initials || "DT",
-      subtitle: copy("Digital Human Plaza • Campus Twin", "数字人广场 · 校园孪生", "數字人廣場 · 校園孿生"),
+      subtitle: copy("AI twin · speaks in their voice", "AI 分身 · 用本人的口吻聊天", "AI 分身 · 用本人的口吻聊天"),
       colors: item.colors || ["#6f5092", "#fcaad6"],
       opener: item.body || copy(
         "Hi — I am a campus digital twin distilled from onboarding signals.",
@@ -7457,6 +7457,22 @@
     const suggestion = doc.querySelector(".darlink-suggestion-card p");
     if (suggestion) suggestion.textContent = `"${profile.suggestion}"`;
 
+    if (profile.type === "user_twin" && profile.id) {
+      // the plaza cache may not know this person yet: take the real name from their public card
+      getJSON(`/api/plaza/card/${encodeURIComponent(profile.id)}`).then((card) => {
+        if (!card || !card.ok) return;
+        const realName = card.twinName || card.name || card.nickname;
+        if (realName) profile.name = realName;
+        const where = [card.school, card.majorDirection].filter(Boolean).join(" · ");
+        profile.subtitle = where ? `${escapeHtml(where)} · ${copy("AI twin", "AI 分身", "AI 分身")}` : profile.subtitle;
+        if (title) title.innerHTML = `${escapeHtml(profile.name)} ${title.querySelector(".material-symbols-outlined")?.outerHTML || ""}`;
+        if (subtitle) subtitle.innerHTML = `<span class="material-symbols-outlined text-sm" data-icon="bolt">bolt</span>${profile.subtitle}`;
+        const box = doc.querySelector("input[placeholder]");
+        if (box) box.placeholder = copy(`Message ${profile.name}...`, `给 ${profile.name} 发消息...`, `給 ${profile.name} 發消息...`);
+        doc.title = `Darlink - ${profile.name}`;
+      });
+    }
+
     const input = doc.querySelector("input[placeholder='Type a message...']");
     if (input) input.placeholder = copy(`Message ${profile.name}...`, `给 ${profile.name} 发消息...`, `給 ${profile.name} 發消息...`);
     const chatMessages = doc.querySelector("#chat-messages");
@@ -7557,6 +7573,18 @@
     const renderSeedConversation = () => {
       if (!chatMessages) return;
       chatMessages.innerHTML = "";
+      if (profile.type === "user_twin") {
+        // the twin opens the chat itself, from common ground or something it cares about
+        const host = appendMessage("assistant", copy(`${profile.name} is typing`, `${profile.name} 正在输入`, `${profile.name} 正在輸入`), true);
+        postJSON("/api/twin/opener", { user_token: authUserToken() || "", profile_id: profile.id || "", lang: lang() }).then((res) => {
+          const text = res && res.ok && res.text ? res.text : copy("Hey! What have you been up to lately?", "嗨～最近在忙啥呀？", "嗨～最近在忙啥呀？");
+          const para = host?.querySelector(".glass-bubble-ai p, .glass-bubble-user p");
+          if (para) para.textContent = text;
+          host?.classList.remove("thinking");
+          scrollMessages();
+        });
+        return;
+      }
       appendMessage("assistant", profile.opener);
       if (profile.type !== "celebrity" && profile.type !== "user_twin" && profile.userLine) {
         appendMessage("user", profile.userLine);

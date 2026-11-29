@@ -620,7 +620,27 @@ def _resolve_twin_display_name(user_id: int) -> str:
     )
 
 
-def build_plaza_twin_system_prompt(user_id: int, lang: str = "zhHans", *, adaptive_lang: bool = False) -> str:
+def _visitor_block(visitor_id: Optional[int]) -> str:
+    """Who the twin is talking to: only what the visitor published on the plaza."""
+    if not visitor_id:
+        return ""
+    import crud
+
+    data = crud.get_onboarding_profile_by_user_id(visitor_id) or {}
+    listings = data.get("plaza_listings") or {}
+    if not any((v or {}).get("published") for v in listings.values()) and not (data.get("plaza_listing") or {}).get("published"):
+        return ""
+    ob = data.get("onboarding") or {}
+    q = ob.get("questionnaire") or {}
+    bits = [q.get("nickname") or ob.get("twinName") or "", q.get("school") or "", q.get("majorDirection") or "", q.get("grade") or ""]
+    tags = "、".join(str(t) for t in (ob.get("twinTags") or [])[:5])
+    line = " ".join(b for b in bits if b)
+    if not line and not tags:
+        return ""
+    return f"\n\n## 对方信息（对方公开在广场上的资料，可以自然地找共同点，别一口气全说出来）\n{line}" + (f"；标签：{tags}" if tags else "") + "\n"
+
+
+def build_plaza_twin_system_prompt(user_id: int, lang: str = "zhHans", *, adaptive_lang: bool = False, visitor_id: Optional[int] = None) -> str:
     """把主人的 onboarding_skill / 蒸馏画像转成「广场陌生人聊天」system prompt。"""
     from conversation_lang import twin_contextual_lang_rule
     from skill_loader import (
@@ -634,7 +654,9 @@ def build_plaza_twin_system_prompt(user_id: int, lang: str = "zhHans", *, adapti
     twin_name = _resolve_twin_display_name(user_id)
     skill = load_user_twin_skill(user_id)
     if skill:
-        return build_user_twin_system_prompt(twin_name, skill, lang, adaptive_lang=adaptive_lang) + _stance_block(user_id)
+        traits = get_user_distillation(user_id)
+        return (build_user_twin_system_prompt(twin_name, skill, lang, adaptive_lang=adaptive_lang)
+                + _format_voice_layer(user_id, traits) + _stance_block(user_id) + _visitor_block(visitor_id))
 
     traits = get_user_distillation(user_id)
     profile_lines = _format_onboarding_for_distillation(user_id)
@@ -647,7 +669,9 @@ def build_plaza_twin_system_prompt(user_id: int, lang: str = "zhHans", *, adapti
             build_user_twin_safety_rules(lang),
             build_user_twin_conversation_layer(twin_name, lang),
             summary,
+            _format_voice_layer(user_id, traits),
             _stance_block(user_id),
+            _visitor_block(visitor_id),
             "\nStay in character. Do not output JSON.\n",
         ]
     )
@@ -686,10 +710,11 @@ async def generate_user_persona_reply(
     session_id: Optional[str] = None,
     recent_messages: Optional[list] = None,
     lang: str = "zhHans",
+    visitor_id: Optional[int] = None,
 ) -> str:
     from routes.ai import _call_llm
 
-    system_prompt = build_plaza_twin_system_prompt(user_id, lang, adaptive_lang=True)
+    system_prompt = build_plaza_twin_system_prompt(user_id, lang, adaptive_lang=True, visitor_id=visitor_id)
     user_prompt = build_self_chat_user_prompt(
         message,
         session_id,
