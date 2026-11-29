@@ -76,7 +76,7 @@ def _item(rank: int, title, url, summary="", thumbnail="", heat="") -> Optional[
         "rank": rank,
         "title": title,
         "url": link,
-        "summary": _clean_text(summary, 140),
+        "summary": _clean_text(re.sub(r"\[(图片|视频|动图|链接)\]", " ", str(summary or "")), 140),
         "thumbnail": image if _ALLOWED_IMAGE.match(image) else "",
         "heat": _clean_text(heat, 24),
     }
@@ -165,3 +165,76 @@ async def zhihu_hot():
         }
         _cache.update(at=time.time(), payload=payload)
         return payload
+
+
+# ---------------- personalised feed ("为你推荐") ----------------
+import crud  # noqa: E402
+import zhihu_reco  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
+
+
+def _user_from_token(token: str):
+    token = (token or "").strip()
+    return crud.get_user_by_token(token) if token else None
+
+
+@router.get("/api/community/zhihu-feed")
+async def zhihu_feed(user_token: str = "", tab: str = "foryou"):
+    hot = await zhihu_hot()
+    hot_items = (hot.get("items") or []) if hot.get("ok") else []
+    zhihu_reco.ensure_classified(hot_items)
+
+    if tab == "hot":  # the hot list itself, minus topics that don't belong on a campus app
+        items = []
+        for item in hot_items:
+            cls = zhihu_reco.item_class(item)
+            if not cls["blocked"]:
+                items.append({**item, "source": "hot", "category": cls["category"], "reason": "知乎热榜"})
+        return {"ok": bool(items), "tab": "hot", "personalized": False, "items": items,
+                "updated_at": hot.get("updated_at")}
+
+    user = _user_from_token(user_token)
+    interests, feedback, pending, searched = None, {}, False, []
+    if user:
+        ready = zhihu_reco.ensure_interests(user.id)
+        state = zhihu_reco._user_state(user.id)
+        interests = state.get("interests")
+        feedback = state.get("feedback") or {}
+        pending = not ready
+        if interests:
+            secret = _secret()
+            results = await asyncio.gather(
+                *(zhihu_reco.search(q["q"], secret) for q in interests.get("queries") or []),
+                return_exceptions=True,
+            )
+            for result in results:
+                if isinstance(result, list):
+                    searched.extend(result)
+    items = zhihu_reco.rank_items(hot_items, searched, interests, feedback)
+    return {
+        "ok": bool(items),
+        "tab": "foryou",
+        "personalized": bool(interests),
+        "pending": pending,
+        "interests": [q["q"] for q in (interests or {}).get("queries") or []],
+        "items": items,
+        "updated_at": hot.get("updated_at"),
+    }
+
+
+class ZhihuFeedbackBody(BaseModel):
+    user_token: str = Field(..., max_length=64)
+    url: str = Field("", max_length=500)
+    category: str = Field("", max_length=20)
+    action: str = Field(..., max_length=10)
+
+
+@router.post("/api/community/zhihu-feedback")
+async def zhihu_feedback(req: ZhihuFeedbackBody):
+    user = _user_from_token(req.user_token)
+    if not user:
+        return {"ok": False, "reason": "auth_required"}
+    if req.action not in {"click", "discuss", "hide"}:
+        return {"ok": False, "reason": "bad_action"}
+    zhihu_reco.record_feedback(user.id, req.url, req.category, req.action)
+    return {"ok": True}

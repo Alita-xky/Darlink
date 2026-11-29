@@ -31,3 +31,5 @@ data/exports/
 *.bak
 *.backup-*
 *.log
+data/zhihu_reco_state.json
+data/*.tmp
