@@ -478,6 +478,11 @@ def _format_onboarding_for_distillation(user_id: int) -> str:
             body = (card.get("body") or "").strip()
             if title or body:
                 lines.append(f"画像卡: {title} — {body}")
+    try:
+        from stances import stance_lines
+        lines.extend(f"观点表态: {line}" for line in stance_lines(user_id))
+    except Exception:
+        pass
     return "\n".join(line for line in lines if line.split(":", 1)[-1].strip())
 
 
@@ -541,9 +546,18 @@ def build_self_avatar_prompt(user_id: int):
     identity = _resolve_self_identity(user_id)
     traits = get_user_distillation(user_id)
     if traits:
-        return _build_self_avatar_prompt_from_traits(traits, identity, user_id)
+        prompt = _build_self_avatar_prompt_from_traits(traits, identity, user_id)
+    else:
+        prompt = _build_self_avatar_prompt_from_onboarding(user_id)
+    return (prompt + _stance_block(user_id)) if prompt else prompt
 
-    return _build_self_avatar_prompt_from_onboarding(user_id)
+
+def _stance_block(user_id: int) -> str:
+    try:
+        from stances import persona_block
+        return persona_block(user_id)
+    except Exception:
+        return ""
 
 
 def _build_self_avatar_prompt_from_traits(traits: dict, identity: str, user_id: int):
@@ -620,7 +634,7 @@ def build_plaza_twin_system_prompt(user_id: int, lang: str = "zhHans", *, adapti
     twin_name = _resolve_twin_display_name(user_id)
     skill = load_user_twin_skill(user_id)
     if skill:
-        return build_user_twin_system_prompt(twin_name, skill, lang, adaptive_lang=adaptive_lang)
+        return build_user_twin_system_prompt(twin_name, skill, lang, adaptive_lang=adaptive_lang) + _stance_block(user_id)
 
     traits = get_user_distillation(user_id)
     profile_lines = _format_onboarding_for_distillation(user_id)
@@ -633,6 +647,7 @@ def build_plaza_twin_system_prompt(user_id: int, lang: str = "zhHans", *, adapti
             build_user_twin_safety_rules(lang),
             build_user_twin_conversation_layer(twin_name, lang),
             summary,
+            _stance_block(user_id),
             "\nStay in character. Do not output JSON.\n",
         ]
     )

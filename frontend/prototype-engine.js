@@ -4448,6 +4448,143 @@
     });
   }
 
+  // ---- Stance cards ("表个态") inside the self chat: quick opinions that distil the twin ----
+  function stanceCardCss() {
+    return `
+      .darlink-stance-card{max-width:min(520px,92%)!important;padding:16px 16px 14px!important;background:#fff!important;border:.5px solid rgba(0,0,0,.08)!important;
+        box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 22px rgba(0,0,0,.06)!important;border-radius:18px!important;color:#1d1d1f!important;white-space:normal!important}
+      .darlink-stance-kicker{font-size:12px;font-weight:600;color:#5b3d8a;letter-spacing:.02em}
+      .darlink-stance-q{margin:6px 0 4px;font-size:17px;font-weight:650;line-height:1.4;letter-spacing:-.01em}
+      .darlink-stance-bg{font-size:13px;line-height:1.5;color:#6e6e73}
+      .darlink-stance-reason{width:100%;margin:12px 0 0;padding:10px 12px;border-radius:12px;border:.5px solid rgba(0,0,0,.12);background:#f5f5f7;font-size:14px;outline:none}
+      .darlink-stance-reason:focus{border-color:rgba(91,61,138,.5);box-shadow:0 0 0 3px rgba(91,61,138,.12)}
+      .darlink-stance-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+      .darlink-stance-options button{border:0;border-radius:999px;padding:9px 14px;background:rgba(91,61,138,.1);color:#4d3277;font-size:14px;font-weight:600;cursor:pointer;
+        transition:transform .12s ease,background .2s ease}
+      .darlink-stance-options button:hover{background:rgba(91,61,138,.18)}
+      .darlink-stance-options button:active{transform:scale(.97)}
+      .darlink-stance-results{display:grid;gap:8px;margin-top:12px}
+      .darlink-stance-bar{position:relative;overflow:hidden;border-radius:10px;background:#f5f5f7;padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+      .darlink-stance-bar i{position:absolute;inset:0 auto 0 0;background:rgba(91,61,138,.12);transition:width .6s cubic-bezier(.25,.1,.25,1)}
+      .darlink-stance-bar.is-mine i{background:rgba(91,61,138,.28)}
+      .darlink-stance-bar span,.darlink-stance-bar b{position:relative}
+      .darlink-stance-bar.is-mine span{font-weight:650}
+      .darlink-stance-verdict{margin-top:10px;font-size:13px;color:#5b3d8a;font-weight:600}
+      .darlink-stance-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+      .darlink-stance-actions button{border:0;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;background:#f5f5f7;color:#1d1d1f}
+      .darlink-stance-actions button.primary{background:#5b3d8a;color:#fff}
+      .darlink-stance-actions button[disabled]{opacity:.55;cursor:default}
+      .darlink-stance-take{margin-top:12px;padding:12px;border-radius:12px;background:#f5f5f7;font-size:14px;line-height:1.55}
+      .darlink-stance-take textarea{width:100%;min-height:64px;border:0;background:transparent;font:inherit;resize:vertical;outline:none}
+      .darlink-stance-source{display:block;margin-top:10px;font-size:11px;color:#8e8e93;text-decoration:none}
+      .darlink-stance-source:hover{text-decoration:underline}
+    `;
+  }
+
+  function mountStanceCard(doc, { messages, sendToTwin } = {}) {
+    if (!messages) return;
+    appendStyle(doc, "stance-card", stanceCardCss());
+    const token = authUserToken();
+    if (!token) return;
+    const skipped = [];
+
+    const showCard = async () => {
+      const res = await getJSON(`/api/stances/next?user_token=${encodeURIComponent(token)}&skip=${encodeURIComponent(skipped.join(","))}`);
+      if (!res || !res.ok || !res.card) return;
+      const card = res.card;
+      const node = doc.createElement("div");
+      node.className = "darlink-free-message ai darlink-stance-card";
+      node.setAttribute("data-darlink-local-control", "true");
+      node.innerHTML = `
+        <div class="darlink-stance-kicker">${copy("Quick take", "表个态", "表個態")}</div>
+        <div class="darlink-stance-q">${escapeHtml(card.question)}</div>
+        ${card.background ? `<div class="darlink-stance-bg">${escapeHtml(card.background)}</div>` : ""}
+        <input class="darlink-stance-reason" maxlength="120" placeholder="${copy("Add one line why (optional)", "补一句理由（可选）", "補一句理由（可選）")}">
+        <div class="darlink-stance-options">${card.options.map((o, i) => `<button type="button" data-i="${i}">${escapeHtml(o)}</button>`).join("")}</div>
+        <div class="darlink-stance-actions"><button type="button" data-act="skip">${copy("Another one", "换一题", "換一題")}</button></div>
+        ${card.source_url ? `<a class="darlink-stance-source" href="${escapeHtml(card.source_url)}" target="_blank" rel="noopener noreferrer">${copy("See the discussion", "看看大家怎么说", "看看大家怎麼說")} ›</a>` : ""}`;
+      messages.appendChild(node);
+      messages.scrollTop = messages.scrollHeight;
+
+      node.querySelector('[data-act="skip"]').addEventListener("click", () => {
+        skipped.push(card.topic_key);
+        node.remove();
+        showCard();
+      });
+
+      node.querySelector(".darlink-stance-options").addEventListener("click", async (event) => {
+        const button = event.target.closest("button[data-i]");
+        if (!button) return;
+        const index = Number(button.dataset.i);
+        const reason = (node.querySelector(".darlink-stance-reason").value || "").trim();
+        node.querySelectorAll(".darlink-stance-options button").forEach((b) => { b.disabled = true; });
+        const saved = await postJSON("/api/stances/answer", { user_token: token, topic_key: card.topic_key, option_index: index, reason });
+        if (!saved || !saved.ok) {
+          node.querySelectorAll(".darlink-stance-options button").forEach((b) => { b.disabled = false; });
+          return;
+        }
+        const mine = saved.options[index] || { pct: 0 };
+        const verdict = saved.total <= 1
+          ? copy("You're the first to answer this one.", "你是第一个表态的人。", "你是第一個表態的人。")
+          : mine.pct >= 50
+            ? copy(`You're with ${mine.pct}% of people.`, `你和 ${mine.pct}% 的人站在一边。`, `你和 ${mine.pct}% 的人站在一邊。`)
+            : copy(`Minority view: only ${mine.pct}% agree with you.`, `少数派！只有 ${mine.pct}% 的人和你一样。`, `少數派！只有 ${mine.pct}% 的人和你一樣。`);
+        node.querySelector(".darlink-stance-reason").remove();
+        node.querySelector(".darlink-stance-options").outerHTML = `<div class="darlink-stance-results">${saved.options.map((o, i) => `
+          <div class="darlink-stance-bar${i === index ? " is-mine" : ""}"><i style="width:0%"></i><span>${escapeHtml(o.label)}</span><b>${o.pct}%</b></div>`).join("")}</div>
+          <div class="darlink-stance-verdict">${verdict}</div>`;
+        window.setTimeout(() => {
+          node.querySelectorAll(".darlink-stance-bar i").forEach((bar, i) => { bar.style.width = `${saved.options[i].pct}%`; });
+        }, 30);
+        const actions = node.querySelector(".darlink-stance-actions");
+        actions.innerHTML = `
+          <button type="button" class="primary" data-act="take">${copy("Let my twin comment", "让分身写条评论", "讓分身寫條評論")}</button>
+          <button type="button" data-act="more">${copy("Next topic", "再来一题", "再來一題")}</button>`;
+        actions.querySelector('[data-act="more"]').addEventListener("click", () => showCard());
+        actions.querySelector('[data-act="take"]').addEventListener("click", async (ev) => {
+          const takeButton = ev.currentTarget;
+          takeButton.disabled = true;
+          takeButton.textContent = copy("Writing…", "分身正在写…", "分身正在寫…");
+          const take = await postJSON("/api/twin/take", { user_token: token, topic_key: card.topic_key, kind: "comment" });
+          takeButton.remove();
+          if (!take || !take.ok) return;
+          const box = doc.createElement("div");
+          box.className = "darlink-stance-take";
+          box.innerHTML = `<textarea maxlength="300">${escapeHtml(take.text)}</textarea>
+            <div class="darlink-stance-actions">
+              <button type="button" class="primary" data-act="post">${copy("Post to community", "发到社区", "發到社群")}</button>
+              <button type="button" data-act="copy">${copy("Copy", "复制", "複製")}</button>
+            </div>`;
+          actions.before(box);
+          box.querySelector('[data-act="copy"]').addEventListener("click", async (e2) => {
+            try { await navigator.clipboard.writeText(box.querySelector("textarea").value); e2.currentTarget.textContent = copy("Copied", "已复制", "已複製"); } catch (_error) { /* ignore */ }
+          });
+          box.querySelector('[data-act="post"]').addEventListener("click", async (e2) => {
+            const postButton = e2.currentTarget;
+            postButton.disabled = true;
+            const text = box.querySelector("textarea").value.trim();
+            const posted = await postJSON("/api/community/posts", {
+              user_token: token,
+              body: `${card.question}\n${text}`,
+              tags: [copy("QuickTake", "表个态", "表個態")],
+            });
+            postButton.textContent = posted && posted.ok ? copy("Posted", "已发到社区", "已發到社群") : copy("Failed, try again", "发送失败，再试一次", "發送失敗，再試一次");
+            if (!(posted && posted.ok)) postButton.disabled = false;
+          });
+        });
+        if (sendToTwin) {
+          const option = card.options[index];
+          sendToTwin(copy(
+            `On "${card.question}" I pick "${option}"${reason ? `: ${reason}` : "."}`,
+            `关于「${card.question}」，我站「${option}」${reason ? `：${reason}` : "。"}`,
+            `關於「${card.question}」，我站「${option}」${reason ? `：${reason}` : "。"}`,
+          ));
+        }
+      });
+    };
+    showCard();
+  }
+
   function enhanceExploreChat(doc, api) {
     injectStyle(doc, sharedCss() + exploreChatCss());
     const profile = read(STORAGE.profile, {});
@@ -4526,11 +4663,29 @@
       return res || { reason: "start_failed" };
     }
 
+    // the twin answers anything sent through here (stance cards use it, and it counts for distillation)
+    const sendToTwin = async (text) => {
+      appendUser(text);
+      messages.insertAdjacentHTML("beforeend", `<div class="darlink-free-message ai thinking">${thinkingLabel}<span></span><span></span><span></span></div>`);
+      messages.scrollTop = messages.scrollHeight;
+      if (!selfSessionId) {
+        const started = await startSelfSession();
+        if (!started.ok) {
+          messages.querySelector(".thinking")?.remove();
+          return;
+        }
+      }
+      const res = await postJSON("/api/self-chat/message", { session_id: selfSessionId, text });
+      messages.querySelector(".thinking")?.remove();
+      appendAi(res && res.ok && res.reply ? res.reply : copy("Your digital human is offline for now.", "你的数字人暂时不在线，稍后再试。", "你的數字人暫時不在線，稍後再試。"));
+    };
+
     // 进屏先建立/复用自聊会话，并拉取历史记录
     (async () => {
       const res = await startSelfSession();
       if (res.ok) {
         await loadSelfChatHistory();
+        mountStanceCard(doc, { messages, sendToTwin });
         return;
       }
       if (res.reason === "auth_required") {

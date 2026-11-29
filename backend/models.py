@@ -131,6 +131,33 @@ class PlazaClickStat(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
+class StanceTopic(Base):
+    """A trending topic rewritten as a stance card (question + 2-3 options)."""
+    __tablename__ = 'stance_topics'
+    id = Column(Integer, primary_key=True)
+    topic_key = Column(String(32), unique=True, index=True)
+    question = Column(String(120))
+    background = Column(Text, nullable=True)
+    options = Column(JSON)
+    category = Column(String(32), nullable=True)
+    source_title = Column(String(200), nullable=True)
+    source_url = Column(String(500), nullable=True)
+    debatable = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class UserStance(Base):
+    """One user's stance on one topic; feeds distillation and the twin's opinion profile."""
+    __tablename__ = 'user_stances'
+    __table_args__ = (UniqueConstraint('user_id', 'topic_key', name='uq_user_stance_topic'),)
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('users.id'), index=True)
+    topic_key = Column(String(32), index=True)
+    option_index = Column(Integer)
+    reason = Column(Text, default='')
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
 class DmConversation(Base):
     __tablename__ = 'dm_conversations'
     __table_args__ = (UniqueConstraint('user_low_id', 'user_high_id', name='uq_dm_conversation_pair'),)
