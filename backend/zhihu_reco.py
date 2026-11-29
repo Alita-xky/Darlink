@@ -294,6 +294,8 @@ def _search_item(raw: Dict, query: str) -> Optional[Dict]:
     url = str(raw.get("Url") or "").strip()
     if not title or not re.match(r"^https://(www\.zhihu\.com|zhuanlan\.zhihu\.com)/", url):
         return None
+    if re.search(r"小程序|公众号|加[vV微]|微信号|vx|优惠券|下载\s*APP|广告|推广|代写|兼职", title + str(raw.get("ContentText") or "")[:200]):
+        return None  # ads and promotions
     summary = re.sub(r"<[^>]+>|\[(图片|视频|动图|链接)\]|\s+", " ", str(raw.get("ContentText") or "")).strip()
     return {
         "title": title[:120],

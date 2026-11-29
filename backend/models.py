@@ -90,6 +90,9 @@ class CommunityPost(Base):
     image_url = Column(Text, nullable=True)
     image_alt = Column(Text, nullable=True)
     sort_rank = Column(Integer, default=0, index=True)
+    post_type = Column(String(16), default='note', index=True)
+    title = Column(String(120), nullable=True)
+    extra = Column(JSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     user = relationship('User')
@@ -129,6 +132,34 @@ class PlazaClickStat(Base):
     meta = Column(String(512), default='')
     count = Column(Integer, default=0)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class CommunityPollVote(Base):
+    __tablename__ = 'community_poll_votes'
+    __table_args__ = (UniqueConstraint('post_id', 'user_id', name='uq_poll_vote'),)
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey('community_posts.id'), index=True)
+    user_id = Column(Integer, ForeignKey('users.id'), index=True)
+    option_index = Column(Integer)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CommunityBuddyJoin(Base):
+    __tablename__ = 'community_buddy_joins'
+    __table_args__ = (UniqueConstraint('post_id', 'user_id', name='uq_buddy_join'),)
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey('community_posts.id'), index=True)
+    user_id = Column(Integer, ForeignKey('users.id'), index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CommunityBookmark(Base):
+    __tablename__ = 'community_bookmarks'
+    __table_args__ = (UniqueConstraint('post_id', 'user_id', name='uq_bookmark'),)
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey('community_posts.id'), index=True)
+    user_id = Column(Integer, ForeignKey('users.id'), index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class StanceTopic(Base):

@@ -31,15 +31,22 @@ def _real_card(item: dict) -> dict:
 
 
 @router.get("/feed")
-async def plaza_feed():
+async def plaza_feed(user_token: str = ""):
     real_rows = crud.list_published_plaza_users()
     real_users = [_real_card(item) for item in real_rows]
+    viewer = crud.get_user_by_token(user_token.strip()) if user_token.strip() else None
+    if viewer:  # nobody needs to meet themselves on the plaza
+        mine = f"user-{viewer.id}"
+        real_users = [u for u in real_users if u.get("id") != mine and not str(u.get("id", "")).startswith(mine + "-")]
     return {"ok": True, "real_users": real_users, "demo_users": []}
 
 
 @router.get("/leaderboard")
 async def plaza_leaderboard(limit: int = 3):
-    items = crud.get_plaza_leaderboard(limit)
+    limit = max(1, min(int(limit or 3), 20))
+    # only twins that are still on the plaza (unpublished or deleted accounts drop out)
+    items = [i for i in crud.get_plaza_leaderboard(limit * 4)
+             if i.get("type") != "user_twin" or crud.get_plaza_card_by_profile_id(i.get("id", ""))][:limit]
     return {"ok": True, "items": items}
 
 

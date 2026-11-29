@@ -250,7 +250,7 @@
       if (!token) return;
       const encoded = encodeURIComponent(token);
       window.fetch(`/api/user/onboarding-profile?user_token=${encoded}`);
-      window.fetch("/api/plaza/feed");
+      window.fetch(`/api/plaza/feed?user_token=${encoded}`);
     } catch (_error) {
       /* ignore */
     }
@@ -354,7 +354,6 @@
     if (fromPage === PAGE.login || page === PAGE.login) return true;
     if (ONBOARD_PAGES.has(fromPage)) return !ONBOARD_PAGES.has(page);
     if (ONBOARD_PAGES.has(page)) return true;
-    if (SHELL_TABS.has(page)) return true;
     return false;
   }
 
@@ -2242,8 +2241,9 @@
           }
           return;
         }
-        const replaceHistory = fromBack || SHELL_TABS.has(route) || (currentPage && SHELL_TABS.has(currentPage) && SHELL_TABS.has(route));
-        navigate(route, { immediate: true, fromBack, replace: replaceHistory });
+        // switching back to the tab we just came from pops the entry instead of piling up history
+        if (!fromBack && SHELL_TABS.has(route) && route !== currentPage && tryHistoryBack(route)) return;
+        navigate(route, { immediate: true, fromBack, replace: fromBack });
       },
       true
     );
@@ -2294,7 +2294,8 @@
   if (profileHotspot) {
     profileHotspot.addEventListener("click", (event) => {
       event.preventDefault();
-      navigate(PAGE.profile, { replace: true });
+      if (currentPage !== PAGE.profile && tryHistoryBack(PAGE.profile)) return;
+      navigate(PAGE.profile, {});
     });
   }
 
@@ -2357,4 +2358,13 @@
   const bootPage = resolveInitialPage();
   navigate(bootPage, { replace: true, immediate: true, force: true });
   syncHash(currentPage || bootPage, true);
+  // opened straight onto an inner page (link, reload after a replace): keep home underneath,
+  // so browser back walks back to home before leaving the app
+  if (historyIndex() === 0 && currentPage && currentPage !== PAGE.home && !ONBOARD_PAGES.has(currentPage)
+      && window.DarlinkSession?.isOnboarded?.()) {
+    window.history.replaceState({ darlink: PAGE_ASSET_VERSION, darlinkIdx: 0, page: PAGE.home }, "", `#${encodeURIComponent(PAGE.home)}`);
+    window.history.pushState({ darlink: PAGE_ASSET_VERSION, darlinkIdx: 1, page: currentPage }, "", `#${encodeURIComponent(currentPage)}`);
+    historyPages = [PAGE.home, currentPage];
+    saveHistoryPages();
+  }
 })();

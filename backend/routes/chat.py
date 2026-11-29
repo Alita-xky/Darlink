@@ -52,7 +52,7 @@ async def chat_message(req: ChatMessageReq, background_tasks: BackgroundTasks):
 
     # 自聊模式：直接调 DeepSeek，用蒸馏画像做 system prompt
     if s.skill_name == 'self_avatar':
-        reply_text = await _self_avatar_reply(s.user_id, req.text)
+        reply_text = await _self_avatar_reply(s.user_id, req.text, req.session_id)
     else:
         # 普通人物聊天：走 model_service
         # Never mix other users' profiles into this prompt (they could be read back).
@@ -81,9 +81,15 @@ async def chat_message(req: ChatMessageReq, background_tasks: BackgroundTasks):
     return {'ok': True, 'reply': reply_text}
 
 
-async def _self_avatar_reply(user_id: int, text: str) -> str:
+async def _self_avatar_reply(user_id: int, text: str, session_id: str = "") -> str:
     """用蒸馏画像或问卷资料生成「本人自聊」回复"""
     system_prompt = distillation.build_self_avatar_prompt(user_id)
+    history = distillation._session_history(session_id, 13) if session_id else []
+    if history and history[-1] == ("user", (text or "").strip()):
+        history = history[:-1]
+    if history:
+        lines = ["我们刚才的聊天："] + [f"{'本人' if r == 'user' else '我（分身）'}：{t[:200]}" for r, t in history[-12:]]
+        text = "\n".join(lines + ["", f"本人刚说：{text}", "", "接着回一条，记得前面聊过的内容，别重复说过的话。"])
     if not system_prompt:
         return '我还没准备好，先多聊几句让我更了解你吧'
 

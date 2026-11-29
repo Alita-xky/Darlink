@@ -54,6 +54,9 @@ async def stances_answer(req: AnswerBody):
         invalidate_user_twin_cache(user.id)
     except Exception:
         pass
+    import asyncio
+    import distillation as _distill
+    asyncio.create_task(_distill.maybe_redistill(user.id))
     return {"ok": True, **result}
 
 
@@ -124,14 +127,19 @@ async def twin_opener(req: OpenerBody):
     system = distillation.build_plaza_twin_system_prompt(owner_id, req.lang, adaptive_lang=False,
                                                          visitor_id=visitor.id if visitor else None)
     hooks = []
+    import random
+
+    distilled_hooks = (distillation.get_user_distillation(owner_id) or {}).get("hooks") or []
+    if distilled_hooks:
+        hooks.append(f"你最近爱聊「{random.choice(distilled_hooks)}」")
     latest = stances.user_stances(owner_id, 1)
     if latest:
         hooks.append(f"你最近在「{latest[0]['question']}」上的态度是「{latest[0]['stance']}」")
     prompt = (
         "有个同学刚点开和你的聊天，由你先开口。\n"
         + ("可以用的话头：" + "；".join(hooks) + "\n" if hooks else "")
-        + "要求：像真人发微信的第一句，1 到 2 句，不超过 40 字；优先从「对方信息」里找一个具体共同点或好奇点切入，"
-        "没有就从你自己最近在意的事切入；带一个容易接的话头；不要说你好我是谁、不要自称分身或 AI、不要问对方是哪个学校。"
+        + "要求：像真人发微信的第一句，1 到 2 句，不超过 40 字；可以从「对方信息」里找一个你自己资料里也真有的共同点切入（你没有的经历不要说「我也」），"
+        "或者对对方的某一点表示好奇，或者从你自己最近在意的事切入；带一个容易接的话头；不要说你好我是谁、不要自称分身或 AI、不要问对方是哪个学校。"
     )
     try:
         text = (await _llm(system, prompt, max_tokens=120)).strip().strip("\"“”")[:80]

@@ -45,6 +45,20 @@ def ensure_auth_columns():
                 conn.exec_driver_sql("ALTER TABLE email_verifications ADD COLUMN expires_at DATETIME")
 
 
+def ensure_community_post_columns():
+    """Post types for community v2 (additive columns on existing deployments)."""
+    with engine.begin() as conn:
+        cols = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(community_posts)").fetchall()}
+        if not cols:
+            return
+        if "post_type" not in cols:
+            conn.exec_driver_sql("ALTER TABLE community_posts ADD COLUMN post_type VARCHAR(16) DEFAULT 'note'")
+        if "title" not in cols:
+            conn.exec_driver_sql("ALTER TABLE community_posts ADD COLUMN title VARCHAR(120)")
+        if "extra" not in cols:
+            conn.exec_driver_sql("ALTER TABLE community_posts ADD COLUMN extra JSON")
+
+
 def ensure_community_comment_columns():
     """Backfill AI author metadata columns for existing SQLite deployments."""
     with engine.begin() as conn:

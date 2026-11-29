@@ -50,11 +50,18 @@ DISTILL_PROMPT = """你是一个用户画像分析师。请根据以下用户的
 5. **说话口气** (voice) — 从用户原话里提炼，用于让回复更像本人、少一点 AI 味
    - reply_length: "short" | "medium" | "long"（用户平时一条消息大概多长）
    - tone: 10 字以内，如「口语随意」「半正式」「爱开玩笑」
-   - sample_phrases: 2-4 条用户真实原话片段（每条 ≤20 字，照抄即可）
+   - sample_phrases: 3-6 条用户真实原话片段（每条 ≤24 字，照抄；优先挑最有个人特色的说法、口头禅、语气词）
    - avoid_phrases: 3-5 个用户几乎不会用的 AI 腔词汇，如「总的来说」「首先」「很高兴为你」
 
 6. **关注议题** (concerns)
    - 列出 2-3 个当前最关心的话题
+
+7. **可以公开的近况事实** (facts)
+   - 3-8 条用户亲口说过、适合在校园社交里自然提起的事实（每条 ≤20 字，如「在刷蓝桥杯真题」「周末常去爬山」）
+   - 只记学习、兴趣、计划、日常；不记健康、感情、家庭、财务、住址、联系方式等隐私；没有就给空数组，绝不编造
+
+8. **能主动开启的话题** (hooks)
+   - 2-4 个本人最近在意、聊起来有话说的具体话题（每条 ≤16 字）
 
 ## 输出格式
 
@@ -73,6 +80,8 @@ DISTILL_PROMPT = """你是一个用户画像分析师。请根据以下用户的
     "avoid_phrases": ["总的来说", "首先"]
   },
   "concerns": ["topic1", "topic2"],
+  "facts": ["近况事实"],
+  "hooks": ["能聊的话题"],
   "summary": "一句话总结这个用户的特点（口语，不要 analyst 腔）"
 }
 ```
@@ -80,7 +89,7 @@ DISTILL_PROMPT = """你是一个用户画像分析师。请根据以下用户的
 ## 注意事项
 - 所有数值在 0-1 之间
 - 如果聊天记录太少无法判断某个维度，给 0.5（中性）
-- 只看用户发的消息（role=user），AI回复仅作为上下文参考
+- 每行开头方括号是出处：[和小搭聊天] 是私下聊天，事实只取适合公开的部分；[本人亲自回复]、[发帖]、[评论]、[表态] 最能代表本人
 - 不要编造，信息不足就保守给分
 
 ## 用户聊天记录如下：
@@ -242,18 +251,12 @@ async def distill_user(user_id: int):
         - dict: 蒸馏结果（成功时）
         - None: 失败或消息不足
     """
-    # 检查消息数量
-    msg_count = get_user_message_count(user_id)
-    if msg_count < MIN_DISTILL_MESSAGES:
-        return {'error': f'消息数量不足（当前{msg_count}条，需要至少{MIN_DISTILL_MESSAGES}条）'}
-
-    # 只取用户自己发的消息（不含AI人物回复，避免人设污染画像）
-    messages = get_user_messages(user_id, limit=30)
-    if not messages:
-        return {'error': '没有找到聊天记录'}
-
-    # 格式化
-    messages_text = "\n".join(f"- {msg.text}" for msg in messages)
+    # 素材：用户自己写过的所有话（不含 AI 回复，避免人设污染画像）
+    corpus = _corpus_lines(user_id)
+    if len(corpus) < MIN_DISTILL_MESSAGES:
+        return {'error': f'素材不足（当前{len(corpus)}条，需要至少{MIN_DISTILL_MESSAGES}条）'}
+    activity = _activity_count(user_id)
+    messages_text = "\n".join(f"- {line}" for line in corpus)
     onboarding_context = _format_onboarding_for_distillation(user_id)
 
     # 调用 LLM
@@ -266,6 +269,8 @@ async def distill_user(user_id: int):
     if not traits:
         return {'error': '无法解析LLM返回结果', 'raw': llm_response}
 
+    traits['corpus_size'] = len(corpus)
+    traits['activity_analyzed'] = activity
     # 存储
     saved = save_distillation(user_id, traits)
     return saved
@@ -400,7 +405,7 @@ def _format_voice_layer(user_id: int, traits: Optional[dict] = None) -> str:
     avoid = list(voice.get("avoid_phrases") or []) + list(_DEFAULT_AVOID_PHRASES)
     avoid = list(dict.fromkeys(p for p in avoid if p))[:8]
 
-    sample_lines = "\n".join(f"- {s}" for s in samples[:4] if s) or "- （暂无，先按短句口语回复）"
+    sample_lines = "\n".join(f"- {s}" for s in samples[:6] if s) or "- （暂无，先按短句口语回复）"
     avoid_line = "、".join(avoid[:6])
 
     return f"""## 回复长度（必须遵守）
@@ -547,9 +552,18 @@ def build_self_avatar_prompt(user_id: int):
     traits = get_user_distillation(user_id)
     if traits:
         prompt = _build_self_avatar_prompt_from_traits(traits, identity, user_id)
+        profile_lines = _format_onboarding_for_distillation(user_id)
+        if prompt and profile_lines:  # distilled traits are abstract; the questionnaire says who I actually am
+            prompt += "\n\n## 我的资料（问卷与小搭，内化而不是照读）\n" + profile_lines
     else:
         prompt = _build_self_avatar_prompt_from_onboarding(user_id)
-    return (prompt + _stance_block(user_id)) if prompt else prompt
+    if not prompt:
+        return prompt
+    return (prompt + _facts_block(traits) + _stance_block(user_id) + _corrections_block(user_id)
+            + "\n\n## 和自己聊天\n对面就是你本人，你们是同一个人，经历、学校、爱好都一样。"
+              "对方问「我/你喜欢什么、在忙什么、是哪个学校的」，直接按上面的资料和近况用「我」回答，像在照镜子；"
+              "说到共同的爱好用「咱俩都」「我们不是都」这种说法，别说「你爱 X，我也爱 X」，那像两个人。"
+              "资料里确实没有的就老实说还没聊到，顺口问一句。\n")
 
 
 def _stance_block(user_id: int) -> str:
@@ -656,7 +670,8 @@ def build_plaza_twin_system_prompt(user_id: int, lang: str = "zhHans", *, adapti
     if skill:
         traits = get_user_distillation(user_id)
         return (build_user_twin_system_prompt(twin_name, skill, lang, adaptive_lang=adaptive_lang)
-                + _format_voice_layer(user_id, traits) + _stance_block(user_id) + _visitor_block(visitor_id))
+                + _format_voice_layer(user_id, traits) + _facts_block(traits) + _stance_block(user_id)
+                + _corrections_block(user_id) + _visitor_block(visitor_id))
 
     traits = get_user_distillation(user_id)
     profile_lines = _format_onboarding_for_distillation(user_id)
@@ -670,7 +685,9 @@ def build_plaza_twin_system_prompt(user_id: int, lang: str = "zhHans", *, adapti
             build_user_twin_conversation_layer(twin_name, lang),
             summary,
             _format_voice_layer(user_id, traits),
+            _facts_block(traits),
             _stance_block(user_id),
+            _corrections_block(user_id),
             _visitor_block(visitor_id),
             "\nStay in character. Do not output JSON.\n",
         ]
@@ -715,12 +732,16 @@ async def generate_user_persona_reply(
     from routes.ai import _call_llm
 
     system_prompt = build_plaza_twin_system_prompt(user_id, lang, adaptive_lang=True, visitor_id=visitor_id)
-    user_prompt = build_self_chat_user_prompt(
-        message,
-        session_id,
-        recent_messages=recent_messages,
-        audience=audience,
-    )
+    history = _session_history(session_id) if session_id else []
+    if history:
+        user_prompt = _plaza_thread_prompt(message, history)
+    else:
+        user_prompt = build_self_chat_user_prompt(
+            message,
+            session_id,
+            recent_messages=recent_messages,
+            audience=audience,
+        )
     traits = get_user_distillation(user_id)
     budget = _resolve_reply_budget(user_id, traits)
 
@@ -728,7 +749,210 @@ async def generate_user_persona_reply(
         system=system_prompt,
         user=user_prompt,
         max_tokens=max(int(budget["max_tokens"]), 128),
-        temperature=0.62,
+        temperature=0.7,
     )
-    return polish_self_reply(reply, budget["max_reply_chars"])
+    polished = polish_self_reply(reply, budget["max_reply_chars"])
+    said_before = [t for r, t in history if r == "bot"][-4:]
+    if any(_too_similar(polished, t) for t in said_before):
+        retry, _provider = await _call_llm(
+            system=system_prompt,
+            user=user_prompt + "\n\n（你刚写的那句和你前面说过的话几乎一样。换个角度接话，或者分享一件新的具体小事，别再用前面的句子、比喻和结尾。）",
+            max_tokens=max(int(budget["max_tokens"]), 128),
+            temperature=0.95,
+        )
+        polished = polish_self_reply(retry, budget["max_reply_chars"]) or polished
+    return polished
 
+
+def _session_history(session_id: str, limit: int = 20) -> list:
+    db = SessionLocal()
+    try:
+        rows = db.query(Message).filter_by(session_id=session_id).order_by(Message.id.desc()).limit(limit).all()
+        return [(m.role, (m.text or "").strip()) for m in reversed(rows) if (m.text or "").strip()]
+    finally:
+        db.close()
+
+
+def _plaza_thread_prompt(message: str, history: list) -> str:
+    message = (message or "").strip()
+    if history and history[-1] == ("user", message):
+        history = history[:-1]  # the new message may already be saved
+    label = {"user": "对方", "bot": "我", "owner": "我（本人亲自回的）"}
+    lines = ["这段聊天从早到晚的记录："]
+    lines += [f"{label.get(r, '我')}：{t[:300]}" for r, t in history]
+    recent = [t for r, t in history if r == "bot"][-3:]
+    lines += [
+        "",
+        f"对方刚说：{message}",
+        "",
+        "接着用你本人的口吻回一条：",
+        "- 先接住对方刚说的话；记录里提过的信息（对方说过的经历、名字、比赛、时间）直接拿来用，别说不记得，也别再问一遍",
+        "- 每次都要有新内容：一件自己的具体小事、一个新的看法，或者一个新的具体话题",
+        "- 你问过的问题别再问；别每句都绕回同一个话题。对方只回「嗯嗯」「哈哈」这种短句时，换个新话题或者轻松收个尾",
+    ]
+    if recent:
+        lines.append("- 不要重复你说过的句子、比喻和结尾，尤其是：" + " / ".join(f"「{t[:40]}」" for t in recent))
+    lines.append("- 对方用中文就用中文，除了专有名词别夹英文单词")
+    return "\n".join(lines)
+
+
+def _too_similar(a: str, b: str) -> bool:
+    import difflib
+
+    if not a or not b:
+        return False
+    sm = difflib.SequenceMatcher(None, a, b)
+    if sm.ratio() > 0.55:
+        return True
+    return sm.find_longest_match(0, len(a), 0, len(b)).size >= 10
+
+
+
+# ---- distillation v2: wider corpus, shareable facts, owner calibration ----
+
+def _corpus_lines(user_id: int, limit: int = 60) -> list:
+    """What the user actually wrote, tagged by where it was said."""
+    from models import CommunityComment, CommunityPost
+
+    lines = []
+    db = SessionLocal()
+    try:
+        rows = (
+            db.query(Message.text, Message.role, SessionDB.skill_name)
+            .join(SessionDB, SessionDB.id == Message.session_id)
+            .filter(Message.user_id == user_id, Message.role.in_(("user", "owner")))
+            .order_by(Message.created_at.desc())
+            .limit(40)
+            .all()
+        )
+        for text, role, skill in reversed(rows):
+            t = (text or "").strip()
+            if not t:
+                continue
+            skill = skill or ""
+            if role == "owner":
+                where = "本人亲自回复"
+            elif skill.startswith("ctx:user_twin:"):
+                where = "和同学聊天"
+            elif skill.startswith("ctx:"):
+                where = "和AI角色聊天"
+            else:
+                where = "和小搭聊天"
+            lines.append(f"[{where}] {t[:200]}")
+        posts = (db.query(CommunityPost.body).filter(CommunityPost.user_id == user_id, CommunityPost.source == "user")
+                 .order_by(CommunityPost.created_at.desc()).limit(8).all())
+        lines += [f"[发帖] {(b or '').strip()[:240]}" for (b,) in reversed(posts) if (b or "").strip()]
+        comments = (db.query(CommunityComment.body).filter(CommunityComment.user_id == user_id, CommunityComment.author_type == "user")
+                    .order_by(CommunityComment.created_at.desc()).limit(10).all())
+        lines += [f"[评论] {(b or '').strip()[:160]}" for (b,) in reversed(comments) if (b or "").strip()]
+    finally:
+        db.close()
+    try:
+        from stances import user_stances
+
+        for st in user_stances(user_id, 10):
+            if st.get("reason"):
+                lines.append(f"[表态] {st['question']} → {st['stance']}：{st['reason']}")
+    except Exception:
+        pass
+    return lines[-limit:]
+
+
+def _activity_count(user_id: int) -> int:
+    from models import CommunityComment, CommunityPost, UserStance
+
+    db = SessionLocal()
+    try:
+        return (
+            db.query(Message).filter(Message.user_id == user_id, Message.role.in_(("user", "owner"))).count()
+            + db.query(CommunityPost).filter(CommunityPost.user_id == user_id, CommunityPost.source == "user").count()
+            + db.query(CommunityComment).filter(CommunityComment.user_id == user_id, CommunityComment.author_type == "user").count()
+            + db.query(UserStance).filter(UserStance.user_id == user_id).count()
+        )
+    finally:
+        db.close()
+
+
+_REDISTILL_RUNNING = set()
+
+
+async def maybe_redistill(user_id: int, min_new: int = 4, min_gap_s: int = 300) -> None:
+    """Re-distill in the background once enough new material has come in (throttled)."""
+    if not user_id or user_id in _REDISTILL_RUNNING:
+        return
+    traits = get_user_distillation(user_id) or {}
+    count = _activity_count(user_id)
+    if count - int(traits.get("activity_analyzed") or 0) < min_new:
+        return
+    stamp = traits.get("last_updated")
+    if stamp:
+        try:
+            if (datetime.utcnow() - datetime.fromisoformat(stamp)).total_seconds() < min_gap_s:
+                return
+        except ValueError:
+            pass
+    _REDISTILL_RUNNING.add(user_id)
+    try:
+        await distill_user(user_id)
+    except Exception as exc:
+        print(f"⚠ redistill failed for {user_id}: {type(exc).__name__}: {exc}")
+    finally:
+        _REDISTILL_RUNNING.discard(user_id)
+
+
+def _facts_block(traits: Optional[dict]) -> str:
+    traits = traits or {}
+    facts = [str(f).strip() for f in (traits.get("facts") or []) if str(f).strip()][:8]
+    hooks = [str(h).strip() for h in (traits.get("hooks") or []) if str(h).strip()][:4]
+    if not facts and not hooks:
+        return ""
+    out = "\n\n## 我的真实近况（聊天时可以自然提起，用来分享和开话题；这里和资料里都没有的经历不要编）\n"
+    out += "\n".join(f"- {f}" for f in facts)
+    if hooks:
+        out += ("\n" if facts else "") + "我最近爱聊：" + "、".join(hooks)
+    return out + "\n"
+
+
+def get_twin_feedback(user_id: int) -> list:
+    db = SessionLocal()
+    try:
+        profile = db.query(UserProfile).filter_by(user_id=user_id).first()
+        return list(((profile.meta or {}).get("twin_feedback") or [])) if profile else []
+    finally:
+        db.close()
+
+
+def record_twin_feedback(owner_id: int, message_id: int, visitor_text: str, twin_text: str, verdict: str, correction: str = "") -> int:
+    db = SessionLocal()
+    try:
+        profile = db.query(UserProfile).filter_by(user_id=owner_id).first()
+        if not profile:
+            profile = UserProfile(user_id=owner_id, profile_text="", vector=None, meta={})
+            db.add(profile)
+        meta = dict(profile.meta or {})
+        items = [f for f in (meta.get("twin_feedback") or []) if f.get("message_id") != message_id]
+        items.append({"message_id": message_id, "visitor": (visitor_text or "")[:120], "twin": (twin_text or "")[:160],
+                      "verdict": verdict, "correction": (correction or "").strip()[:200], "at": datetime.utcnow().isoformat()})
+        meta["twin_feedback"] = items[-30:]
+        profile.meta = meta
+        db.commit()
+        return len(meta["twin_feedback"])
+    finally:
+        db.close()
+
+
+def _corrections_block(user_id: int) -> str:
+    items = get_twin_feedback(user_id)
+    fixed = [f for f in items if f.get("correction")][-5:]
+    good = [f for f in items if f.get("verdict") == "like"][-3:]
+    bad = [f for f in items if f.get("verdict") == "unlike" and not f.get("correction")][-3:]
+    if not (fixed or good or bad):
+        return ""
+    parts = ["\n\n## 本人亲自校准过（最高优先级：照「本人会说」的意思、语气和长度来）"]
+    for f in fixed:
+        parts.append(f"- 对方说：{f.get('visitor', '')[:60]}\n  分身原话：{f.get('twin', '')[:80]}\n  本人会说：{f['correction'][:120]}")
+    if good:
+        parts.append("本人认可「像我」的说法：" + " / ".join(g.get("twin", "")[:50] for g in good))
+    if bad:
+        parts.append("本人觉得「不像我」的说法（别再这样说）：" + " / ".join(b.get("twin", "")[:50] for b in bad))
+    return "\n".join(parts) + "\n"

@@ -387,8 +387,8 @@
       sendCode: "Send code",
       password: "Login password",
       remember: "Remember this device for next login",
-      submit: "Verify & Sync Identity",
-      emailHint: "When SMTP is configured, Darlink sends a real verification email. In test mode, the code appears here so onboarding can continue.",
+      submit: "Log in / Sign up",
+      emailHint: "Use your university email. Returning users just enter email and password.",
       invalidEmail: "Enter a valid university email.",
       sendingCode: "Sending verification email...",
       sentCode: "Verification email sent. Check your inbox and enter the 6-digit code.",
@@ -445,8 +445,8 @@
       sendCode: "发送验证码",
       password: "登录密码",
       remember: "记住此设备，下次直接登录",
-      submit: "验证并同步身份",
-      emailHint: "配置 SMTP 后会真实发送验证邮件；测试模式下验证码会显示在这里，方便继续进入小搭流程。",
+      submit: "登录 / 注册",
+      emailHint: "用学校邮箱注册；老用户直接填邮箱和密码就能登录。",
       invalidEmail: "请输入有效学校邮箱。",
       sendingCode: "正在发送验证邮件...",
       sentCode: "验证邮件已发送，请查看邮箱并填写 6 位验证码。",
@@ -671,7 +671,7 @@
         "Train your twin...": "训练你的数字人...",
         "Terms": "条款",
         "Privacy": "隐私",
-        "© 2024 Darlink. AI-Powered Romance.": "© 2024 Darlink. 智能驱动的真实连接。",
+        "© 2026 Darlink. AI-Powered Real Connections.": "© 2026 Darlink · 用 AI 认识真实的同学",
       },
     },
     zhHant: {
@@ -682,8 +682,8 @@
       sendCode: "發送驗證碼",
       password: "登入密碼",
       remember: "記住此裝置，下次直接登入",
-      submit: "驗證並同步身份",
-      emailHint: "配置 SMTP 後會真實發送驗證郵件；測試模式下驗證碼會顯示在這裡，方便繼續進入小搭流程。",
+      submit: "登入 / 註冊",
+      emailHint: "用學校郵箱註冊；老用戶直接填郵箱和密碼就能登入。",
       invalidEmail: "請輸入有效學校郵箱。",
       sendingCode: "正在發送驗證郵件...",
       sentCode: "驗證郵件已發送，請查看郵箱並填寫 6 位驗證碼。",
@@ -907,7 +907,7 @@
         "Train your twin...": "訓練你的數字人...",
         "Terms": "條款",
         "Privacy": "私隱",
-        "© 2024 Darlink. AI-Powered Romance.": "© 2024 Darlink. 智能驅動的真實連接。",
+        "© 2026 Darlink. AI-Powered Real Connections.": "© 2026 Darlink · 用 AI 認識真實的同學",
       },
     },
   };
@@ -1874,7 +1874,8 @@
   async function fetchPlazaFeed(force = false) {
     const cached = getPlazaFeedCache();
     if (!force && cached.fetchedAt && Date.now() - cached.fetchedAt < 60000) return cached;
-    const res = await getJSON("/api/plaza/feed");
+    const feedToken = authUserToken();
+    const res = await getJSON(`/api/plaza/feed${feedToken ? `?user_token=${encodeURIComponent(feedToken)}` : ""}`);
     if (!res.ok) return cached;
     const data = {
       real_users: res.real_users || [],
@@ -2115,17 +2116,20 @@
       storeChatContext("user_twin", profileId);
       close();
       document.querySelector(".darlink-plaza-twin-modal")?.remove();
+      document.querySelector("iframe")?.contentDocument?.querySelector(".darlink-plaza-twin-modal")?.remove();
       api.navigate(api.page.matchChat, { immediate: true });
     });
   }
 
-  async function openPlazaTwinModal(profileId, api) {
+  async function openPlazaTwinModal(profileId, api, doc = document) {
+    // render inside the page that was clicked (its styles live there), not in the outer shell
     const res = await getJSON(`/api/plaza/card/${encodeURIComponent(profileId)}`);
     if (!res.ok) return;
-    const existing = document.querySelector(".darlink-plaza-twin-modal");
+    const existing = doc.querySelector(".darlink-plaza-twin-modal");
     if (existing) existing.remove();
-    document.body.insertAdjacentHTML("beforeend", plazaTwinModalMarkup(res, api));
-    const modal = document.querySelector(".darlink-plaza-twin-modal");
+    if (doc !== document) appendStyle(doc, "plaza-twin-modal-fit", `.darlink-plaza-twin-modal .darlink-profile-dialog{max-height:88vh;overflow-y:auto}@media(max-width:640px){.darlink-plaza-twin-modal{padding:12px!important}.darlink-plaza-twin-modal .darlink-profile-dialog{width:100%!important;padding:22px 18px!important;border-radius:26px!important}.darlink-plaza-twin-modal .darlink-profile-head h2{font-size:26px!important}}`);
+    doc.body.insertAdjacentHTML("beforeend", plazaTwinModalMarkup(res, api));
+    const modal = doc.querySelector(".darlink-plaza-twin-modal");
     if (!modal) return;
     const close = () => modal.remove();
     modal.querySelector("[data-action='close-plaza-twin-modal']")?.addEventListener("click", close);
@@ -2828,18 +2832,12 @@
   }
 
   function aiErrorMessage(res = {}) {
-    if (res.error && !/failed to fetch|unsupported method|unexpected token|networkerror/i.test(res.error)) return res.error;
-    if (res.reason === "missing_key") {
-      return copy(
-        "The real LLM route is active, but the backend has not loaded ARK_API_KEY yet.",
-        "真实 LLM 路由已经启用，但后端还没有加载 ARK_API_KEY。",
-        "真實 LLM 路由已經啟用，但後端還沒有載入 ARK_API_KEY。"
-      );
-    }
+    // never show backend or setup details to users; one friendly line, they can just resend
+    if (res.reason === "auth_required") return copy("Please log in again.", "登录过期了，重新登录一下吧。", "登入過期了，重新登入一下吧。");
     return copy(
-      "Xiaoda is connected to the real LLM route, but the model service is not reachable right now. Please try again after the backend starts.",
-      "小搭已连接真实 LLM 路由，但当前暂时无法触达大模型服务。请在后端服务启动后再试一次。",
-      "小搭已連接真實 LLM 路由，但目前暫時無法觸達大模型服務。請在後端服務啟動後再試一次。"
+      "That one did not go through — the network is a bit slow. Send it again?",
+      "刚才网络有点慢，这条没回上，再发一次试试～",
+      "剛才網路有點慢，這條沒回上，再發一次試試～"
     );
   }
 
@@ -2935,7 +2933,7 @@
       setStatus(t.sendingCode);
       const res = await postJSON("/api/auth/request-code", { email, lang: lang() });
       if (res.ok) {
-        const devMessage = lang() === "en" ? `Test code generated: ${res.dev_code}` : lang() === "zhHant" ? `測試驗證碼已生成：${res.dev_code}` : `测试验证码已生成：${res.dev_code}`;
+        const devMessage = lang() === "en" ? `Demo site: the code is filled in for you (${res.dev_code})` : lang() === "zhHant" ? `演示環境：驗證碼已自動填好（${res.dev_code}）` : `演示环境：验证码已自动填好（${res.dev_code}）`;
         setStatus(res.dev_code ? devMessage : t.sentCode, "success");
         if (res.dev_code) form.code.value = res.dev_code;
       } else {
@@ -2981,8 +2979,9 @@
         write(STORAGE.auth, testRes.session);
         if (payload.remember) write(STORAGE.remembered, { email: payload.email });
         else localStorage.removeItem(STORAGE.remembered);
-        const testDestination = prepareLoginForEmail(payload.email);
+        let testDestination = prepareLoginForEmail(payload.email);
         if (testDestination === "home") await syncOnboardingProfileFromServer();
+        else if ((await syncOnboardingProfileFromServer()) && hasCompletedOnboarding(payload.email)) testDestination = "home";  // finished on another device
         setStatus(loginSuccessCopy(testDestination), "success");
         window.setTimeout(() => api.navigate(testDestination === "home" ? api.page.home : api.page.onboard1, { replace: true }), 450);
         submittingAuth = false;
@@ -3000,8 +2999,9 @@
       write(STORAGE.auth, res.session);
       if (payload.remember) write(STORAGE.remembered, { email: payload.email });
       else localStorage.removeItem(STORAGE.remembered);
-      const destination = prepareLoginForEmail(payload.email);
+      let destination = prepareLoginForEmail(payload.email);
       if (destination === "home") await syncOnboardingProfileFromServer();
+      else if ((await syncOnboardingProfileFromServer()) && hasCompletedOnboarding(payload.email)) destination = "home";  // finished on another device
       setStatus(loginSuccessCopy(destination), "success");
       window.setTimeout(() => api.navigate(destination === "home" ? api.page.home : api.page.onboard1, { replace: true }), 450);
       submittingAuth = false;
@@ -3377,7 +3377,9 @@
         return `<div class="darlink-message ${messageClassName(message.from)}${isNew ? " is-new" : ""}" data-msg-index="${index}">${message.from === "xiaoda thinking" ? `<div class="darlink-message-body">${message.text}</div>` : formatChatMessage(message.text, message.from)}</div>`;
       }).join("");
       renderedCount = state.messages.length;
-      scrollMessagesToBottom(messages);
+      // a new message always brings the view down; while one streams in, follow only if the reader is at the bottom
+      if (renderedCount > previousCount || previousCount === 0) messages.scrollTop = messages.scrollHeight;
+      else scrollMessagesToBottom(messages);
     };
 
     const skipButton = doc.querySelector("[data-action='skip']");
@@ -3433,6 +3435,15 @@
       }
       if (skipButton) skipButton.hidden = !current || state.complete || !current.optional;
       nextButton.disabled = !state.complete;
+      let nextHint = doc.querySelector("#darlinkNextHint");
+      if (!nextHint) {
+        nextHint = doc.createElement("span");
+        nextHint.id = "darlinkNextHint";
+        nextHint.style.cssText = "font-size:12px;font-weight:800;color:#8a486f;align-self:center;white-space:nowrap";
+        nextButton.before(nextHint);
+      }
+      const questionsLeft = Math.max(0, questions.length - state.index);
+      nextHint.textContent = state.complete || !questionsLeft ? "" : copy(`${questionsLeft} to go`, `还差 ${questionsLeft} 题`, `還差 ${questionsLeft} 題`);
       previousButton.disabled = (phase === 1 && state.index === 0) || sending;
       updateComposer();
     };
@@ -4351,7 +4362,7 @@
       const twinCard = event.target.closest(".darlink-home-twin-card[data-darlink-chat-type='user_twin']");
       if (!twinCard || !twinCard.dataset.darlinkChatId) return;
       event.preventDefault();
-      if (api) openPlazaTwinModal(twinCard.dataset.darlinkChatId, api);
+      if (api) openPlazaTwinModal(twinCard.dataset.darlinkChatId, api, doc);
     }, true);
     fetchPlazaFeed(true).then(() => {
       render(activeFilter());
@@ -4419,6 +4430,215 @@
 
   let homeEnhanceSeq = 0;
 
+  // ---- Twin daily (分身日报): who chatted with my twin, calibrate its replies, answer in person ----
+  function twinDailyCss() {
+    return `
+      .dtd,.dtd-sheet{--ink:#1d1d1f;--ink2:#6e6e73;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--accent:#5b3d8a;color:var(--ink)}
+      .dtd{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(246,240,255,.92));
+        box-shadow:0 0 0 .5px var(--line),0 10px 30px rgba(91,61,138,.08)}
+      .dtd-left{flex:1;min-width:0}
+      .dtd-kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--accent);background:rgba(91,61,138,.1);border-radius:999px;padding:3px 9px;margin-bottom:8px}
+      .dtd h3{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-.01em}
+      .dtd p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2)}
+      .dtd-faces{display:flex;margin-top:10px}
+      .dtd-faces span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;margin-right:-6px;border:2px solid #fff;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6f5092,#fcaad6)}
+      .dtd-open{flex:0 0 auto;border:0;border-radius:999px;padding:11px 18px;background:var(--ink);color:#fff;font-size:14px;font-weight:650;cursor:pointer}
+      .dtd-sheet{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+      .dtd-panel{width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.2);overflow:hidden}
+      .dtd-head{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}
+      .dtd-head b{font-size:17px}.dtd-head small{display:block;font-size:12px;color:var(--ink2);font-weight:500}
+      .dtd-x,.dtd-back{width:32px;height:32px;border:0;border-radius:999px;background:var(--fill);font-size:17px;cursor:pointer;flex:0 0 auto}
+      .dtd-x{margin-left:auto}
+      .dtd-scroll{overflow:auto;padding:0 18px 18px;flex:1}
+      .dtd-intro{font-size:13px;line-height:1.55;color:var(--ink2);background:#f7f4fb;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+      .dtd-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:12px 0;border-bottom:.5px solid var(--line);cursor:pointer}
+      .dtd-item .av{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#6f5092,#fcaad6)}
+      .dtd-item .mid{flex:1;min-width:0}.dtd-item b{font-size:15px}.dtd-item small{color:var(--ink2);font-size:12px;margin-left:6px}
+      .dtd-item .pv{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+      .dtd-badge{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;background:rgba(91,61,138,.1);color:var(--accent)}
+      .dtd-badge.wait{background:rgba(255,59,48,.12);color:#d70015}
+      .dtd-msgs{display:grid;gap:10px;padding-top:4px}
+      .dtd-msg{max-width:84%;font-size:14px;line-height:1.5}
+      .dtd-msg .who{display:block;font-size:11px;font-weight:650;color:var(--ink2);margin:0 4px 3px}
+      .dtd-msg .bub{display:inline-block;padding:9px 12px;border-radius:16px;background:var(--fill);white-space:pre-wrap}
+      .dtd-msg.twin,.dtd-msg.owner{justify-self:end;text-align:right}
+      .dtd-msg.twin .bub{background:#efe7fa;text-align:left}.dtd-msg.owner .bub{background:var(--ink);color:#fff;text-align:left}
+      .dtd-rate{display:flex;gap:6px;justify-content:flex-end;margin-top:5px;flex-wrap:wrap}
+      .dtd-rate button{border:0;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:650;background:var(--fill);color:var(--ink2);cursor:pointer}
+      .dtd-rate button.on{background:var(--ink);color:#fff}
+      .dtd-fix{display:flex;gap:6px;margin-top:6px}
+      .dtd-fix input{flex:1;min-width:0;border:0;border-radius:10px;background:var(--fill);padding:8px 10px;font:inherit;font-size:13px;outline:none}
+      .dtd-fix button{border:0;border-radius:10px;padding:8px 10px;background:var(--accent);color:#fff;font-size:13px;font-weight:650;cursor:pointer}
+      .dtd-said{font-size:12px;color:var(--accent);margin-top:4px}
+      .dtd-foot{border-top:.5px solid var(--line);padding:10px 14px 14px;background:#fff}
+      .dtd-foot .row{display:flex;gap:8px;align-items:flex-end}
+      .dtd-foot textarea{flex:1;min-width:0;min-height:42px;max-height:110px;border:0;border-radius:12px;background:var(--fill);padding:10px 12px;font:inherit;font-size:14px;resize:vertical;outline:none}
+      .dtd-foot .send{border:0;border-radius:12px;padding:11px 14px;background:var(--ink);color:#fff;font-size:14px;font-weight:650;cursor:pointer;flex:0 0 auto}
+      .dtd-foot .hint{font-size:11px;color:var(--ink2);margin:6px 2px 0}
+      .dtd-meet{border:0;border-radius:999px;padding:7px 12px;background:rgba(91,61,138,.1);color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;flex:0 0 auto}
+      @media(max-width:640px){.dtd{flex-direction:column;align-items:stretch;padding:16px}.dtd-open{width:100%}.dtd-sheet{padding:0;align-items:flex-end}.dtd-panel{border-radius:20px 20px 0 0;max-height:94vh}}
+    `;
+  }
+
+  function twinAgo(iso) {
+    const t = iso ? new Date(iso).getTime() : 0;
+    if (!t) return "";
+    const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (m < 1) return copy("just now", "刚刚", "剛剛");
+    if (m < 60) return copy(`${m} min ago`, `${m} 分钟前`, `${m} 分鐘前`);
+    const h = Math.round(m / 60);
+    if (h < 24) return copy(`${h} h ago`, `${h} 小时前`, `${h} 小時前`);
+    return copy(`${Math.round(h / 24)} d ago`, `${Math.round(h / 24)} 天前`, `${Math.round(h / 24)} 天前`);
+  }
+
+  async function mountTwinDaily(doc, api) {
+    const token = authUserToken();
+    const hero = doc.querySelector(".darlink-home-hero");
+    if (!token || !hero || doc.querySelector(".dtd")) return;
+    const res = await getJSON(`/api/twin/inbox?user_token=${encodeURIComponent(token)}`);
+    if (!res || !res.ok || doc.querySelector(".dtd") || !hero.isConnected) return;
+    appendStyle(doc, "twin-daily", twinDailyCss());
+    const items = res.items || [];
+    const card = doc.createElement("section");
+    card.className = "dtd";
+    card.setAttribute("data-darlink-local-control", "true");
+    if (items.length) {
+      const headline = res.visitors_24h
+        ? copy(`${res.visitors_24h} classmates chatted with your twin today`, `今天有 ${res.visitors_24h} 位同学和你的分身聊过`, `今天有 ${res.visitors_24h} 位同學和你的分身聊過`)
+        : copy(`${res.visitors_total} classmates have chatted with your twin`, `已经有 ${res.visitors_total} 位同学和你的分身聊过`, `已經有 ${res.visitors_total} 位同學和你的分身聊過`);
+      const waiting = items.filter((i) => i.waiting).length;
+      const sub = waiting
+        ? copy(`${waiting} of them replied to you in person — they are waiting.`, `${waiting} 位在等你本人回复。`, `${waiting} 位在等你本人回覆。`)
+        : res.unrated
+          ? copy(`${res.unrated} replies are waiting for you to say whether they sound like you.`, `${res.unrated} 句回复等你看看像不像你，越校准越像你。`, `${res.unrated} 句回覆等你看看像不像你，越校準越像你。`)
+          : copy("All rated — your twin is getting more like you.", "都评过了，分身越来越像你了。", "都評過了，分身越來越像你了。");
+      card.innerHTML = `<div class="dtd-left"><span class="dtd-kicker">${copy("Twin daily", "分身日报", "分身日報")}</span><h3>${headline}</h3><p>${sub}</p>
+          <div class="dtd-faces">${items.slice(0, 5).map((i) => `<span>${escapeHtml((i.visitor.name || "同").slice(0, 1))}</span>`).join("")}</div></div>
+        <button type="button" class="dtd-open">${copy("See the chats", "看看聊了啥", "看看聊了啥")}</button>`;
+    } else {
+      card.innerHTML = `<div class="dtd-left"><span class="dtd-kicker">${copy("Twin daily", "分身日报", "分身日報")}</span>
+        <h3>${copy("Your twin is out on the plaza, waiting for its first chat", "你的分身已经在广场上等同学来聊了", "你的分身已經在廣場上等同學來聊了")}</h3>
+        <p>${copy("Chat with Xiaoda and take a daily stance so it sounds more like you. You will see every chat here.", "多和小搭聊几句、每天表个态，分身会更像你；有人来聊时这里会告诉你。", "多和小搭聊幾句、每天表個態，分身會更像你；有人來聊時這裡會告訴你。")}</p></div>`;
+    }
+    hero.after(card);
+    card.querySelector(".dtd-open")?.addEventListener("click", () => openTwinInbox(doc, api));
+  }
+
+  async function openTwinInbox(doc, api, sessionId = "") {
+    const token = authUserToken();
+    if (!token) return;
+    appendStyle(doc, "twin-daily", twinDailyCss());
+    watchSheetHistory(doc, ".dtd-sheet");
+    doc.querySelector(".dtd-sheet")?.remove();
+    const sheet = doc.createElement("div");
+    sheet.className = "dtd-sheet";
+    sheet.setAttribute("data-darlink-local-control", "true");
+    sheet.innerHTML = `<section class="dtd-panel" role="dialog" aria-modal="true"></section>`;
+    doc.body.appendChild(sheet);
+    const panel = sheet.querySelector(".dtd-panel");
+    sheet.addEventListener("click", (e) => { if (e.target === sheet || e.target.closest(".dtd-x")) sheet.remove(); });
+
+    const showList = async () => {
+      panel.innerHTML = `<div class="dtd-head"><b>${copy("Twin daily", "分身日报", "分身日報")}</b><button type="button" class="dtd-x" aria-label="close">×</button></div>
+        <div class="dtd-scroll"><div class="dtd-intro">${copy("Your twin chats with classmates for you. Tell it whether it sounds like you — rate a reply or rewrite it the way you would say it, and it learns. You can also reply in person.", "你的分身在替你和同学聊天。看看它说得像不像你：点「像我」「不像我」，或者直接改成你会说的话，分身会学；也可以亲自回对方。", "你的分身在替你和同學聊天。看看它說得像不像你：點「像我」「不像我」，或者直接改成你會說的話，分身會學；也可以親自回對方。")}</div>
+        <div data-list>${copy("Loading…", "正在加载…", "正在載入…")}</div></div>`;
+      const res = await getJSON(`/api/twin/inbox?user_token=${encodeURIComponent(token)}`);
+      const list = panel.querySelector("[data-list]");
+      if (!list) return;
+      const items = (res && res.items) || [];
+      if (!items.length) { list.innerHTML = `<div class="dtd-intro">${copy("No chats yet.", "还没有同学来聊。", "還沒有同學來聊。")}</div>`; return; }
+      list.innerHTML = items.map((i) => `<button type="button" class="dtd-item" data-sid="${escapeHtml(i.session_id)}">
+          <span class="av">${escapeHtml((i.visitor.name || "同").slice(0, 1))}</span>
+          <span class="mid"><b>${escapeHtml(i.visitor.name)}</b><small>${escapeHtml([i.visitor.school, twinAgo(i.last_at)].filter(Boolean).join(" · "))}</small>
+            <span class="pv">${escapeHtml(((i.preview || []).slice(-1)[0] || {}).text || "")}</span></span>
+          ${i.waiting ? `<span class="dtd-badge wait">${copy("Waiting for you", "等你回", "等你回")}</span>` : i.unrated ? `<span class="dtd-badge">${copy(`${i.unrated} to rate`, `${i.unrated} 句待评`, `${i.unrated} 句待評`)}</span>` : ""}
+        </button>`).join("");
+      list.addEventListener("click", (e) => { const b = e.target.closest("[data-sid]"); if (b) showThread(b.dataset.sid); });
+    };
+
+    const rateHtml = (m) => {
+      const v = m.feedback && m.feedback.verdict;
+      return `<div class="dtd-rate" data-mid="${m.id}">
+          <button type="button" data-v="like" class="${v === "like" ? "on" : ""}">${copy("Sounds like me", "像我", "像我")}</button>
+          <button type="button" data-v="unlike" class="${v === "unlike" ? "on" : ""}">${copy("Not me", "不像我", "不像我")}</button>
+          <button type="button" data-v="fix" class="${v === "fix" ? "on" : ""}">${copy("I'd say…", "我会这么说", "我會這麼說")}</button></div>
+        ${v === "fix" && m.feedback.correction ? `<div class="dtd-said">${copy("You'd say", "你会说", "你會說")}：${escapeHtml(m.feedback.correction)}</div>` : ""}`;
+    };
+
+    const showThread = async (sid) => {
+      panel.innerHTML = `<div class="dtd-head"><button type="button" class="dtd-back" aria-label="back">‹</button><div><b data-name></b><small data-school></small></div>
+          <button type="button" class="dtd-meet" hidden>${copy("Get to know", "想认识 TA", "想認識 TA")}</button><button type="button" class="dtd-x" aria-label="close">×</button></div>
+        <div class="dtd-scroll"><div class="dtd-msgs">${copy("Loading…", "正在加载…", "正在載入…")}</div></div>
+        <div class="dtd-foot"><div class="row"><textarea maxlength="500" placeholder="${copy("Reply in person…", "亲自回 TA…", "親自回 TA…")}"></textarea><button type="button" class="send">${copy("Send", "发送", "發送")}</button></div>
+          <div class="hint">${copy("They will see it marked as you in person; your twin stays quiet for 15 minutes.", "对方会看到「本人」标记；你回复后分身会安静 15 分钟，不抢话。", "對方會看到「本人」標記；你回覆後分身會安靜 15 分鐘，不搶話。")}</div></div>`;
+      panel.querySelector(".dtd-back").addEventListener("click", showList);
+      const res = await getJSON(`/api/twin/inbox/thread?session_id=${encodeURIComponent(sid)}&user_token=${encodeURIComponent(token)}`);
+      const box = panel.querySelector(".dtd-msgs");
+      if (!box) return;
+      if (!res || !res.ok) { box.textContent = copy("This chat is unavailable.", "这段聊天打不开了。", "這段聊天打不開了。"); return; }
+      const v = res.visitor || {};
+      panel.querySelector("[data-name]").textContent = v.name || "";
+      panel.querySelector("[data-school]").textContent = [v.school, v.major].filter(Boolean).join(" · ");
+      const meet = panel.querySelector(".dtd-meet");
+      if (v.profile_id) {
+        meet.hidden = false;
+        meet.addEventListener("click", () => { sheet.remove(); openIcebreaker(v.profile_id, { twinName: v.name }, api); });
+      }
+      const who = { visitor: v.name || copy("Them", "对方", "對方"), twin: copy("Your twin", "你的分身", "你的分身"), owner: copy("You", "我本人", "我本人") };
+      const msgHtml = (m) => `<div class="dtd-msg ${m.role}"><span class="who">${escapeHtml(who[m.role] || "")}</span><span class="bub">${escapeHtml(m.text)}</span>${m.role === "twin" ? rateHtml(m) : ""}</div>`;
+      box.innerHTML = res.messages.map(msgHtml).join("");
+      const scroller = panel.querySelector(".dtd-scroll");
+      scroller.scrollTop = scroller.scrollHeight;
+      box.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".dtd-rate button");
+        if (btn) {
+          const rate = btn.closest(".dtd-rate");
+          const mid = Number(rate.dataset.mid);
+          if (btn.dataset.v === "fix") {
+            if (rate.nextElementSibling?.classList.contains("dtd-fix")) return;
+            rate.insertAdjacentHTML("afterend", `<div class="dtd-fix"><input maxlength="200" placeholder="${copy("How would you say it?", "你会怎么说？", "你會怎麼說？")}"><button type="button">${copy("Save", "保存", "保存")}</button></div>`);
+            rate.nextElementSibling.querySelector("input").focus();
+            return;
+          }
+          const r = await postJSON("/api/twin/feedback", { user_token: token, message_id: mid, verdict: btn.dataset.v });
+          if (r && r.ok) rate.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === btn));
+          return;
+        }
+        const save = e.target.closest(".dtd-fix button");
+        if (save) {
+          const fix = save.closest(".dtd-fix");
+          const rate = fix.previousElementSibling;
+          const text = fix.querySelector("input").value.trim();
+          if (!text) return;
+          save.disabled = true;
+          const r = await postJSON("/api/twin/feedback", { user_token: token, message_id: Number(rate.dataset.mid), verdict: "fix", correction: text });
+          save.disabled = false;
+          if (r && r.ok) {
+            rate.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.v === "fix"));
+            fix.outerHTML = `<div class="dtd-said">${copy("You'd say", "你会说", "你會說")}：${escapeHtml(text)} · ${copy("your twin will learn this", "分身会照这个学", "分身會照這個學")}</div>`;
+          }
+        }
+      });
+      const input = panel.querySelector(".dtd-foot textarea");
+      panel.querySelector(".dtd-foot .send").addEventListener("click", async (e) => {
+        const sendBtn = e.currentTarget;
+        const text = input.value.trim();
+        if (!text) return;
+        sendBtn.disabled = true;
+        const r = await postJSON("/api/twin/reply", { user_token: token, session_id: sid, text });
+        sendBtn.disabled = false;
+        if (r && r.ok) {
+          input.value = "";
+          box.insertAdjacentHTML("beforeend", msgHtml(r.message));
+          scroller.scrollTop = scroller.scrollHeight;
+        }
+      });
+    };
+
+    if (sessionId) showThread(sessionId); else showList();
+  }
+
+
   async function enhanceHome(doc, api) {
     const seq = ++homeEnhanceSeq;
     injectStyle(doc, sharedCss() + homeDiscoveryCss() + profileModalCss());
@@ -4476,6 +4696,14 @@
             <h2>${escapeHtml(twinName)}</h2>
             <div class="darlink-my-profile-tags">${sidebar.tagsMarkup}</div>
             <div class="darlink-my-path-stack">${sidebar.sectionsMarkup}</div>
+            <button type="button" class="darlink-refine-btn" data-darlink-flow-target="${api.page.exploreChat}" style="margin-bottom:8px">
+              ${copy("Chat with my own twin · daily stance", "和自己的分身聊聊 · 今日表态", "和自己的分身聊聊 · 今日表態")}
+              ${materialIconSvg("arrow_forward")}
+            </button>
+            <button type="button" class="darlink-refine-btn" data-darlink-flow-target="${api.page.xiaodaChat}" style="margin-bottom:8px;background:#fff;color:#5b3d8a;box-shadow:inset 0 0 0 1px rgba(91,61,138,.25)">
+              ${copy("Ask Xiaoda anything", "问问小搭（学习、生活、找人）", "問問小搭（學習、生活、找人）")}
+              ${materialIconSvg("arrow_forward")}
+            </button>
             <button type="button" class="darlink-refine-btn" data-darlink-flow-target="${api.page.profile}">
               ${copy("Strengthen my digital human", "加强完善我的数字人", "加強完善我的數字人")}
               ${materialIconSvg("arrow_forward")}
@@ -4755,7 +4983,7 @@
     let selfSessionId = read(STORAGE.selfChatSession, null);
 
     const appendAi = (text) => {
-      messages.insertAdjacentHTML("beforeend", `<div class="darlink-free-message ai">${escapeHtml(text)}</div>`);
+      messages.insertAdjacentHTML("beforeend", `<div class="darlink-free-message ai" style="white-space:pre-wrap">${escapeHtml(text)}</div>`);
       messages.scrollTop = messages.scrollHeight;
     };
     const appendUser = (text) => {
@@ -4803,7 +5031,7 @@
       }
       const res = await postJSON("/api/self-chat/message", { session_id: selfSessionId, text });
       messages.querySelector(".thinking")?.remove();
-      appendAi(res && res.ok && res.reply ? res.reply : copy("Your digital human is offline for now.", "你的数字人暂时不在线，稍后再试。", "你的數字人暫時不在線，稍後再試。"));
+      appendAi(res && res.ok && res.reply ? res.reply : aiErrorMessage(res));
     };
 
     // 进屏先建立/复用自聊会话，并拉取历史记录
@@ -4849,7 +5077,7 @@
       const res = await postJSON("/api/self-chat/message", { session_id: selfSessionId, text: value });
       if (currentToken !== token) return;
       messages.querySelector(".thinking")?.remove();
-      appendAi(res && res.ok && res.reply ? res.reply : copy("Your digital human is offline for now. Please try again later.", "你的数字人暂时不在线，稍后再试。", "你的數字人暫時不在線，稍後再試。"));
+      appendAi(res && res.ok && res.reply ? res.reply : aiErrorMessage(res));
       input.focus();
     });
   }
@@ -5080,6 +5308,7 @@
   }
 
   function enhanceMatching(doc, api) {
+    removeMobileBottomNavigation(doc);  // the template's phone tab bar only had dead links
     appendStyle(doc, "matching-polish", matchingPolishCss());
     appendStyle(doc, "matching-live", matchingLiveCss());
     normalizeStandardTopBar(doc, "matches");
@@ -5746,7 +5975,487 @@
     load();
   }
 
-  function enhanceCommunityPage(doc) {
+  // ---- sheets and the browser back button: back closes the sheet first, like a phone app ----
+  function sheetHistoryOpen(doc, close) {
+    const h = window.history;
+    doc.__dlSheetClose = close;
+    if (doc.__dlSheetToken && (h.state || {}).darlinkSheet === doc.__dlSheetToken) return;  // this episode already has its entry
+    const token = `${Date.now()}-${Math.random()}`;
+    try {
+      h.pushState({ ...(h.state || {}), darlinkSheet: token }, "", window.location.href);
+    } catch (_error) {
+      return;
+    }
+    doc.__dlSheetToken = token;
+    const onPop = () => {
+      if ((h.state || {}).darlinkSheet === token) return;
+      window.removeEventListener("popstate", onPop);
+      doc.__dlSheetToken = null;
+      const fn = doc.__dlSheetClose;
+      doc.__dlSheetClose = null;
+      if (fn) fn();
+    };
+    window.addEventListener("popstate", onPop);
+  }
+
+  function sheetHistoryClosed(doc) {
+    const h = window.history;
+    if (doc.__dlSheetToken && (h.state || {}).darlinkSheet === doc.__dlSheetToken) {
+      doc.__dlSheetClose = null;
+      h.back();  // closed by hand: drop the entry we added (the router ignores same-page moves)
+    }
+  }
+
+  function watchSheetHistory(doc, selector) {
+    const key = `__dlSheetWatch${selector}`;
+    if (doc[key] || !doc.body) return;
+    doc[key] = true;
+    new MutationObserver(() => {
+      const open = doc.querySelector(selector);
+      if (open && !open.__dlTracked) {
+        open.__dlTracked = true;
+        sheetHistoryOpen(doc, () => doc.querySelectorAll(selector).forEach((n) => n.remove()));
+      } else if (!open) {
+        sheetHistoryClosed(doc);
+      }
+    }).observe(doc.body, { childList: true });
+  }
+
+  // ---- Community v2: waterfall cards, post types, detail sheet, twin drafts (never auto-posts) ----
+  function communityV2Css() {
+    return `
+      .dlc,.dlc-sheet{--ink:#1d1d1f;--ink2:#6e6e73;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--accent:#5b3d8a;--red:#ff2442;color:var(--ink)}
+      .dlc{margin:8px 0 24px}
+      .dlc-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+      .dlc-tabs{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(118,118,128,.1);overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+      .dlc-tabs::-webkit-scrollbar{display:none}
+      .dlc-tabs button{flex:0 0 auto;border:0;background:transparent;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer}
+      .dlc-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+      .dlc-new{flex:0 0 auto;border:0;border-radius:999px;padding:10px 16px;background:var(--red);color:#fff;font-size:14px;font-weight:650;cursor:pointer;box-shadow:0 6px 16px rgba(255,36,66,.25)}
+      .dlc-tags{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}
+      .dlc-tags::-webkit-scrollbar{display:none}
+      .dlc-tags button{flex:0 0 auto;border:0;border-radius:999px;padding:6px 11px;background:#fff;color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 0 0 .5px var(--line)}
+      .dlc-tags button.on{background:var(--ink);color:#fff}
+      .dlc-grid{column-count:2;column-gap:12px}
+      @media(min-width:1100px){.dlc-grid{column-count:3}}
+      .dlc-card{break-inside:avoid;margin:0 0 12px;border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 0 0 .5px var(--line),0 4px 14px rgba(0,0,0,.05);cursor:pointer;
+        transition:transform .2s ease,box-shadow .2s ease;display:block}
+      .dlc-card:hover{transform:translateY(-2px);box-shadow:0 0 0 .5px var(--line),0 10px 24px rgba(0,0,0,.08)}
+      .dlc-cover{position:relative}
+      .dlc-cover img{display:block;width:100%;max-height:340px;object-fit:cover;background:#f5f5f7}
+      .dlc-text{display:flex;align-items:center;justify-content:center;padding:22px 16px;font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.01em;text-align:center;color:#3a2a1a;
+        background:linear-gradient(160deg,var(--g1),var(--g2))}
+      .dlc-kind{position:absolute;left:8px;top:8px;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+      .dlc-kind.buddy{background:rgba(255,36,66,.85)}.dlc-kind.poll{background:rgba(91,61,138,.85)}
+      .dlc-body{padding:10px 11px 11px}
+      .dlc-body h3{margin:0 0 8px;font-size:14px;font-weight:650;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .dlc-foot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+      .dlc-av{width:20px;height:20px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:9px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6f5092,#fcaad6);overflow:hidden}
+      .dlc-av img{width:100%;height:100%;object-fit:cover}
+      .dlc-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+      .dlc-quote{padding:20px 14px 18px;font-size:14px;line-height:1.65;color:#3a2a1a;background:linear-gradient(160deg,var(--g1),var(--g2))}
+      .dlc-quote q{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;quotes:none}
+      .dlc-quote:before{content:"“";display:block;font:700 34px/0.8 Georgia,serif;color:rgba(58,42,26,.35);margin-bottom:6px}
+      .dlc-badge{flex:0 0 auto;padding:1px 6px;border-radius:999px;background:rgba(52,199,89,.14);color:#1f8f3a;font-size:11px;font-weight:700}
+      .dlc-like{margin-left:auto;flex:0 0 auto;white-space:nowrap;border:0;background:transparent;color:var(--ink2);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:3px;padding:0}
+      .dlc-like.on{color:var(--red)}
+      .dlc-empty{padding:40px 0;text-align:center;color:var(--ink2);font-size:14px;column-span:all}
+      .dlc-sheet{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+      .dlc-panel{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.2);padding:18px}
+      .dlc-panel h2{margin:6px 0 8px;font-size:20px;font-weight:700;letter-spacing:-.01em}
+      .dlc-panel p.dlc-text-body{margin:0 0 10px;font-size:15px;line-height:1.65;white-space:pre-wrap}
+      .dlc-head{display:flex;align-items:center;gap:10px}
+      .dlc-head .dlc-av{width:36px;height:36px;font-size:13px}
+      .dlc-head b{display:block;font-size:14px}.dlc-head small{display:block;font-size:12px;color:var(--ink2)}
+      .dlc-x{margin-left:auto;width:30px;height:30px;border:0;border-radius:999px;background:var(--fill);font-size:17px;cursor:pointer;flex:0 0 auto}
+      .dlc-meet{border:0;border-radius:999px;padding:7px 12px;background:rgba(91,61,138,.1);color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;flex:0 0 auto}
+      .dlc-img{width:100%;border-radius:14px;margin:4px 0 10px;display:block}
+      .dlc-taglist{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.dlc-taglist span{color:#13386c;font-size:13px}
+      .dlc-box{border-radius:14px;background:#f5f5f7;padding:12px;margin:0 0 12px}
+      .dlc-opt{position:relative;display:flex;justify-content:space-between;width:100%;border:0;border-radius:10px;padding:10px 12px;margin:0 0 6px;background:#fff;font-size:14px;font-weight:600;cursor:pointer;overflow:hidden;text-align:left}
+      .dlc-opt i{position:absolute;inset:0 auto 0 0;background:rgba(91,61,138,.14);transition:width .5s ease}
+      .dlc-opt.mine i{background:rgba(91,61,138,.3)}.dlc-opt span,.dlc-opt b{position:relative}
+      .dlc-buddy-row{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}
+      .dlc-buddy-row span{color:var(--ink2)}.dlc-buddy-row b{color:var(--ink)}
+      .dlc-primary{border:0;border-radius:12px;padding:11px 14px;background:var(--red);color:#fff;font-size:15px;font-weight:650;cursor:pointer;width:100%}
+      .dlc-primary[disabled]{opacity:.5;cursor:default}
+      .dlc-link{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;border-radius:14px;background:#f5f5f7;padding:10px;margin:0 0 12px}
+      .dlc-link img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:0 0 auto}
+      .dlc-link b{display:block;font-size:14px;line-height:1.4}.dlc-link small{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
+      .dlc-actions{display:flex;gap:16px;align-items:center;padding:10px 0;border-top:.5px solid var(--line);border-bottom:.5px solid var(--line);margin-bottom:10px}
+      .dlc-actions button{border:0;background:transparent;font-size:14px;color:var(--ink2);cursor:pointer;padding:0}
+      .dlc-actions button.on{color:var(--red)}.dlc-actions .dlc-del{margin-left:auto;font-size:12px}
+      .dlc-comments{display:grid;gap:10px;margin-bottom:10px}
+      .dlc-comment{font-size:14px;line-height:1.5}.dlc-comment b{font-size:12px;color:var(--ink2);display:block}
+      .dlc-reply{display:flex;gap:6px;align-items:flex-end}
+      .dlc-reply textarea{flex:1;min-width:0;width:100%;min-height:40px;max-height:120px;border:0;border-radius:12px;background:var(--fill);padding:10px 12px;font:inherit;font-size:14px;resize:vertical;outline:none}
+      .dlc-reply button{flex:0 0 auto;white-space:nowrap;border:0;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:650;cursor:pointer;background:var(--fill);color:var(--ink)}
+      .dlc-reply button.send{background:var(--ink);color:#fff}
+      .dlc-form label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin:10px 0 6px}
+      .dlc-form input,.dlc-form textarea,.dlc-form select{width:100%;border:0;border-radius:12px;background:var(--fill);padding:11px 12px;font:inherit;font-size:15px;outline:none;box-sizing:border-box}
+      .dlc-form textarea{min-height:96px;resize:vertical}
+      .dlc-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;border-radius:12px;background:rgba(118,118,128,.1)}
+      .dlc-seg button{border:0;border-radius:9px;padding:8px 4px;background:transparent;font-size:13px;font-weight:650;color:var(--ink2);cursor:pointer}
+      .dlc-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+      .dlc-chips{display:flex;flex-wrap:wrap;gap:6px}
+      .dlc-chips button{border:0;border-radius:999px;padding:7px 11px;background:var(--fill);font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+      .dlc-chips button.on{background:var(--ink);color:#fff}
+      .dlc-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .dlc-twin{border:0;border-radius:12px;padding:10px 12px;background:rgba(91,61,138,.1);color:var(--accent);font-size:14px;font-weight:650;cursor:pointer;margin-top:12px;width:100%}
+      .dlc-hint{font-size:12px;color:var(--ink2);margin-top:6px}
+      @media(max-width:640px){.dlc-grid{column-gap:8px}.dlc-card{margin-bottom:8px}.dlc-badge{padding:1px 4px;font-size:10px}.dlc-body{padding:8px 9px 9px}
+        .dlc-bar{flex-wrap:wrap}.dlc-tabs{flex:1 1 100%;order:2}.dlc-new{order:1;margin-left:auto}.dlc-reply{flex-wrap:wrap}.dlc-reply textarea{flex:1 1 100%}.dlc-reply button{flex:1}
+        .dlc-panel{border-radius:20px 20px 0 0;max-height:94vh;align-self:flex-end}.dlc-sheet{padding:0}}
+    `;
+  }
+
+  function mountCommunityV2(doc, { feedColumn, oldComposer, oldFeed, token, toast, requireLogin, api } = {}) {
+    if (!feedColumn || doc.querySelector(".dlc")) return;
+    appendStyle(doc, "community-v2", communityV2Css());
+    watchSheetHistory(doc, ".dlc-sheet");
+    if (oldComposer) oldComposer.style.display = "none";
+    if (oldFeed) oldFeed.style.display = "none";
+    const win = doc.defaultView || window;
+    const GRADS = [["#ffe3ea", "#fff1dc"], ["#dfeeff", "#ece6ff"], ["#dcf6ea", "#e6f6ff"], ["#fff3cc", "#ffe0d6"], ["#efe5ff", "#ffe3f1"], ["#e5f0ff", "#e9fff6"]];
+    const KIND = { note: copy("Note", "笔记", "筆記"), buddy: copy("Find buddies", "找搭子", "找搭子"), poll: copy("Poll", "投票", "投票"), link: copy("Link", "分享链接", "分享連結") };
+    const TABS = [["recommend", copy("For you", "推荐", "推薦")], ["latest", copy("Latest", "最新", "最新")], ["school", copy("My school", "同校", "同校")],
+      ["buddy", copy("Buddies", "找搭子", "找搭子")], ["poll", copy("Polls", "投票", "投票")], ["saved", copy("Saved", "收藏", "收藏")]];
+    const SUGGESTED_TAGS = ["学习氛围", "周末计划", "吃喝", "求助", "宿舍日常", "运动", "考研", "实习"];
+    const ACTIVITIES = ["约自习", "约饭", "约运动", "约看展", "约旅行", "约游戏", "其他"];
+    let tab = "recommend";
+    let tagFilter = "";
+    let posts = [];
+
+    const root = doc.createElement("section");
+    root.className = "dlc";
+    root.setAttribute("data-darlink-local-control", "true");
+    root.innerHTML = `
+      <div class="dlc-bar"><div class="dlc-tabs">${TABS.map(([k, label]) => `<button type="button" data-tab="${k}" class="${k === tab ? "on" : ""}">${label}</button>`).join("")}</div>
+        <button type="button" class="dlc-new">＋ ${copy("Post", "发布", "發布")}</button></div>
+      <div class="dlc-tags"></div>
+      <div class="dlc-grid"><div class="dlc-empty">${copy("Loading…", "正在加载…", "正在載入…")}</div></div>`;
+    if (oldComposer && oldComposer.parentNode) oldComposer.before(root);
+    else feedColumn.appendChild(root);
+    const grid = root.querySelector(".dlc-grid");
+    const tagsBar = root.querySelector(".dlc-tags");
+
+    const avatar = (a) => {
+      const src = a && a.avatar;
+      if (src && /^(data:image\/|\/files\/|https:\/\/)/.test(src)) return `<span class="dlc-av"><img src="${escapeHtml(src)}" alt=""></span>`;
+      return `<span class="dlc-av">${escapeHtml(String((src && src.length <= 3 ? src : (a && a.name) || "DT")).slice(0, 2))}</span>`;
+    };
+    const headline = (p) => p.title || (p.extra && p.extra.title) || String(p.body || "").split("\n")[0].slice(0, 40);
+    const kindBadge = (p) => {
+      if (p.post_type === "buddy") return `<span class="dlc-kind buddy">${escapeHtml(p.extra.activity || KIND.buddy)} · ${p.extra.left > 0 ? copy(`${p.extra.left} spots`, `还差 ${p.extra.left} 人`, `還差 ${p.extra.left} 人`) : copy("Full", "已满", "已滿")}</span>`;
+      if (p.post_type === "poll") return `<span class="dlc-kind poll">${copy("Poll", "投票", "投票")} · ${p.extra.total || 0} ${copy("voted", "人参与", "人參與")}</span>`;
+      if (p.post_type === "link") return `<span class="dlc-kind">${escapeHtml(p.extra.domain || "link")}</span>`;
+      return "";
+    };
+    const cardHtml = (p) => {
+      const g = GRADS[p.id % GRADS.length];
+      const title = headline(p);
+      const lines = String(p.body || "").split("\n").map((x) => x.trim()).filter(Boolean);
+      const excerpt = (p.title ? lines : lines.slice(1)).join(" ").replace(title, "").trim();
+      const cover = p.cover && p.cover.kind === "image"
+        ? `<img src="${escapeHtml(p.cover.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+        : excerpt.length >= 12
+          ? `<div class="dlc-quote" style="--g1:${g[0]};--g2:${g[1]}"><q>${escapeHtml(excerpt.slice(0, 140))}</q></div>`
+          : `<div class="dlc-text" style="--g1:${g[0]};--g2:${g[1]};min-height:${120 + (p.id % 4) * 26}px">${escapeHtml(title.slice(0, 28))}</div>`;
+      return `<article class="dlc-card" data-id="${p.id}">
+        <div class="dlc-cover">${cover}${kindBadge(p)}</div>
+        <div class="dlc-body"><h3>${escapeHtml(title)}</h3>
+          <div class="dlc-foot">${avatar(p.author)}<span class="dlc-name">${escapeHtml((p.author && p.author.name) || "")}</span>
+            ${p.same_school ? `<span class="dlc-badge">${copy("Same school", "同校", "同校")}</span>` : ""}
+            <button type="button" class="dlc-like${p.liked ? " on" : ""}" data-like="${p.id}">${p.liked ? "♥" : "♡"} ${p.like_count || 0}</button></div></div>
+      </article>`;
+    };
+
+    const load = async () => {
+      const params = new URLSearchParams({ tab, tag: tagFilter });
+      if (token) params.set("user_token", token);
+      const res = await getJSON(`/api/community/v2/feed?${params}`);
+      if (!res || !res.ok) { grid.innerHTML = `<div class="dlc-empty">${copy("Community is unavailable right now.", "社区暂时打不开，稍后再试。", "社群暫時打不開，稍後再試。")}</div>`; return; }
+      posts = res.posts || [];
+      grid.innerHTML = posts.length ? posts.map(cardHtml).join("") : `<div class="dlc-empty">${tab === "saved" ? copy("Nothing saved yet.", "还没有收藏。", "還沒有收藏。") : copy("Nothing here yet — be the first to post.", "这里还空着，来发第一条吧。", "這裡還空著，來發第一條吧。")}</div>`;
+      const tags = res.hot_tags || [];
+      tagsBar.innerHTML = tags.map((t) => `<button type="button" data-tag="${escapeHtml(t)}" class="${t === tagFilter ? "on" : ""}">#${escapeHtml(t)}</button>`).join("");
+      tagsBar.style.display = tags.length ? "" : "none";
+    };
+
+    const like = async (id) => {
+      if (requireLogin && !requireLogin()) return null;
+      const res = await postJSON(`/api/community/posts/${id}/like`, { user_token: token });
+      if (!res || !res.ok) return null;
+      const p = posts.find((x) => x.id === id);
+      if (p) { p.liked = Boolean(res.liked); p.like_count = res.like_count ?? res.count ?? p.like_count; }
+      return p;
+    };
+
+    root.querySelector(".dlc-tabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tab]"); if (!b) return;
+      tab = b.dataset.tab;
+      root.querySelectorAll(".dlc-tabs button").forEach((x) => x.classList.toggle("on", x === b));
+      if (tab === "saved" && !token) { requireLogin && requireLogin(); }
+      load();
+    });
+    tagsBar.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tag]"); if (!b) return;
+      tagFilter = tagFilter === b.dataset.tag ? "" : b.dataset.tag;
+      load();
+    });
+    grid.addEventListener("click", async (e) => {
+      const likeBtn = e.target.closest("[data-like]");
+      if (likeBtn) {
+        e.stopPropagation();
+        const p = await like(Number(likeBtn.dataset.like));
+        if (p) { likeBtn.classList.toggle("on", p.liked); likeBtn.textContent = `${p.liked ? "♥" : "♡"} ${p.like_count || 0}`; }
+        return;
+      }
+      const card = e.target.closest(".dlc-card");
+      if (card) openDetail(Number(card.dataset.id));
+    });
+    root.querySelector(".dlc-new").addEventListener("click", () => { if (!requireLogin || requireLogin()) openComposer(); });
+
+    const sheet = (html) => {
+      doc.querySelector(".dlc-sheet")?.remove();
+      const node = doc.createElement("div");
+      node.className = "dlc-sheet";
+      node.setAttribute("data-darlink-local-control", "true");
+      node.innerHTML = `<section class="dlc-panel" role="dialog" aria-modal="true">${html}</section>`;
+      doc.body.appendChild(node);
+      node.addEventListener("click", (ev) => { if (ev.target === node || ev.target.closest(".dlc-x")) node.remove(); });
+      return node;
+    };
+
+    const extraBlock = (p) => {
+      const x = p.extra || {};
+      if (p.post_type === "poll") {
+        return `<div class="dlc-box" data-poll>${(x.options || []).map((o, i) => `<button type="button" class="dlc-opt${x.mine === i ? " mine" : ""}" data-opt="${i}">
+          <i style="width:${x.mine != null ? (x.pcts[i] || 0) : 0}%"></i><span>${escapeHtml(o)}</span><b>${x.mine != null ? `${x.pcts[i] || 0}%` : ""}</b></button>`).join("")}
+          <div class="dlc-hint">${x.total || 0} ${copy("people voted", "人参与", "人參與")}</div></div>`;
+      }
+      if (p.post_type === "buddy") {
+        return `<div class="dlc-box"><div class="dlc-buddy-row"><span>${copy("What", "约", "約")} <b>${escapeHtml(x.activity || "")}</b></span>
+          ${x.when ? `<span>${copy("When", "时间", "時間")} <b>${escapeHtml(x.when)}</b></span>` : ""}${x.where ? `<span>${copy("Where", "地点", "地點")} <b>${escapeHtml(x.where)}</b></span>` : ""}
+          <span>${copy("Spots", "名额", "名額")} <b>${(x.joined || 0) + 1}/${x.capacity}</b></span></div>
+          ${x.joined_names && x.joined_names.length ? `<div class="dlc-hint">${copy("Joined", "已加入", "已加入")}：${x.joined_names.map(escapeHtml).join("、")}</div>` : ""}
+          ${p.own ? "" : `<button type="button" class="dlc-primary" data-join ${x.i_joined || x.left <= 0 ? "disabled" : ""} style="margin-top:10px">${x.i_joined ? copy("Joined — they'll get your friend request", "已加入，对方会收到你的好友申请", "已加入，對方會收到你的好友申請") : x.left <= 0 ? copy("Full", "已满", "已滿") : copy("I'm in", "我要加入", "我要加入")}</button>`}</div>`;
+      }
+      if (p.post_type === "link" && x.url) {
+        return `<a class="dlc-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${x.thumbnail ? `<img src="${escapeHtml(x.thumbnail)}" alt="" referrerpolicy="no-referrer">` : ""}
+          <div><b>${escapeHtml(x.title || x.url)}</b>${x.summary ? `<small>${escapeHtml(x.summary.slice(0, 80))}</small>` : ""}<small>${escapeHtml(x.domain || "")} ›</small></div></a>`;
+      }
+      return "";
+    };
+
+    const openDetail = async (id) => {
+      const p = posts.find((x) => x.id === id); if (!p) return;
+      const node = sheet(`
+        <div class="dlc-head">${avatar(p.author)}<div><b>${escapeHtml(p.author.name || "")}</b><small>${escapeHtml(p.author_school || p.author.title || "")}</small></div>
+          ${p.author_profile_id && !p.own ? `<button type="button" class="dlc-meet">${copy("Get to know", "想认识 TA", "想認識 TA")}</button>` : ""}
+          <button type="button" class="dlc-x" aria-label="${copy("Close", "关闭", "關閉")}">×</button></div>
+        ${p.title ? `<h2>${escapeHtml(p.title)}</h2>` : `<div style="height:10px"></div>`}
+        ${p.image_url ? `<img class="dlc-img" src="${escapeHtml(p.image_url)}" alt="">` : ""}
+        <p class="dlc-text-body">${escapeHtml(p.body || "")}</p>
+        ${extraBlock(p)}
+        ${p.tags && p.tags.length ? `<div class="dlc-taglist">${p.tags.map((t) => `<span>#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
+        <div class="dlc-actions"><button type="button" data-act="like" class="${p.liked ? "on" : ""}">${p.liked ? "♥" : "♡"} ${p.like_count || 0}</button>
+          <button type="button" data-act="save" class="${p.bookmarked ? "on" : ""}">${p.bookmarked ? "★" : "☆"} ${p.bookmark_count || 0}</button>
+          <span>💬 ${p.comment_count || 0}</span>${p.own ? `<button type="button" class="dlc-del" data-act="delete">${copy("Delete", "删除", "刪除")}</button>` : ""}</div>
+        <div class="dlc-comments"><div class="dlc-hint">${copy("Loading comments…", "正在加载评论…", "正在載入評論…")}</div></div>
+        <div class="dlc-reply"><textarea maxlength="300" placeholder="${copy("Say something nice", "说点什么…", "說點什麼…")}"></textarea>
+          <button type="button" data-act="twin">✨ ${copy("Twin drafts", "分身帮我想", "分身幫我想")}</button><button type="button" class="send" data-act="send">${copy("Send", "发送", "發送")}</button></div>`);
+      const comments = node.querySelector(".dlc-comments");
+      const loadComments = async () => {
+        const res = await getJSON(`/api/community/posts/${id}/comments`);
+        const list = (res && res.comments) || [];
+        comments.innerHTML = list.length ? list.map((c) => `<div class="dlc-comment"><b>${escapeHtml((c.author && c.author.name) || "")}</b>${escapeHtml(c.body || "")}</div>`).join("")
+          : `<div class="dlc-hint">${copy("No comments yet.", "还没有评论，抢个沙发。", "還沒有評論，搶個沙發。")}</div>`;
+      };
+      loadComments();
+      node.querySelector(".dlc-meet")?.addEventListener("click", () => { node.remove(); openIcebreaker(p.author_profile_id, { twinName: p.author.name }, api); });
+      node.querySelector("[data-poll]")?.addEventListener("click", async (ev) => {
+        const b = ev.target.closest("[data-opt]"); if (!b) return;
+        if (requireLogin && !requireLogin()) return;
+        const res = await postJSON(`/api/community/v2/posts/${id}/vote`, { user_token: token, option: Number(b.dataset.opt) });
+        if (res && res.ok) { p.extra = res.extra; node.querySelector("[data-poll]").outerHTML = extraBlock(p); openDetail(id); }
+      });
+      node.querySelector("[data-join]")?.addEventListener("click", async (ev) => {
+        if (requireLogin && !requireLogin()) return;
+        const joinBtn = ev.currentTarget;
+        joinBtn.disabled = true;
+        const res = await postJSON(`/api/community/v2/posts/${id}/join`, { user_token: token });
+        if (res && res.ok) { p.extra = res.extra; toast && toast(copy("Joined! They got your friend request.", "已加入！对方会收到你的好友申请。", "已加入！對方會收到你的好友申請。")); openDetail(id); load(); }
+        else { joinBtn.disabled = false; toast && toast(res && res.reason === "full" ? copy("Already full.", "名额满了。", "名額滿了。") : copy("Could not join.", "加入失败，稍后再试。", "加入失敗，稍後再試。")); }
+      });
+      node.querySelector(".dlc-actions").addEventListener("click", async (ev) => {
+        const act = ev.target.closest("[data-act]")?.dataset.act;
+        if (act === "like") { const q = await like(id); if (q) { ev.target.classList.toggle("on", q.liked); ev.target.textContent = `${q.liked ? "♥" : "♡"} ${q.like_count || 0}`; } }
+        if (act === "save") {
+          if (requireLogin && !requireLogin()) return;
+          const res = await postJSON(`/api/community/v2/posts/${id}/bookmark`, { user_token: token });
+          if (res && res.ok) { p.bookmarked = res.bookmarked; p.bookmark_count = res.count; ev.target.classList.toggle("on", res.bookmarked); ev.target.textContent = `${res.bookmarked ? "★" : "☆"} ${res.count}`; }
+        }
+        if (act === "delete" && win.confirm(copy("Delete this post?", "确定删除这条帖子？", "確定刪除這條帖子？"))) {
+          const res = await postJSON(`/api/community/posts/${id}/delete`, { user_token: token });
+          if (res && res.ok) { node.remove(); load(); }
+        }
+      });
+      const box = node.querySelector(".dlc-reply textarea");
+      node.querySelector(".dlc-reply").addEventListener("click", async (ev) => {
+        const act = ev.target.closest("[data-act]")?.dataset.act;
+        if (!act) return;
+        if (requireLogin && !requireLogin()) return;
+        if (act === "twin") {
+          ev.target.disabled = true;
+          const res = await postJSON("/api/twin/take", { user_token: token, title: headline(p), context: String(p.body || "").slice(0, 300), kind: "comment" });
+          ev.target.disabled = false;
+          if (res && res.ok) { box.value = res.text; box.focus(); }
+        }
+        if (act === "send") {
+          const text = box.value.trim(); if (!text) return;
+          ev.target.disabled = true;
+          const res = await postJSON(`/api/community/posts/${id}/comments`, { user_token: token, body: text });
+          ev.target.disabled = false;
+          if (res && res.ok) { box.value = ""; p.comment_count = (p.comment_count || 0) + 1; loadComments(); }
+        }
+      });
+    };
+
+    const compressImage = (file) => new Promise((resolve) => {
+      const reader = new win.FileReader();
+      reader.onload = () => {
+        const img = new win.Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+          const canvas = doc.createElement("canvas");
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.8));
+        };
+        img.onerror = () => resolve("");
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const openComposer = () => {
+      let kind = "note";
+      let image = "";
+      let link = null;
+      const chosenTags = new Set();
+      const node = sheet(`
+        <div class="dlc-head"><b style="font-size:17px">${copy("New post", "发布", "發布")}</b><button type="button" class="dlc-x">×</button></div>
+        <div class="dlc-form">
+          <div class="dlc-seg" style="margin-top:12px">${Object.entries(KIND).map(([k, label]) => `<button type="button" data-kind="${k}" class="${k === kind ? "on" : ""}">${label}</button>`).join("")}</div>
+          <div data-fields></div>
+          <label>${copy("Tags", "话题", "話題")}</label><div class="dlc-chips" data-tags>${SUGGESTED_TAGS.map((t) => `<button type="button" data-t="${t}">#${t}</button>`).join("")}</div>
+          <button type="button" class="dlc-twin" data-act="twin">✨ ${copy("Let my twin draft it (you edit before posting)", "让分身帮我写（发之前你可以改）", "讓分身幫我寫（發之前你可以改）")}</button>
+          <button type="button" class="dlc-primary" data-act="publish" style="margin-top:10px">${copy("Publish", "发布", "發布")}</button>
+        </div>`);
+      const fields = node.querySelector("[data-fields]");
+      const renderFields = () => {
+        const common = `<label>${copy("Title", "标题", "標題")}</label><input data-f="title" maxlength="40" placeholder="${copy("A catchy title", "起个好标题，更多人会点开", "起個好標題，更多人會點開")}">
+          <label>${kind === "buddy" ? copy("What's the plan", "想约什么、希望什么样的人", "想約什麼、希望什麼樣的人") : copy("Content", "正文", "正文")}</label><textarea data-f="body" maxlength="1200"></textarea>`;
+        if (kind === "note") {
+          fields.innerHTML = common + `<label>${copy("Image (optional)", "图片（可选）", "圖片（可選）")}</label><input data-f="image" type="file" accept="image/*">`;
+        } else if (kind === "buddy") {
+          fields.innerHTML = `<label>${copy("Activity", "约什么", "約什麼")}</label><div class="dlc-chips" data-act-chips>${ACTIVITIES.map((a, i) => `<button type="button" data-a="${a}" class="${i === 0 ? "on" : ""}">${a}</button>`).join("")}</div>`
+            + common + `<div class="dlc-row2"><div><label>${copy("When", "时间", "時間")}</label><input data-f="when" maxlength="30" placeholder="${copy("e.g. Sat afternoon", "如：周六下午", "如：週六下午")}"></div>
+            <div><label>${copy("Where", "地点", "地點")}</label><input data-f="where" maxlength="30" placeholder="${copy("e.g. Main library", "如：图书馆三楼", "如：圖書館三樓")}"></div></div>
+            <label>${copy("Group size (incl. you)", "一共几个人（含你）", "一共幾個人（含你）")}</label><input data-f="capacity" type="number" min="2" max="10" value="3">`;
+          fields.querySelector("[data-act-chips]").addEventListener("click", (ev) => {
+            const b = ev.target.closest("[data-a]"); if (!b) return;
+            fields.querySelectorAll("[data-a]").forEach((x) => x.classList.toggle("on", x === b));
+          });
+        } else if (kind === "poll") {
+          fields.innerHTML = common + `<label>${copy("Options (2-4)", "选项（2 到 4 个）", "選項（2 到 4 個）")}</label>
+            ${[0, 1, 2, 3].map((i) => `<input data-opt="${i}" maxlength="20" placeholder="${copy(`Option ${i + 1}`, `选项 ${i + 1}${i > 1 ? "（可选）" : ""}`, `選項 ${i + 1}${i > 1 ? "（可選）" : ""}`)}" style="margin-bottom:6px">`).join("")}`;
+        } else {
+          fields.innerHTML = `<label>${copy("Link", "链接（知乎或任意网页）", "連結（知乎或任意網頁）")}</label><input data-f="url" placeholder="https://www.zhihu.com/question/...">
+            <div data-preview class="dlc-hint"></div>` + common.replace(copy("Content", "正文", "正文"), copy("Your take", "说说你的看法", "說說你的看法"));
+          const urlInput = fields.querySelector("[data-f=url]");
+          const preview = fields.querySelector("[data-preview]");
+          urlInput.addEventListener("change", async () => {
+            const url = urlInput.value.trim(); if (!url) return;
+            preview.textContent = copy("Fetching preview…", "正在生成预览…", "正在生成預覽…");
+            const res = await getJSON(`/api/community/v2/link-preview?url=${encodeURIComponent(url)}&user_token=${encodeURIComponent(token || "")}`);
+            if (!res || !res.ok) { link = null; preview.textContent = copy("Could not read this link.", "这个链接读不到，换一个试试。", "這個連結讀不到，換一個試試。"); return; }
+            link = res;
+            const titleBox = fields.querySelector("[data-f=title]");
+            if (res.needs_title) {
+              preview.innerHTML = `<div class="dlc-link"><div><b>${escapeHtml(res.domain)}</b><small>${copy("This site does not share its title. Write one below so people know what it is.", "这个网站不让外部读取标题，在下面写一句它讲了什么吧。", "這個網站不讓外部讀取標題，在下面寫一句它講了什麼吧。")}</small></div></div>`;
+              if (titleBox) titleBox.focus();
+              return;
+            }
+            preview.innerHTML = `<a class="dlc-link" href="${escapeHtml(res.url)}" target="_blank" rel="noopener noreferrer">${res.thumbnail ? `<img src="${escapeHtml(res.thumbnail)}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${escapeHtml(res.title)}</b><small>${escapeHtml(res.domain)}</small></div></a>`;
+            if (titleBox && !titleBox.value) titleBox.value = res.title.slice(0, 40);
+          });
+        }
+        fields.querySelector("[data-f=image]")?.addEventListener("change", async (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          image = file ? await compressImage(file) : "";
+        });
+      };
+      renderFields();
+      node.querySelector(".dlc-seg").addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-kind]"); if (!b) return;
+        kind = b.dataset.kind; image = ""; link = null;
+        node.querySelectorAll(".dlc-seg button").forEach((x) => x.classList.toggle("on", x === b));
+        renderFields();
+      });
+      node.querySelector("[data-tags]").addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-t]"); if (!b) return;
+        if (chosenTags.has(b.dataset.t)) chosenTags.delete(b.dataset.t); else if (chosenTags.size < 3) chosenTags.add(b.dataset.t);
+        b.classList.toggle("on", chosenTags.has(b.dataset.t));
+      });
+      const val = (sel) => (fields.querySelector(sel)?.value || "").trim();
+      node.querySelector("[data-act=twin]").addEventListener("click", async (ev) => {
+        ev.target.disabled = true; ev.target.textContent = copy("Your twin is writing…", "分身正在写…", "分身正在寫…");
+        const hint = [link && link.title, kind === "buddy" ? fields.querySelector("[data-a].on")?.dataset.a : "", val("[data-f=title]"), val("[data-f=body]")].filter(Boolean).join("；");
+        const res = await postJSON("/api/community/v2/draft", { user_token: token, kind, hint });
+        ev.target.disabled = false; ev.target.textContent = `✨ ${copy("Draft again", "再写一版", "再寫一版")}`;
+        if (!res || !res.ok) { toast && toast(copy("Your twin is busy, try again.", "分身有点忙，再点一次试试。", "分身有點忙，再點一次試試。")); return; }
+        const t = fields.querySelector("[data-f=title]"); const bd = fields.querySelector("[data-f=body]");
+        if (t) t.value = res.title || t.value; if (bd) bd.value = res.body || bd.value;
+        if (kind === "poll" && Array.isArray(res.options)) res.options.slice(0, 4).forEach((o, i) => { const inp = fields.querySelector(`[data-opt="${i}"]`); if (inp) inp.value = o; });
+        (res.tags || []).forEach((tg) => { if (chosenTags.size < 3) chosenTags.add(tg); });
+        const chips = node.querySelector("[data-tags]");
+        (res.tags || []).forEach((tg) => { if (!chips.querySelector(`[data-t="${CSS.escape(tg)}"]`)) chips.insertAdjacentHTML("afterbegin", `<button type="button" data-t="${escapeHtml(tg)}" class="on">#${escapeHtml(tg)}</button>`); });
+        chips.querySelectorAll("[data-t]").forEach((x) => x.classList.toggle("on", chosenTags.has(x.dataset.t)));
+      });
+      node.querySelector("[data-act=publish]").addEventListener("click", async (ev) => {
+        const extra = {};
+        if (kind === "buddy") {
+          extra.activity = fields.querySelector("[data-a].on")?.dataset.a || "其他";
+          extra.when = val("[data-f=when]"); extra.where = val("[data-f=where]"); extra.capacity = Number(val("[data-f=capacity]") || 3);
+        }
+        if (kind === "poll") extra.options = [0, 1, 2, 3].map((i) => val(`[data-opt="${i}"]`)).filter(Boolean);
+        if (kind === "link") {
+          if (!link) { toast && toast(copy("Add a link first.", "先贴一个链接。", "先貼一個連結。")); return; }
+          Object.assign(extra, { url: link.url, title: link.title || val("[data-f=title]") || link.domain, summary: link.summary, thumbnail: link.thumbnail });
+        }
+        if (kind === "poll" && extra.options.length < 2) { toast && toast(copy("Add at least two options.", "至少两个选项。", "至少兩個選項。")); return; }
+        const body = val("[data-f=body]");
+        const title = val("[data-f=title]");
+        if (!body && !title) { toast && toast(copy("Write something first.", "先写点内容吧。", "先寫點內容吧。")); return; }
+        ev.target.disabled = true;
+        const res = await postJSON("/api/community/v2/posts", { user_token: token, kind, title, body: body || title, tags: Array.from(chosenTags), image_url: image, extra });
+        ev.target.disabled = false;
+        if (!res || !res.ok) { toast && toast(res && res.reason === "too_many" ? copy("Slow down a little.", "发得有点快，休息一下再发。", "發得有點快，休息一下再發。") : copy("Post failed.", "发布失败，稍后再试。", "發布失敗，稍後再試。")); return; }
+        node.remove();
+        toast && toast(copy("Posted!", "发布成功！", "發布成功！"));
+        tab = "latest";
+        root.querySelectorAll(".dlc-tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === tab));
+        load();
+      });
+    };
+
+    load();
+  }
+
+
+  function enhanceCommunityPage(doc, api) {
     removeMobileBottomNavigation(doc);
     appendStyle(doc, "page-specific-polish", pageSpecificPolishCss());
     injectStyle(doc, communityFriendsCss() + communityPageCss());
@@ -6255,7 +6964,7 @@
     };
 
     const refreshCommunityFeed = async () => {
-      if (!feedContainer) return;
+      if (!feedContainer || doc.querySelector(".dlc")) return;
       const query = token ? `?user_token=${encodeURIComponent(token)}` : "";
       const res = await getJSON(`/api/community/feed${query}`);
       if (!res.ok) {
@@ -6311,6 +7020,7 @@
     }
 
     mountZhihuHotPanel(doc, { afterNode: rightAside ? panel : null, feedColumn, requireLogin: requireCommunityLogin, token });
+    mountCommunityV2(doc, { feedColumn, oldComposer: composer, oldFeed: feedContainer, token, toast: showFriendToast, requireLogin: requireCommunityLogin, api });
 
     const incomingList = panel.querySelector('[data-list="incoming"]');
     const friendsList = panel.querySelector('[data-list="friends"]');
@@ -7188,6 +7898,15 @@
       body.darlink-page-profile-full-campus-identity-final .font-display-lg,body.darlink-page-profile-full-campus-identity-final .text-display-lg{font-size:clamp(28px,3.4vw,36px)!important;line-height:1.14!important;font-weight:800!important}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card{display:flex!important;flex-direction:row!important;align-items:center!important;gap:clamp(24px,4vw,48px)!important;width:100%}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card>.flex-1{text-align:left}
+      @media(max-width:700px){
+        body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card{flex-direction:column!important;align-items:stretch!important;gap:18px!important;padding:22px 18px!important}
+        body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card>*{width:100%!important;min-width:0!important;max-width:none!important}
+        body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card>.flex-1{text-align:center}
+        body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card h1,body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card h2{writing-mode:horizontal-tb;word-break:keep-all;font-size:30px!important}
+        body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card .flex{flex-wrap:wrap;justify-content:center}
+        body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-actions{width:100%!important}
+        body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-actions button{width:100%!important;padding-left:12px!important;padding-right:12px!important}
+      }
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-actions{align-items:stretch;min-width:180px}
       body.darlink-page-profile-full-campus-identity-final .darlink-logout-btn{border:1px solid rgba(186,26,26,.18);background:rgba(255,255,255,.82);color:#ba1a1a;font-weight:850;cursor:pointer;transition:background .2s ease,transform .2s ease}
       body.darlink-page-profile-full-campus-identity-final .darlink-logout-btn:hover{background:rgba(255,218,214,.55);transform:translateY(-1px)}
@@ -7295,14 +8014,14 @@
 
   function enhanceXiaodaFreeChat(doc) {
     injectStyle(doc, sharedCss() + xiaodaFreeChatCss());
-    doc.title = "Darlink - Xiaoda Chat";
+    doc.title = copy("Darlink - Xiaoda", "Darlink - 小搭", "Darlink - 小搭");
     doc.body.className = "darlink-xiaoda-free-body darlink-page-polished darlink-page-chat-xiaoda-anything-real";
     doc.body.innerHTML = `
       <main class="darlink-xiaoda-free-shell">
         <section class="darlink-xiaoda-free-rail">
           <div>
             <span>${icon("auto_awesome")}</span>
-            <h1>Xiaoda</h1>
+            <h1>${copy("Xiaoda", "小搭", "小搭")}</h1>
             <p>${copy("Ask anything about your digital twin, matches, messages, or campus connection strategy.", "可以问小搭任何关于数字人、匹配、消息和校园连接策略的问题。", "可以問小搭任何關於數字人、匹配、消息和校園連接策略的問題。")}</p>
           </div>
           <div class="darlink-guide-bubble">${copy("Try: How should I start a warm conversation with my own digital twin?", "试试：我该怎么和自己的数字人自然开始聊天？", "試試：我該怎麼和自己的數字人自然開始聊天？")}</div>
@@ -7311,7 +8030,7 @@
           <header>
             <div>
               <strong>${copy("Xiaoda Anything", "小搭自由聊天", "小搭自由聊天")}</strong>
-              <p>${copy("Real-time guidance surface", "实时指导界面", "即時指導界面")}</p>
+              <p>${copy("Study, life, people to meet — ask away", "学习、生活、想认识谁，都可以问我", "學習、生活、想認識誰，都可以問我")}</p>
             </div>
             <span>${copy("Online", "在线", "在線")}</span>
           </header>
@@ -7613,6 +8332,14 @@
         .filter((item) => item.content);
     };
     const appendMessage = (role, text, thinking = false) => {
+      if (role === "owner") {
+        appendStyle(doc, "owner-tag", `.darlink-owner-tag{display:inline-block;margin:0 0 4px;padding:2px 8px;border-radius:999px;background:#1d1d1f;color:#fff;font-size:11px;font-weight:700}
+          .darlink-twin-note{margin:6px auto 10px;max-width:90%;text-align:center;font-size:12px;line-height:1.5;color:#6e6e73}`);
+        const node = appendMessage("assistant", text);
+        node?.classList.add("owner");
+        node?.querySelector(".glass-bubble-ai")?.insertAdjacentHTML("afterbegin", `<span class="darlink-owner-tag">${escapeHtml(copy(`${profile.name} in person`, `${profile.name} 本人`, `${profile.name} 本人`))}</span>`);
+        return node;
+      }
       if (!chatMessages) return null;
       const textHtml = thinking
         ? `${escapeHtml(text)}<span></span><span></span><span></span>`
@@ -7671,6 +8398,16 @@
         sessionId = res.session_id;
         write(contextualSessionStorageKey(profile), { session_id: sessionId, updatedAt: Date.now() });
       }
+      if (res.ok && res.owner_live) {
+        streamHost?.remove();
+        appendStyle(doc, "owner-tag", `.darlink-owner-tag{display:inline-block;margin:0 0 4px;padding:2px 8px;border-radius:999px;background:#1d1d1f;color:#fff;font-size:11px;font-weight:700}
+          .darlink-twin-note{margin:6px auto 10px;max-width:90%;text-align:center;font-size:12px;line-height:1.5;color:#6e6e73}`);
+        chatMessages?.insertAdjacentHTML("beforeend", `<div class="darlink-twin-note">${escapeHtml(copy(`${profile.name} is replying in person — the twin stays quiet. Your message was delivered.`, `${profile.name} 本人刚刚亲自回过你，分身先不插话，消息已经送达。`, `${profile.name} 本人剛剛親自回過你，分身先不插話，訊息已經送達。`))}</div>`);
+        scrollMessages();
+        setSending(false);
+        input?.focus();
+        return;
+      }
       if (!streamHost) {
         appendMessage("assistant", res.ok && res.reply ? res.reply : aiErrorMessage(res));
       } else if (!res.ok) {
@@ -7686,6 +8423,13 @@
     const finishContextualBootstrap = () => {
       doc.body.classList.remove("darlink-context-chat-booting");
       doc.body.classList.add("darlink-contextual-chat-ready");
+    };
+    const seenMessageIds = new Set();
+    const addTwinNote = () => {
+      if (profile.type !== "user_twin" || !chatMessages || chatMessages.querySelector(".darlink-twin-note.top")) return;
+      appendStyle(doc, "owner-tag", `.darlink-owner-tag{display:inline-block;margin:0 0 4px;padding:2px 8px;border-radius:999px;background:#1d1d1f;color:#fff;font-size:11px;font-weight:700}
+        .darlink-twin-note{margin:6px auto 10px;max-width:90%;text-align:center;font-size:12px;line-height:1.5;color:#6e6e73}`);
+      chatMessages.insertAdjacentHTML("afterbegin", `<div class="darlink-twin-note top">${escapeHtml(copy(`This is ${profile.name}'s AI twin. ${profile.name} can read this chat and may reply in person.`, `这是 ${profile.name} 的 AI 分身。TA 本人能看到这段聊天，聊得来时可能亲自回你。`, `這是 ${profile.name} 的 AI 分身。TA 本人能看到這段聊天，聊得來時可能親自回你。`))}</div>`);
     };
     const bootstrapContextualChat = async () => {
       try {
@@ -7720,23 +8464,58 @@
           if (chatMessages) chatMessages.innerHTML = "";
           let lastKey = "";
           historyRes.messages.forEach((item) => {
+            if (item.id) seenMessageIds.add(item.id);
             const content = normalize(item.content || "");
             if (!content) return;
             const key = `${item.role || "assistant"}:${content}`;
             if (key === lastKey) return;
             lastKey = key;
-            const role = item.role === "user" ? "user" : "assistant";
+            const role = item.role === "user" ? "user" : item.role === "owner" ? "owner" : "assistant";
             appendMessage(role, content);
           });
+          const lastItem = historyRes.messages[historyRes.messages.length - 1];
+          if (profile.type === "user_twin" && lastItem && lastItem.role === "user") {
+            // the page was reloaded while the twin was still replying: wait for that reply
+            const waiting = appendMessage("assistant", copy(`${profile.name} is typing`, `${profile.name} 正在输入`, `${profile.name} 正在輸入`), true);
+            let tries = 0;
+            const waitReply = async () => {
+              tries += 1;
+              const again = await getJSON(`/api/ai/contextual-chat/history?session_id=${encodeURIComponent(sessionId)}&user_token=${encodeURIComponent(userToken)}`);
+              const fresh = (again.messages || []).filter((m) => m.id && !seenMessageIds.has(m.id) && m.role !== "user");
+              if (fresh.length) {
+                waiting?.remove();
+                fresh.forEach((m) => { seenMessageIds.add(m.id); appendMessage(m.role === "owner" ? "owner" : "assistant", normalize(m.content || "")); });
+              } else if (tries < 8) {
+                (doc.defaultView || window).setTimeout(waitReply, 4000);
+              } else {
+                waiting?.remove();
+              }
+            };
+            (doc.defaultView || window).setTimeout(waitReply, 3000);
+          }
           return;
         }
         renderSeedConversation();
       } finally {
         finishContextualBootstrap();
+        addTwinNote();
       }
     };
 
     bootstrapContextualChat();
+    if (profile.type === "user_twin" && userToken) {
+      // the person behind the twin may answer in person: pick those messages up while the chat is open
+      (doc.defaultView || window).setInterval(async () => {
+        if (!sessionId || doc.hidden || sending) return;
+        const res = await getJSON(`/api/ai/contextual-chat/history?session_id=${encodeURIComponent(sessionId)}&user_token=${encodeURIComponent(userToken)}`);
+        if (!res || !res.ok || !Array.isArray(res.messages)) return;
+        res.messages.forEach((item) => {
+          if (!item.id || seenMessageIds.has(item.id)) return;
+          seenMessageIds.add(item.id);
+          if (item.role === "owner" && item.content) appendMessage("owner", normalize(item.content));
+        });
+      }, 15000);
+    }
 
     sendButton?.addEventListener("click", (event) => {
       event.preventDefault();
@@ -8441,7 +9220,7 @@
   async function chatWithStream(streamUrl, jsonUrl, payload, handlers = {}) {
     const streamRes = await postStream(streamUrl, payload, handlers);
     if (streamRes.aborted) return streamRes;
-    if (streamRes.ok && (streamRes.reply || streamRes.normalized_answer !== undefined)) return streamRes;
+    if (streamRes.ok && (streamRes.reply || streamRes.owner_live || streamRes.normalized_answer !== undefined)) return streamRes;
     const jsonRes = await postJSON(jsonUrl, payload, { signal: handlers.signal });
     if (jsonRes.ok) return jsonRes;
     if (streamRes.ok && streamRes.reply) return streamRes;
@@ -8541,6 +9320,21 @@
       .darlink-chat-window{flex:1;min-height:240px;max-height:48vh;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:26px;background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.68);scroll-behavior:smooth;overflow-anchor:none}.darlink-message{max-width:82%;border-radius:22px;padding:13px 16px;line-height:1.55;font-size:15px}.darlink-message.is-new{animation:darlinkMessageIn .26s cubic-bezier(.16,1,.3,1)}.darlink-message-body p{margin:0 0 8px}.darlink-message-body p:last-child{margin:0}.darlink-message-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:rgba(111,80,146,.08);padding:1px 5px;border-radius:6px}.darlink-message-body strong{font-weight:850}.darlink-message.xiaoda{align-self:flex-start;background:rgba(255,255,255,.78);color:#111c2d;border-top-left-radius:6px;box-shadow:0 10px 30px rgba(111,80,146,.08)}.darlink-message.user{align-self:flex-end;background:linear-gradient(135deg,#6f5092,#006686);color:white;border-top-right-radius:6px}.darlink-message.system{align-self:center;max-width:92%;background:transparent;box-shadow:none;padding:0;color:#8a486f;font-size:12px;font-weight:800}.darlink-message.system .darlink-message-body.is-system{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.52);border:1px solid rgba(111,80,146,.1)}.darlink-icon-btn.is-stop{background:linear-gradient(135deg,#8a486f,#604283)!important;color:white!important}.darlink-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#8a486f;animation:darlinkDot 900ms infinite}.darlink-message.thinking span:nth-child(2){animation-delay:120ms}.darlink-message.thinking span:nth-child(3){animation-delay:240ms}@keyframes darlinkDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}@keyframes darlinkMessageIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
       .darlink-quick-replies{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;min-height:0}.darlink-quick-replies:empty{display:none}.darlink-chat-input-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:stretch;margin-top:12px}.darlink-chat-input-row .darlink-icon-btn{flex:0 0 auto;align-self:end}.darlink-chat-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(111,80,146,.08)}.darlink-chat-action-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.darlink-chat-action-left [data-action='skip'][hidden]{display:none!important}.darlink-analysis-status{min-height:24px;color:#ba1a1a;font-weight:800;font-size:13px;margin:8px 0}.darlink-analysis-status[data-tone='success']{color:#005b78}.darlink-analysis-status[data-tone='info']{color:#604283}.darlink-analysis-status[data-tone='error']{color:#ba1a1a}.darlink-profile-gen{display:flex;flex-direction:column;gap:8px}.darlink-profile-gen-label{margin:0;color:#604283;font-weight:850}.darlink-profile-gen-hint{font-style:normal;color:#8a486f;font-size:12px;font-weight:750}.darlink-profile-gen-track{height:10px;border-radius:999px;background:rgba(216,227,251,.72);overflow:hidden}.darlink-profile-gen-bar{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6f5092,#fcaad6,#7ed4fd);box-shadow:0 0 18px rgba(216,180,254,.55);transition:width .45s ease}
       @media(max-width:900px){.darlink-onboarding-body{overflow:hidden}.darlink-onboarding-shell{height:100vh;min-height:100vh}.darlink-onboarding-stage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.darlink-xiaoda-panel{min-height:360px;max-height:42vh}.darlink-chat-panel{min-height:0}}
+      @media(max-width:760px){
+        body.darlink-onboarding-body{overflow-x:hidden!important;overflow-y:auto!important;height:auto!important}
+        body.darlink-onboarding-body .darlink-onboarding-shell{height:auto!important;min-height:100dvh;overflow:visible!important;padding:64px 14px 28px!important;gap:12px!important}
+        body.darlink-onboarding-body .darlink-onboarding-stage{display:flex!important;flex-direction:column!important;overflow:visible!important;gap:12px!important;min-height:0!important}
+        body.darlink-onboarding-body .darlink-onboarding-stage>*{width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;max-height:none!important}
+        body.darlink-onboarding-body .darlink-xiaoda-panel{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px;padding:10px 12px!important;border-radius:22px!important}
+        body.darlink-onboarding-body .darlink-xiaoda-panel img{width:72px!important;max-height:72px!important;flex:0 0 auto;animation:none!important}
+        body.darlink-onboarding-body .darlink-xiaoda-glow{display:none!important}
+        body.darlink-onboarding-body .darlink-xiaoda-caption{padding:8px 10px!important;background:transparent!important;border:0!important}
+        body.darlink-onboarding-body .darlink-xiaoda-caption h2{font-size:16px!important;margin:4px 0!important}
+        body.darlink-onboarding-body .darlink-xiaoda-caption p{font-size:12px!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+        body.darlink-onboarding-body .darlink-chat-panel,body.darlink-onboarding-body .darlink-form-panel{padding:16px!important;border-radius:22px!important;overflow:visible!important}
+        body.darlink-onboarding-body .darlink-panel-title h1{font-size:24px!important}
+        body.darlink-onboarding-body .darlink-chat-window{min-height:44vh!important;max-height:56vh!important}
+      }
     `;
   }
 
@@ -8667,6 +9461,9 @@
       body.darlink-contextual-chat .darlink-chat-peer-bar p{font-size:14px!important}
       body.darlink-contextual-chat .darlink-module-back{top:92px}
       @media(max-width:820px){body.darlink-contextual-chat main{height:calc(100vh - 120px)!important;padding-top:8px!important}body.darlink-contextual-chat .darlink-module-back{top:128px}}
+      @media(max-width:640px){body.darlink-contextual-chat .darlink-friend-request-btn{white-space:nowrap!important;writing-mode:horizontal-tb!important;width:auto!important;height:auto!important;min-width:0!important;padding:8px 12px!important;font-size:13px!important;line-height:1.2!important}
+        body.darlink-contextual-chat .darlink-chat-header-actions{flex:0 0 auto}
+        body.darlink-contextual-chat main>div.flex.items-center.shrink-0:first-of-type{margin-left:44px!important}}
       body.darlink-contextual-chat{background:#f9f9ff!important;color:#111c2d}
       body.darlink-contextual-chat.darlink-celebrity-chat-lite:before{content:"";position:fixed;inset:0;z-index:-2;background:var(--darlink-chat-bg) center/cover no-repeat;opacity:.1;filter:saturate(1.02) contrast(1.02);pointer-events:none}
       body.darlink-contextual-chat.darlink-celebrity-chat-lite:after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 50%, rgba(216,180,254,.12), transparent 25%),radial-gradient(circle at 85% 30%, rgba(126,212,253,.12), transparent 25%);pointer-events:none}
@@ -9071,7 +9868,7 @@
         "Student ID Status": zh("学生身份状态", "學生身份狀態"),
         "Active": zh("已激活", "已啟用"),
         "This information is only visible to verified students.": zh("这些信息仅对已认证学生可见。", "這些資訊僅對已認證學生可見。"),
-        "Darlink © 2024 • Powered by Luminous AI Systems": zh("Darlink © 2024 • 由 Luminous AI Systems 驱动", "Darlink © 2024 • 由 Luminous AI Systems 驅動"),
+        "Darlink © 2026": zh("Darlink © 2026", "Darlink © 2026"),
       };
     }
     return common;
@@ -9168,7 +9965,7 @@
 
   function profileModalCss() {
     return `
-      .darlink-profile-modal{position:fixed;inset:0;z-index:200;background:rgba(17,28,45,.26);backdrop-filter:blur(16px);display:grid;place-items:center;padding:28px}.darlink-profile-dialog{position:relative;width:min(920px,94vw);border-radius:34px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(240,248,255,.9));border:1px solid rgba(255,255,255,.8);box-shadow:0 32px 90px rgba(31,42,68,.24);padding:30px;overflow:hidden}.darlink-profile-close{position:absolute;right:18px;top:18px;width:42px;height:42px;border:0;border-radius:999px;background:rgba(255,255,255,.76);color:#604283;cursor:pointer}.darlink-profile-head span{color:#8a486f;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.1em}.darlink-profile-head h2{font-size:34px;margin:8px 0;color:#111c2d}.darlink-profile-head p{color:#4a454f;margin:0 0 22px}.darlink-profile-card-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.darlink-profile-card{flex:0 0 min(310px,82vw);scroll-snap-align:start;border-radius:28px;background:rgba(255,255,255,.74);border:1px solid rgba(111,80,146,.12);padding:22px;min-height:260px}.darlink-profile-card span{color:#8a486f;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.darlink-profile-card h3{font-size:24px;margin:10px 0;color:#111c2d}.darlink-profile-card p{color:#4a454f;line-height:1.6}.darlink-profile-card em{display:inline-block;font-style:normal;margin:4px 6px 0 0;border-radius:999px;background:#efdbff;color:#604283;padding:6px 10px;font-size:12px;font-weight:800}
+      .darlink-profile-modal{position:fixed;inset:0;z-index:200;background:rgba(17,28,45,.26);backdrop-filter:blur(16px);display:grid;place-items:center;padding:28px}.darlink-profile-dialog{position:relative;width:min(920px,94vw);border-radius:34px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(240,248,255,.9));border:1px solid rgba(255,255,255,.8);box-shadow:0 32px 90px rgba(31,42,68,.24);padding:30px;overflow:hidden}.darlink-profile-close{position:absolute;right:18px;top:18px;width:42px;height:42px;border:0;border-radius:999px;background:rgba(255,255,255,.76);color:#604283;cursor:pointer}.darlink-profile-head span{color:#8a486f;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.1em}.darlink-profile-head h2{font-size:34px;margin:8px 0;color:#111c2d}.darlink-profile-head p{color:#4a454f;margin:0 0 22px}.darlink-profile-card-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.darlink-profile-card{flex:0 0 min(310px,82vw);scroll-snap-align:start;border-radius:28px;background:rgba(255,255,255,.74);border:1px solid rgba(111,80,146,.12);padding:22px;min-height:260px}.darlink-profile-card span{color:#8a486f;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.darlink-profile-card h3{font-size:24px;margin:10px 0;color:#111c2d}.darlink-profile-card p{color:#4a454f;line-height:1.6}.darlink-profile-card em{display:inline-block;font-style:normal;margin:4px 6px 0 0;border-radius:999px;background:#efdbff;color:#604283;padding:6px 10px;font-size:12px;font-weight:800}@media(max-width:640px){.darlink-profile-modal{padding:12px!important}.darlink-profile-dialog{width:100%!important;max-height:88vh;overflow-y:auto;padding:22px 18px!important;border-radius:26px!important}.darlink-profile-head h2{font-size:26px!important;padding-right:40px}.darlink-profile-close{right:12px!important;top:12px!important}}
     `;
   }
 
@@ -9180,14 +9977,14 @@
       if (page === api.page.onboard1) enhanceStep1Questionnaire(doc, api);
       if (page === api.page.onboard2) enhanceChatOnboarding(doc, api, 2);
       if (page === api.page.onboard3) enhanceChatOnboarding(doc, api, 3);
-      if (page === api.page.home) enhanceHome(doc, api);
+      if (page === api.page.home) enhanceHome(doc, api).then(() => mountTwinDaily(doc, api)).catch(() => {});
       if (page === api.page.digitalPlaza) enhanceDigitalPlazaPage(doc, api);
       if (page === api.page.exploreChat) enhanceExploreChat(doc, api);
       if (page === api.page.xiaodaChat) enhanceXiaodaFreeChat(doc, api);
       if ([api.page.study, api.page.culinary, api.page.romance].includes(page)) enhanceDiscoveryModule(doc, page);
       if (page === api.page.matching) enhanceMatching(doc, api);
       if (page === api.page.matchChat) enhanceContextualChat(doc);
-      if (page === api.page.community) enhanceCommunityPage(doc);
+      if (page === api.page.community) enhanceCommunityPage(doc, api);
       if (page === api.page.celebrityChallenge) enhanceCelebrityChallenge(doc, api);
       if (page === api.page.profile) enhanceProfile(doc, api);
       if (![api.page.login, api.page.onboard1, api.page.onboard2, api.page.onboard3, api.page.home].includes(page)) localizeStatic(doc, page);

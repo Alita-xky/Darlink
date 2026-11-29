@@ -385,6 +385,9 @@ def delete_community_post(user_id: int, post_id: int):
             return None, "forbidden"
         db.query(CommunityLike).filter_by(post_id=post_id).delete(synchronize_session=False)
         db.query(CommunityComment).filter_by(post_id=post_id).delete(synchronize_session=False)
+        from models import CommunityBookmark, CommunityBuddyJoin, CommunityPollVote
+        for extra_model in (CommunityPollVote, CommunityBuddyJoin, CommunityBookmark):
+            db.query(extra_model).filter_by(post_id=post_id).delete(synchronize_session=False)
         db.delete(post)
         db.commit()
         return {"post_id": post_id}, None

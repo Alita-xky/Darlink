@@ -4,6 +4,7 @@ from typing import Dict, List, Optional
 
 import crud
 import distillation
+from routes import twin_inbox
 from fastapi import APIRouter, BackgroundTasks, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -288,6 +289,8 @@ def _build_user_prompt(req: ContextualChatReq) -> str:
 def _message_role_from_db(role: str) -> str:
     if role == "user":
         return "user"
+    if role == "owner":
+        return "owner"
     return "assistant"
 
 
@@ -338,6 +341,7 @@ async def contextual_history(
     rows = crud.get_messages_since(session_id, since)
     messages = [
         {
+            "id": m.id,
             "role": _message_role_from_db(m.role),
             "content": m.text,
             "created_at": m.created_at.isoformat() if m.created_at else None,
@@ -358,6 +362,10 @@ async def contextual_chat(req: ContextualChatReq, background_tasks: BackgroundTa
         return error
 
     user_id = _parse_user_twin_id(req.profile_id, req.profile_type)
+    if user_id is not None and user:
+        background_tasks.add_task(distillation.maybe_redistill, user.id)
+    if user_id is not None and session_id and twin_inbox.owner_live(session_id):
+        return {"ok": True, "reply": "", "owner_live": True, "session_id": session_id}
     try:
         if user_id is not None:
             reply = await distillation.generate_user_persona_reply(
@@ -420,7 +428,12 @@ async def contextual_chat_stream(req: ContextualChatReq):
             import json
             from routes.ai import _sse_event
 
-            try:
+            if user:
+                asyncio.create_task(distillation.maybe_redistill(user.id))
+            if session_id and twin_inbox.owner_live(session_id):
+                yield _sse_event("done", {"reply": "", "owner_live": True, "session_id": session_id, "ok": True})
+                return
+            async def produce():
                 reply = await distillation.generate_user_persona_reply(
                     user_id,
                     message,
@@ -430,12 +443,19 @@ async def contextual_chat_stream(req: ContextualChatReq):
                     lang=req.lang,
                     visitor_id=user.id if user else None,
                 )
+                if session_id and user:  # saved even if the visitor reloads before it arrives
+                    await asyncio.to_thread(_persist_bot_message, session_id, reply)
+                return reply
+
+            task = asyncio.ensure_future(produce())
+            try:
+                reply = await asyncio.shield(task)
+            except asyncio.CancelledError:
+                raise
             except Exception as exc:  # LLM down/timeout: tell the client instead of dropping the stream
                 print(f"⚠ user twin stream failed: {type(exc).__name__}: {exc}")
                 yield _sse_event("error", {"ok": False, "reason": "model_unavailable", "session_id": session_id or None})
                 return
-            if session_id and user:
-                await asyncio.to_thread(_persist_bot_message, session_id, reply)
             yield _sse_event("done", {"reply": reply, "session_id": session_id or None, "ok": True})
 
         return StreamingResponse(user_twin_stream(), media_type="text/event-stream", headers=SSE_HEADERS)
