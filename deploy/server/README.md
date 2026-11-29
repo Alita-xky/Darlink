@@ -44,3 +44,12 @@ sudo journalctl -u darlink-publish-url --since "-10min"
 
 `scripts/scrub_private_from_twins.py <db>` removes emails and height/weight that older versions
 copied into the public twin persona text (dry run without `--apply`).
+
+## Zhihu hot list (community page)
+
+`GET /api/community/zhihu-hot` (backend/routes/zhihu.py) serves the hot list, cached for
+`ZHIHU_HOT_CACHE_SECONDS` (600). Official source: developer.zhihu.com "知乎热榜 API" with
+`ZHIHU_ACCESS_SECRET` in `.env` (daily free quota, then 10 元 / 1000 calls; the cache keeps it to
+about 144 calls a day). Until the secret is set, `ZHIHU_HOT_PUBLIC_FALLBACK=1` reads the public
+hot-list feed used by the zhihu.com website, which is not part of the open platform; set it to 0
+once the secret works. After editing `.env`: `sudo systemctl restart darlink-backend`.

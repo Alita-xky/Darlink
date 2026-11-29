@@ -5213,6 +5213,154 @@
     });
   }
 
+  // ---- Zhihu hot list on the community page (data: GET /api/community/zhihu-hot) ----
+  function zhihuHotCss() {
+    return `
+      .darlink-zhihu-hot{--zh-blue:#1772f6;--zh-ink:#121212;--zh-ink-2:#444;--zh-ink-3:#8590a6;--zh-line:rgba(0,0,0,.07);
+        margin:24px 0 0;border-radius:22px;background:#fff;border:.5px solid var(--zh-line);
+        box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);padding:20px 18px 14px;color:var(--zh-ink)}
+      .darlink-zhihu-head{display:flex;align-items:center;gap:10px}
+      .darlink-zhihu-logo{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 8px;border-radius:7px;
+        background:var(--zh-blue);color:#fff;font-size:14px;font-weight:700;letter-spacing:.02em}
+      .darlink-zhihu-head h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em;color:var(--zh-ink)}
+      .darlink-zhihu-refresh{margin-left:auto;width:32px;height:32px;border:0;border-radius:999px;background:rgba(118,118,128,.08);
+        color:var(--zh-ink-3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1}
+      .darlink-zhihu-refresh:hover{color:var(--zh-blue)}
+      .darlink-zhihu-refresh.is-spinning{animation:darlinkZhihuSpin .8s linear infinite}
+      @keyframes darlinkZhihuSpin{to{transform:rotate(360deg)}}
+      .darlink-zhihu-sub{margin:6px 0 8px;font-size:13px;color:var(--zh-ink-3);line-height:1.5}
+      .darlink-zhihu-list{list-style:none;margin:0;padding:0}
+      .darlink-zhihu-item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:.5px solid var(--zh-line)}
+      .darlink-zhihu-item:first-child{border-top:0}
+      .darlink-zhihu-item[hidden]{display:none}
+      .darlink-zhihu-rank{flex:0 0 22px;font-size:17px;font-weight:700;line-height:22px;text-align:center;color:var(--zh-ink-3);font-variant-numeric:tabular-nums}
+      .darlink-zhihu-rank.is-1{color:#f1403c}.darlink-zhihu-rank.is-2{color:#ff6b00}.darlink-zhihu-rank.is-3{color:#ff9607}
+      .darlink-zhihu-body{flex:1;min-width:0}
+      .darlink-zhihu-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+        font-size:15px;font-weight:600;line-height:1.45;color:var(--zh-ink);text-decoration:none}
+      .darlink-zhihu-title:hover{color:#175199}
+      .darlink-zhihu-summary{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--zh-ink-2);display:-webkit-box;-webkit-line-clamp:1;
+        -webkit-box-orient:vertical;overflow:hidden}
+      .darlink-zhihu-meta{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12px;color:var(--zh-ink-3)}
+      .darlink-zhihu-heat{white-space:nowrap}
+      .darlink-zhihu-discuss{border:0;background:transparent;color:var(--zh-blue);font-size:12px;font-weight:600;padding:0;cursor:pointer}
+      .darlink-zhihu-discuss:hover{text-decoration:underline}
+      .darlink-zhihu-thumb{flex:0 0 auto;width:84px;height:56px;border-radius:8px;object-fit:cover;background:#f6f6f6}
+      .darlink-zhihu-more{display:block;width:100%;margin-top:6px;padding:10px 0;border:0;border-radius:12px;background:rgba(23,114,246,.08);
+        color:var(--zh-blue);font-size:14px;font-weight:600;cursor:pointer}
+      .darlink-zhihu-more[hidden]{display:none}
+      .darlink-zhihu-foot{margin:10px 2px 0;font-size:11px;color:var(--zh-ink-3)}
+      .darlink-zhihu-foot a{color:inherit}
+      .darlink-zhihu-state{padding:18px 0;font-size:13px;color:var(--zh-ink-3);text-align:center}
+      body.darlink-page-community-campus-pulse-feed main aside .darlink-friend-hub{position:relative;top:auto}
+      @media(max-width:1023px){
+        .darlink-zhihu-hot{margin:0 0 20px}
+        .darlink-zhihu-thumb{width:72px;height:48px}
+      }
+    `;
+  }
+
+  function mountZhihuHotPanel(doc, { afterNode, feedColumn, requireLogin } = {}) {
+    if (!doc || doc.querySelector(".darlink-zhihu-hot")) return;
+    appendStyle(doc, "zhihu-hot", zhihuHotCss());
+    const win = doc.defaultView || window;
+    const compact = win.matchMedia ? win.matchMedia("(max-width: 1023px)").matches : false;
+    const initialCount = compact ? 3 : 10;
+
+    const panel = doc.createElement("section");
+    panel.className = "darlink-zhihu-hot";
+    panel.setAttribute("data-darlink-local-control", "true");
+    panel.innerHTML = `
+      <header class="darlink-zhihu-head">
+        <span class="darlink-zhihu-logo">${copy("Zhihu", "知乎", "知乎")}</span>
+        <h2>${copy("Trending", "热榜", "熱榜")}</h2>
+        <button type="button" class="darlink-zhihu-refresh" aria-label="${copy("Refresh", "刷新", "重新整理")}">&#8635;</button>
+      </header>
+      <p class="darlink-zhihu-sub">${copy("What people are talking about right now. Pick one and start a campus discussion.", "看看大家此刻在聊什么，挑一个话题和同学聊聊。", "看看大家此刻在聊什麼，挑一個話題和同學聊聊。")}</p>
+      <ol class="darlink-zhihu-list"><li class="darlink-zhihu-state">${copy("Loading…", "正在加载…", "正在載入…")}</li></ol>
+      <button type="button" class="darlink-zhihu-more" hidden></button>
+      <p class="darlink-zhihu-foot"></p>
+    `;
+    const composerNode = doc.querySelector(".darlink-community-composer");
+    if (compact && composerNode && composerNode.parentNode) composerNode.after(panel);
+    else if (compact && feedColumn) feedColumn.insertBefore(panel, feedColumn.firstChild);
+    else if (afterNode && afterNode.parentNode) afterNode.after(panel);
+    else if (feedColumn) feedColumn.insertBefore(panel, feedColumn.firstChild);
+    else return;
+
+    const list = panel.querySelector(".darlink-zhihu-list");
+    const more = panel.querySelector(".darlink-zhihu-more");
+    const foot = panel.querySelector(".darlink-zhihu-foot");
+    const refresh = panel.querySelector(".darlink-zhihu-refresh");
+    let expanded = false;
+    let items = [];
+
+    const fillComposer = (title) => {
+      if (requireLogin && !requireLogin()) return;
+      const textarea = doc.querySelector(".darlink-community-composer textarea") || feedColumn?.querySelector("textarea");
+      if (!textarea) return;
+      const tag = copy("#ZhihuTrending# ", "#知乎热榜# ", "#知乎熱榜# ");
+      textarea.value = `${tag}${title}\n`;
+      textarea.dispatchEvent(new win.Event("input", { bubbles: true }));
+      textarea.scrollIntoView({ behavior: "smooth", block: "center" });
+      textarea.focus();
+      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+    };
+
+    const render = () => {
+      if (!items.length) return;
+      list.innerHTML = items.map((item, index) => `
+        <li class="darlink-zhihu-item"${!expanded && index >= initialCount ? " hidden" : ""}>
+          <span class="darlink-zhihu-rank${item.rank <= 3 ? ` is-${item.rank}` : ""}">${item.rank}</span>
+          <div class="darlink-zhihu-body">
+            <a class="darlink-zhihu-title" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>
+            ${item.summary && !compact ? `<p class="darlink-zhihu-summary">${escapeHtml(item.summary)}</p>` : ""}
+            <div class="darlink-zhihu-meta">
+              ${item.heat ? `<span class="darlink-zhihu-heat">${escapeHtml(item.heat)}</span>` : ""}
+              <button type="button" class="darlink-zhihu-discuss" data-index="${index}">${copy("Discuss here", "在社区讨论", "在社群討論")}</button>
+            </div>
+          </div>
+          ${item.thumbnail ? `<img class="darlink-zhihu-thumb" src="${escapeHtml(item.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
+        </li>`).join("");
+      const hiddenCount = Math.max(0, items.length - initialCount);
+      more.hidden = expanded || hiddenCount === 0;
+      more.textContent = copy(`Show all ${items.length}`, `展开全部 ${items.length} 条`, `展開全部 ${items.length} 條`);
+    };
+
+    const load = async () => {
+      refresh.classList.add("is-spinning");
+      const res = await getJSON("/api/community/zhihu-hot");
+      refresh.classList.remove("is-spinning");
+      if (!res || !res.ok || !Array.isArray(res.items) || !res.items.length) {
+        if (!items.length) {
+          list.innerHTML = `<li class="darlink-zhihu-state">${copy("Zhihu Trending is unavailable right now.", "知乎热榜暂时打不开，稍后再试。", "知乎熱榜暫時打不開，稍後再試。")}</li>`;
+        }
+        return;
+      }
+      items = res.items;
+      render();
+      const time = res.updated_at ? new Date(res.updated_at) : null;
+      const stamp = time && !Number.isNaN(time.getTime())
+        ? time.toLocaleTimeString(lang() === "en" ? "en-US" : "zh-CN", { hour: "2-digit", minute: "2-digit" })
+        : "";
+      foot.innerHTML = `${copy("From", "内容来自", "內容來自")} <a href="https://www.zhihu.com/hot" target="_blank" rel="noopener noreferrer">${copy("Zhihu", "知乎", "知乎")}</a>${stamp ? ` · ${copy("updated", "更新于", "更新於")} ${stamp}` : ""}`;
+    };
+
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest(".darlink-zhihu-discuss");
+      if (!button) return;
+      event.preventDefault();
+      const item = items[Number(button.dataset.index)];
+      if (item) fillComposer(item.title);
+    });
+    more.addEventListener("click", () => {
+      expanded = true;
+      render();
+    });
+    refresh.addEventListener("click", load);
+    load();
+  }
+
   function enhanceCommunityPage(doc) {
     removeMobileBottomNavigation(doc);
     appendStyle(doc, "page-specific-polish", pageSpecificPolishCss());
@@ -5776,6 +5924,8 @@
     } else {
       main.insertBefore(panel, main.firstChild);
     }
+
+    mountZhihuHotPanel(doc, { afterNode: rightAside ? panel : null, feedColumn, requireLogin: requireCommunityLogin });
 
     const incomingList = panel.querySelector('[data-list="incoming"]');
     const friendsList = panel.querySelector('[data-list="friends"]');
