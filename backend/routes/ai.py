@@ -24,6 +24,8 @@ ARK_RESPONSES_URL = "https://ark.cn-beijing.volces.com/api/v3/responses"
 ARK_CHAT_URL = "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
 ARK_DEEPSEEK_MODEL = "deepseek-v4-pro-260425"
 DOUBAO_MODEL = "doubao-seed-evolving"
+# used when Doubao fails or is too slow; must be a chat model activated on the ARK account
+FALLBACK_CHAT_MODEL = "doubao-seed-2-1-turbo-260628"
 
 _http_client: Optional[httpx.AsyncClient] = None
 
@@ -84,7 +86,17 @@ def _chat_provider_mode() -> str:
 
 
 def _ttft_timeout() -> float:
-    return float(os.getenv("AI_CHAT_TTFT_TIMEOUT", "2.5"))
+    return float(os.getenv("AI_CHAT_TTFT_TIMEOUT", "8"))
+
+
+def _doubao_thinking() -> str:
+    # "disabled" keeps replies fast; with thinking on the first answer token can take a minute
+    return os.getenv("DOUBAO_THINKING", "disabled").strip().lower()
+
+
+def _fallback_chat_model() -> str:
+    value = os.getenv("AI_FALLBACK_MODEL")
+    return FALLBACK_CHAT_MODEL if value is None else value.strip()
 
 
 def _text_for_lang(lang: str, en: str, zh_hans: str, zh_hant: str) -> str:
@@ -432,18 +444,22 @@ async def _iter_doubao_chat(
     *,
     max_tokens: int = 450,
     temperature: float = 0.68,
+    model: Optional[str] = None,
 ) -> AsyncIterator[str]:
     api_key = _ark_key()
     if not api_key:
         raise RuntimeError("missing_key")
 
     payload = {
-        "model": os.getenv("DOUBAO_MODEL", DOUBAO_MODEL),
+        "model": model or os.getenv("DOUBAO_MODEL", DOUBAO_MODEL),
         "messages": messages,
         "temperature": temperature,
         "max_tokens": max_tokens,
         "stream": True,
     }
+    thinking = _doubao_thinking()
+    if thinking in {"enabled", "disabled", "auto"}:
+        payload["thinking"] = {"type": thinking}
     url = os.getenv("DOUBAO_API_URL", ARK_CHAT_URL)
     client = _client()
     async with client.stream("POST", url, headers=_doubao_headers(), json=payload) as response:
@@ -474,6 +490,20 @@ async def _iter_deepseek_responses(
     max_tokens: int = 450,
     temperature: float = 0.68,
 ) -> AsyncIterator[str]:
+    fallback_model = _fallback_chat_model()
+    if fallback_model:
+        # the ARK DeepSeek responses endpoint was closed; use an activated chat model instead
+        messages = []
+        for item in input_items:
+            parts = item.get("content") or []
+            text = "".join(p.get("text", "") for p in parts if isinstance(p, dict)) if isinstance(parts, list) else str(parts)
+            messages.append({"role": item.get("role", "user"), "content": text})
+        async for chunk in _iter_doubao_chat(
+            messages, max_tokens=max_tokens, temperature=temperature, model=fallback_model
+        ):
+            yield chunk
+        return
+
     api_key = _ark_key()
     if not api_key:
         raise RuntimeError("missing_key")
@@ -652,6 +682,8 @@ async def _call_llm(
                     (time.monotonic() - start) * 1000,
                 )
                 return text, "volcengine-ark-doubao"
+        if not completed:
+            logger.warning("doubao_ttft_timeout after %.1fs, using fallback model", ttft)
     except Exception as exc:
         logger.warning("doubao_primary_failed: %s", exc)
 
@@ -819,6 +851,7 @@ async def _stream_llm(
                 yield ("delta", "volcengine-ark-doubao", first)
         except asyncio.TimeoutError:
             first = None
+            logger.warning("doubao_stream_ttft_timeout after %.1fs, using fallback model", ttft)
         except StopAsyncIteration:
             first = None
 
