@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>加入观点擂台 · Darlink</title>
+  <style>
+    :root { --ink:#1d1d1f; --ink2:#6e6e73; --fill:#f2f2f7; --accent:#5b3d8a; --c0:#7c3aed; --c1:#059669; --c2:#ea580c; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f5f5f7; color:var(--ink); -webkit-font-smoothing:antialiased;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif; }
+    .wrap { max-width:520px; margin:0 auto; padding:20px 16px 40px; }
+    header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+    header img { width:52px; height:52px; border-radius:16px; object-fit:cover; background:#fff; }
+    header h1 { margin:0; font-size:20px; letter-spacing:-.01em; }
+    header p { margin:2px 0 0; font-size:13px; color:var(--ink2); }
+    .card { background:#fff; border-radius:22px; padding:18px; box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06); margin-bottom:14px; }
+    label { display:block; font-size:13px; font-weight:600; color:var(--ink2); margin:0 0 8px; }
+    input, textarea { width:100%; border:.5px solid rgba(0,0,0,.12); background:var(--fill); border-radius:14px; padding:12px 14px; font-size:16px; outline:none; font-family:inherit; }
+    input:focus, textarea:focus { border-color:rgba(91,61,138,.5); box-shadow:0 0 0 4px rgba(91,61,138,.12); }
+    .seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:var(--fill); border-radius:14px; margin-bottom:10px; }
+    .seg button { border:0; border-radius:10px; padding:10px; font-size:15px; font-weight:600; background:transparent; color:var(--ink2); }
+    .seg button.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+    .primary { width:100%; border:0; border-radius:14px; padding:15px; font-size:17px; font-weight:650; background:var(--accent); color:#fff; margin-top:8px; }
+    .primary:disabled { opacity:.5; }
+    .q { font-size:22px; font-weight:700; letter-spacing:-.015em; line-height:1.3; margin:0 0 6px; }
+    .bg { font-size:14px; color:var(--ink2); margin:0 0 14px; line-height:1.5; }
+    .opts { display:grid; gap:8px; margin-bottom:12px; }
+    .opts button { border:0; border-radius:14px; padding:14px; font-size:16px; font-weight:600; text-align:left; background:var(--fill); color:var(--ink); }
+    .opts button.on { color:#fff; }
+    .me { padding:14px; border-radius:16px; background:var(--fill); font-size:16px; line-height:1.5; }
+    .me b { display:block; font-size:12px; color:var(--accent); margin-bottom:4px; }
+    .muted { color:var(--ink2); font-size:14px; text-align:center; padding:18px 0; }
+    .pair { border-radius:18px; background:var(--fill); padding:12px; margin-bottom:10px; }
+    .pair h3 { margin:0 0 8px; font-size:14px; display:flex; justify-content:space-between; gap:6px; }
+    .pair .l { font-size:14px; line-height:1.45; padding:8px 11px; border-radius:14px; margin:4px 0; max-width:90%; background:#fff; }
+    .pair .l.b { margin-left:auto; background:rgba(124,58,237,.12); }
+    .pair button { width:100%; border:0; border-radius:12px; padding:11px; margin-top:8px; font-size:15px; font-weight:650; background:#fff; color:var(--accent); }
+    .pair button.on { background:var(--accent); color:#fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><img src="/files/kanshan/kanshan.jpg" alt="刘看山"><div><h1>观点擂台</h1><p id="sub">让你的 AI 分身替你上台发言</p></div></header>
+    <div id="view"></div>
+  </div>
+  <script>
+    (function () {
+      "use strict";
+      const COLORS = ["var(--c0)", "var(--c1)", "var(--c2)"];
+      const room = new URLSearchParams(location.search).get("room") || "";
+      const storeKey = `darlink-live-${room}`;
+      let guest = null;
+      try { guest = JSON.parse(localStorage.getItem(storeKey) || "null"); } catch (_e) { guest = null; }
+      const view = document.getElementById("view");
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const api = async (path, body) => (await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" })).json();
+      let lastKey = "";
+      let busy = false;
+
+      function joinForm(vibes) {
+        const picks = {};
+        view.innerHTML = `
+          <div class="card">
+            <label>你的昵称</label>
+            <input id="nick" maxlength="12" placeholder="大屏上会显示这个名字">
+            <div style="height:14px"></div>
+            <label>选三个标签，10 秒生成你的分身</label>
+            ${Object.entries(vibes).map(([k, pair]) => `<div class="seg" data-k="${k}">${pair.map((v) => `<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>`).join("")}
+            <button class="primary" id="go" disabled>生成我的分身</button>
+          </div>`;
+        const go = document.getElementById("go");
+        const check = () => { go.disabled = Object.keys(picks).length < Object.keys(vibes).length; };
+        view.querySelectorAll(".seg").forEach((seg) => seg.addEventListener("click", (e) => {
+          const b = e.target.closest("button"); if (!b) return;
+          seg.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+          picks[seg.dataset.k] = b.dataset.v; check();
+        }));
+        go.addEventListener("click", async () => {
+          go.disabled = true; go.textContent = "分身生成中…";
+          const res = await api("/api/live/join", { room, nickname: document.getElementById("nick").value, vibes: Object.values(picks) });
+          if (!res.ok) { go.textContent = res.reason === "no_room" ? "房间不存在" : "加入失败，再试一次"; go.disabled = false; return; }
+          guest = { id: res.guest, name: res.name };
+          localStorage.setItem(storeKey, JSON.stringify(guest));
+          lastKey = ""; tick();
+        });
+      }
+
+      function render(s) {
+        document.getElementById("sub").textContent = guest ? `${guest.name} 的分身 · 房间 ${room}` : `房间 ${room}`;
+        if (!guest) { if (!view.querySelector("#nick")) joinForm(s.vibes); return; }
+        const key = JSON.stringify([s.phase, s.topic_no, s.me, s.my_vote, s.votes, s.pairs.length]);
+        if (key === lastKey || busy) return;
+        lastKey = key;
+        if (s.phase === "lobby" || !s.topic) { view.innerHTML = '<div class="card muted">分身已就位，等主持人出题…</div>'; return; }
+        if (s.phase === "vote") {
+          if (s.me) {
+            view.innerHTML = `<div class="card"><p class="q">${esc(s.topic.question)}</p>
+              <div class="me"><b>你站「${esc(s.topic.options[s.me.option])}」，你的分身在大屏上说：</b>${esc(s.me.text || "正在组织语言…")}</div></div>
+              <div class="card muted">看大屏！等主持人配对开辩～</div>`;
+            return;
+          }
+          let pick = -1;
+          view.innerHTML = `<div class="card"><p class="q">${esc(s.topic.question)}</p><p class="bg">${esc(s.topic.background || "")}</p>
+            <div class="opts">${s.topic.options.map((o, i) => `<button type="button" data-i="${i}">${esc(o)}</button>`).join("")}</div>
+            <label>补一句理由（你的分身会用自己的方式说出来）</label>
+            <textarea id="why" rows="2" maxlength="60" placeholder="可选"></textarea>
+            <button class="primary" id="send" disabled>让分身上台</button></div>`;
+          const send = document.getElementById("send");
+          view.querySelector(".opts").addEventListener("click", (e) => {
+            const b = e.target.closest("button"); if (!b) return;
+            pick = Number(b.dataset.i);
+            view.querySelectorAll(".opts button").forEach((x, i) => { x.classList.toggle("on", i === pick); x.style.background = i === pick ? COLORS[i] : ""; });
+            send.disabled = false;
+          });
+          send.addEventListener("click", async () => {
+            busy = true; send.disabled = true; send.textContent = "分身正在上台…";
+            await api("/api/live/answer", { room, guest: guest.id, option_index: pick, reason: document.getElementById("why").value });
+            busy = false; lastKey = ""; tick();
+          });
+          return;
+        }
+        if (s.phase === "debate" || s.phase === "result") {
+          const max = Math.max(0, ...s.votes);
+          view.innerHTML = `<div class="card"><p class="q" style="font-size:18px">${s.phase === "result" ? "🏆 结果揭晓" : "分身开辩！投给最精彩的一组"}</p>
+            ${s.pairs.map((p, i) => `<div class="pair"><h3><span style="color:${COLORS[p.a.option]}">${esc(p.a.name)}</span><span style="color:${COLORS[p.b.option]}">${esc(p.b.name)}</span></h3>
+              ${p.lines.map((l) => `<div class="l ${l.side}">${esc(l.text)}</div>`).join("")}
+              <button type="button" data-i="${i}" class="${s.my_vote === i ? "on" : ""}" ${s.phase === "result" ? "disabled" : ""}>${s.phase === "result" ? `${s.votes[i]} 票${s.votes[i] === max && max > 0 ? " · 冠军" : ""}` : (s.my_vote === i ? "已投这组" : "投这组")}</button></div>`).join("") || '<p class="muted">等待配对…</p>'}</div>`;
+          view.querySelectorAll(".pair button").forEach((b) => b.addEventListener("click", async () => {
+            await api("/api/live/vote", { room, guest: guest.id, pair_index: Number(b.dataset.i) }); lastKey = ""; tick();
+          }));
+        }
+      }
+
+      async function tick() {
+        try {
+          const s = await api(`/api/live/state?room=${encodeURIComponent(room)}&guest=${encodeURIComponent(guest ? guest.id : "")}`);
+          if (!s.ok) { view.innerHTML = '<div class="card muted">房间不存在或已结束</div>'; return; }
+          render(s);
+        } catch (_e) { /* retry */ }
+      }
+      tick();
+      setInterval(tick, 2000);
+    })();
+  </script>
+</body>
+</html>

@@ -29,7 +29,35 @@ import re
 
 from embeddings import cosine_sim
 
-DEFAULT_WEIGHTS = {"emb": 0.50, "interest": 0.20, "intent": 0.10, "trait": 0.20}
+DEFAULT_WEIGHTS = {"emb": 0.20, "interest": 0.10, "intent": 0.10, "trait": 0.15, "category": 0.25, "stance": 0.20}
+
+
+def _category_score(a, b):
+    """Cosine between two {category: strength} dicts; None when either side is unknown."""
+    if not a or not b:
+        return None, []
+    keys = set(a) | set(b)
+    dot = sum(float(a.get(k, 0)) * float(b.get(k, 0)) for k in keys)
+    na = sum(float(v) ** 2 for v in a.values()) ** 0.5
+    nb = sum(float(v) ** 2 for v in b.values()) ** 0.5
+    if not na or not nb:
+        return None, []
+    shared = sorted((k for k in keys if float(a.get(k, 0)) >= 0.5 and float(b.get(k, 0)) >= 0.5 and k != "其他"),
+                    key=lambda k: -(float(a[k]) + float(b[k])))
+    return dot / (na * nb), shared[:2]
+
+
+def _stance_score(a, b, mode):
+    """Agreement on topics both answered; complementary mode rewards some disagreement."""
+    if not a or not b:
+        return None, 0, 0
+    shared = [k for k in a if k in b]
+    if not shared:
+        return None, 0, 0
+    same = sum(1 for k in shared if a[k] == b[k])
+    agree = same / len(shared)
+    score = agree if mode != "complementary" else 1.0 - abs(agree - 0.4) / 0.6
+    return max(0.0, min(1.0, score)), same, len(shared) - same
 
 # trait 逐维聚合时的分组：
 #   _MODE_DIMS 受 similar/complementary 模式影响
@@ -190,6 +218,22 @@ def score_pair(me, cand, mode="similar", weights=None):
     if t is not None:
         raw["trait"] = t
         reasons.append("personality_" + mode)
+
+    # 5. 兴趣类别（推荐系统的兴趣画像）
+    c, shared_cats = _category_score((me or {}).get("categories"), (cand or {}).get("categories"))
+    if c is not None:
+        raw["category"] = max(0.0, c)
+        for cat in shared_cats:
+            reasons.append(f"shared_category:{cat}")
+
+    # 6. 观点契合（同一话题上的表态）
+    s, same, differ = _stance_score((me or {}).get("stances"), (cand or {}).get("stances"), mode)
+    if s is not None:
+        raw["stance"] = s
+        if same:
+            reasons.append(f"stance_agree:{same}")
+        if differ and mode == "complementary":
+            reasons.append(f"stance_differ:{differ}")
 
     if not raw:  # 没有任何可比信号
         return 0.0, reasons

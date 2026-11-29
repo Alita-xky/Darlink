@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darlink 观点擂台</title>
+  <style>
+    :root { --bg:#0b0b0f; --panel:rgba(255,255,255,.06); --line:rgba(255,255,255,.1); --ink:#f5f5f7; --ink2:#a1a1a6;
+      --c0:#a78bfa; --c1:#34d399; --c2:#fb923c; --ease:cubic-bezier(.25,.1,.25,1); }
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); overflow:hidden;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; }
+    body::before { content:""; position:fixed; inset:-20%; background:radial-gradient(40% 40% at 20% 10%,rgba(167,139,250,.18),transparent 70%),
+      radial-gradient(35% 35% at 85% 90%,rgba(52,211,153,.12),transparent 70%); pointer-events:none; }
+    .stage { position:relative; height:100%; display:grid; grid-template-rows:auto 1fr auto; gap:2vh; padding:3vh 3vw; }
+    header { display:flex; align-items:center; gap:16px; }
+    .brand { font-size:clamp(20px,1.8vw,30px); font-weight:700; letter-spacing:-.02em; }
+    .brand small { margin-left:10px; font-size:.6em; font-weight:600; color:var(--ink2); }
+    .host { margin-left:auto; display:flex; align-items:center; gap:14px; max-width:46vw; }
+    .host img { width:clamp(64px,6vw,96px); height:clamp(64px,6vw,96px); object-fit:cover; border-radius:22px; background:#fff; }
+    .bubble { position:relative; padding:12px 16px; border-radius:18px; background:#fff; color:#1d1d1f; font-size:clamp(14px,1.2vw,20px); font-weight:600; line-height:1.4; }
+    .bubble::before { content:""; position:absolute; left:-7px; top:50%; width:14px; height:14px; background:#fff; transform:translateY(-50%) rotate(45deg); border-radius:3px; }
+    main { min-height:0; display:flex; flex-direction:column; gap:2.2vh; }
+    .question { font-size:clamp(30px,3.6vw,64px); font-weight:700; letter-spacing:-.025em; line-height:1.15; }
+    .background { margin-top:.6vh; font-size:clamp(14px,1.2vw,20px); color:var(--ink2); }
+    .bars { display:grid; gap:1.2vh; }
+    .bar { position:relative; height:clamp(40px,5.2vh,58px); border-radius:16px; background:var(--panel); overflow:hidden; display:flex; align-items:center; justify-content:space-between; padding:0 20px; font-size:clamp(16px,1.6vw,26px); font-weight:650; }
+    .bar i { position:absolute; inset:0 auto 0 0; width:0; transition:width .8s var(--ease); opacity:.85; }
+    .bar span, .bar b { position:relative; }
+    .columns { flex:1; min-height:0; display:grid; gap:1.4vw; }
+    .col { min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:1vh; mask-image:linear-gradient(#000 75%,transparent); }
+    .take { padding:12px 16px; border-radius:18px; background:var(--panel); border:1px solid var(--line); font-size:clamp(14px,1.25vw,21px); line-height:1.4; animation:pop .5s var(--ease) both; }
+    .take b { display:block; font-size:.72em; margin-bottom:4px; opacity:.8; }
+    .pairs { flex:1; min-height:0; display:grid; gap:1.4vw; }
+    .pair { min-height:0; overflow:hidden; border-radius:24px; background:var(--panel); border:1px solid var(--line); padding:18px; display:flex; flex-direction:column; gap:10px; }
+    .pair.win { border-color:#fde68a; box-shadow:0 0 0 2px #fde68a,0 0 60px rgba(253,230,138,.25); }
+    .pair h3 { margin:0; font-size:clamp(15px,1.3vw,22px); display:flex; justify-content:space-between; gap:8px; }
+    .line { max-width:88%; padding:10px 14px; border-radius:16px; font-size:clamp(14px,1.2vw,20px); line-height:1.4; animation:pop .45s var(--ease) both; }
+    .line.a { align-self:flex-start; background:rgba(255,255,255,.1); }
+    .line.b { align-self:flex-end; background:rgba(167,139,250,.28); }
+    .votes { margin-top:auto; font-size:clamp(14px,1.2vw,20px); color:var(--ink2); }
+    .votes b { color:var(--ink); font-size:1.4em; }
+    .lobby { margin:auto; text-align:center; }
+    .lobby h1 { font-size:clamp(40px,5.5vw,96px); margin:0; letter-spacing:-.03em; }
+    .lobby p { font-size:clamp(16px,1.6vw,28px); color:var(--ink2); }
+    footer { display:flex; align-items:flex-end; gap:20px; }
+    .qr { background:#fff; padding:10px; border-radius:16px; line-height:0; }
+    .qr img, .qr canvas { width:clamp(96px,10vw,150px); height:auto; image-rendering:pixelated; }
+    .join-text { font-size:clamp(14px,1.3vw,22px); color:var(--ink2); }
+    .join-text b { display:block; color:var(--ink); font-size:1.5em; letter-spacing:.06em; }
+    .controls { margin-left:auto; display:flex; gap:10px; }
+    .controls button { border:0; border-radius:999px; padding:12px 18px; font-size:16px; font-weight:650; background:rgba(255,255,255,.12); color:var(--ink); cursor:pointer; }
+    .controls button.primary { background:#a78bfa; color:#140b2b; }
+    .controls button:disabled { opacity:.45; }
+    @keyframes pop { from { opacity:0; transform:translateY(10px) scale(.98); } to { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion: reduce) { .take,.line { animation:none; } .bar i { transition:none; } }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <header>
+      <div class="brand">Darlink 观点擂台<small id="roomLabel"></small></div>
+      <div class="host"><div class="bubble" id="hostLine">大家好，我是今天的主持人刘看山。</div><img src="/files/kanshan/kanshan.jpg" alt="刘看山"></div>
+    </header>
+    <main id="main"><div class="lobby"><h1>扫码入场</h1><p>10 秒生成你的 AI 分身，让 TA 替你上台发言</p></div></main>
+    <footer>
+      <div class="qr" id="qr"></div>
+      <div class="join-text">手机扫码加入<b id="roomCode">----</b><span id="guestCount">0 位同学已入场</span></div>
+      <div class="controls" id="controls" hidden>
+        <button id="btnNext" class="primary">下一题 (N)</button>
+        <button id="btnPair">配对开辩 (P)</button>
+        <button id="btnReveal">揭晓 (R)</button>
+      </div>
+    </footer>
+  </div>
+  <script src="/files/vendor/qrcode.js?v=1"></script>
+  <script>
+    (function () {
+      "use strict";
+      const COLORS = ["var(--c0)", "var(--c1)", "var(--c2)"];
+      const params = new URLSearchParams(location.search);
+      const hash = new URLSearchParams(location.hash.slice(1));
+      let room = params.get("room") || "";
+      let hostKey = hash.get("host") || "";
+      let last = null;
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const api = async (path, body) => {
+        const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+        return res.json();
+      };
+      const HOST_LINES = {
+        lobby: "扫码入场，10 秒生成你的分身，让 TA 替你上台。",
+        vote: "站好队！你的分身会替你在大屏上发言。",
+        debate: "分身开辩！在手机上给最精彩的一组投票。",
+        result: "冠军组合诞生，掌声送给他们的分身！",
+      };
+
+      async function ensureRoom() {
+        if (room) return;
+        const secret = params.get("secret") || prompt("主持人口令（LIVE_HOST_SECRET）") || "";
+        const res = await api("/api/live/rooms", { secret });
+        if (!res.ok) { $("main").innerHTML = '<div class="lobby"><h1>口令不对</h1></div>'; throw new Error("forbidden"); }
+        room = res.room; hostKey = res.host_key;
+        history.replaceState(null, "", `?room=${room}#host=${hostKey}`);
+      }
+
+      function drawQr() {
+        const url = `${location.origin}/pages/live/join.html?room=${room}`;
+        const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+        $("qr").innerHTML = qr.createImgTag(6, 0);
+        $("roomCode").textContent = room;
+        $("roomLabel").textContent = `房间 ${room}`;
+      }
+
+      function render(s) {
+        $("guestCount").textContent = `${s.guests} 位同学已入场`;
+        $("hostLine").textContent = HOST_LINES[s.phase] || HOST_LINES.lobby;
+        const key = JSON.stringify([s.phase, s.topic_no, s.takes.length, s.counts, s.votes, s.pairs.length]);
+        if (key === last) return;
+        const phaseChanged = !last || JSON.parse(last)[0] !== s.phase || JSON.parse(last)[1] !== s.topic_no;
+        last = key;
+        const main = $("main");
+        if (s.phase === "lobby" || !s.topic) {
+          main.innerHTML = '<div class="lobby"><h1>扫码入场</h1><p>10 秒生成你的 AI 分身，让 TA 替你上台发言</p></div>';
+          return;
+        }
+        if (s.phase === "vote") {
+          if (phaseChanged || !main.querySelector(".bars")) {
+            main.innerHTML = `
+              <div><div class="question">${esc(s.topic.question)}</div><div class="background">${esc(s.topic.background || "")}</div></div>
+              <div class="bars">${s.topic.options.map((o, i) => `<div class="bar"><i style="background:${COLORS[i]}"></i><span>${esc(o)}</span><b>0%</b></div>`).join("")}</div>
+              <div class="columns" style="grid-template-columns:repeat(${s.topic.options.length},1fr)">${s.topic.options.map(() => '<div class="col"></div>').join("")}</div>`;
+          }
+          main.querySelectorAll(".bar").forEach((bar, i) => {
+            bar.querySelector("i").style.width = `${s.pcts[i] || 0}%`;
+            bar.querySelector("b").textContent = `${s.pcts[i] || 0}% · ${s.counts[i] || 0} 人`;
+          });
+          const cols = main.querySelectorAll(".col");
+          cols.forEach((col) => { col.dataset.n = col.dataset.n || "0"; });
+          const shown = Number(main.dataset.shown || 0);
+          s.takes.slice(shown).forEach((t) => {
+            const col = cols[t.option]; if (!col) return;
+            col.insertAdjacentHTML("afterbegin", `<div class="take" style="border-color:${COLORS[t.option]}"><b>${esc(t.name)} 的分身</b>${esc(t.text)}</div>`);
+          });
+          main.dataset.shown = String(s.takes.length);
+          return;
+        }
+        if (s.phase === "debate" || s.phase === "result") {
+          const max = Math.max(0, ...s.votes);
+          const winner = s.phase === "result" && max > 0 ? s.votes.indexOf(max) : -1;
+          main.innerHTML = `
+            <div><div class="question" style="font-size:clamp(24px,2.6vw,44px)">${esc(s.topic.question)}</div></div>
+            <div class="pairs" style="grid-template-columns:repeat(${Math.max(1, s.pairs.length)},1fr)">${s.pairs.map((p, i) => `
+              <div class="pair${i === winner ? " win" : ""}">
+                <h3><span style="color:${COLORS[p.a.option]}">${esc(p.a.name)} · ${esc(s.topic.options[p.a.option])}</span><span style="color:${COLORS[p.b.option]}">${esc(p.b.name)} · ${esc(s.topic.options[p.b.option])}</span></h3>
+                ${p.lines.map((l, j) => `<div class="line ${l.side}" style="animation-delay:${phaseChanged ? j * 1.1 : 0}s">${esc(l.text)}</div>`).join("")}
+                <div class="votes">${i === winner ? "🏆 " : ""}<b>${s.votes[i] || 0}</b> 票</div>
+              </div>`).join("") || '<div class="lobby"><p>站队的人还不够配对，再等等～</p></div>'}
+            </div>`;
+        }
+      }
+
+      async function poll() {
+        try { render(await api(`/api/live/state?room=${encodeURIComponent(room)}`)); } catch (_e) { /* keep polling */ }
+        setTimeout(poll, 1500);
+      }
+
+      async function hostAction(action, button) {
+        if (!hostKey) return;
+        if (button) button.disabled = true;
+        try { const s = await api("/api/live/host", { room, host_key: hostKey, action }); last = null; render(s); }
+        finally { if (button) button.disabled = false; }
+      }
+
+      ensureRoom().then(() => {
+        drawQr();
+        if (hostKey) {
+          $("controls").hidden = false;
+          $("btnNext").onclick = (e) => hostAction("next", e.currentTarget);
+          $("btnPair").onclick = (e) => hostAction("pair", e.currentTarget);
+          $("btnReveal").onclick = (e) => hostAction("reveal", e.currentTarget);
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "n" || e.key === "N") hostAction("next", $("btnNext"));
+            if (e.key === "p" || e.key === "P") hostAction("pair", $("btnPair"));
+            if (e.key === "r" || e.key === "R") hostAction("reveal", $("btnReveal"));
+          });
+        }
+        poll();
+      }).catch(() => {});
+    })();
+  </script>
+</body>
+</html>

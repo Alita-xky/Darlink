@@ -947,6 +947,11 @@ async def ai_chat(req: XiaodaChatRequest):
         profile_id = _blindbox_guess_profile_id(req) if blindbox_guess else ""
         system = _system_prompt_prefix(req.lang) + _system_prompt(req.lang, req.phase, profile_id)
         user = _chat_user_prompt(req)
+        refs = []
+        if str(req.phase) == "free":  # knowledge questions get real discussions as references
+            import companion
+            refs = await companion.ground(req.answer)
+            user += companion.refs_prompt(refs)
         max_tokens = 200 if blindbox_guess else int(os.getenv("AI_CHAT_MAX_TOKENS", "1024"))
         temperature = 0.52 if blindbox_guess else float(os.getenv("AI_CHAT_TEMPERATURE", "0.68"))
         attempts = 4 if blindbox_guess else 1
@@ -990,7 +995,7 @@ async def ai_chat(req: XiaodaChatRequest):
 
             if YAU_SMS_SIGNATURE not in reply:
                 reply = polish_blindbox_guess_reply(profile_id, reply)
-        return {"ok": True, "provider": provider, "reply": reply, "normalized_answer": req.answer}
+        return {"ok": True, "provider": provider, "reply": reply, "normalized_answer": req.answer, "refs": refs}
     except RuntimeError as exc:
         reason = str(exc)
         return {"ok": False, "provider": "volcengine-ark", "reason": reason, "error": _localized_error(req.lang, reason)}
@@ -1000,12 +1005,18 @@ async def ai_chat(req: XiaodaChatRequest):
 
 @router.post("/chat/stream")
 async def ai_chat_stream(req: XiaodaChatRequest):
+    refs = []
+    extra_user = ""
+    if str(req.phase) == "free":  # knowledge questions get real discussions as references
+        import companion
+        refs = await companion.ground(req.answer)
+        extra_user = companion.refs_prompt(refs)
     generator = _sse_generator(
         system=_system_prompt_prefix(req.lang) + _system_prompt(req.lang, req.phase),
-        user=_chat_user_prompt(req),
+        user=_chat_user_prompt(req) + extra_user,
         max_tokens=int(os.getenv("AI_CHAT_MAX_TOKENS", "1024")),
         temperature=float(os.getenv("AI_CHAT_TEMPERATURE", "0.68")),
-        extra_done={"lang": req.lang, "normalized_answer": req.answer},
+        extra_done={"lang": req.lang, "normalized_answer": req.answer, "refs": refs},
     )
     return StreamingResponse(generator, media_type="text/event-stream", headers=SSE_HEADERS)
 

@@ -1,0 +1,13 @@
+#darlink-twin-fab{position:fixed;right:24px;bottom:96px;z-index:2147483000;border:0;border-radius:999px;padding:12px 18px;background:#5b3d8a;color:#fff;
+  font:600 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer}
+#darlink-twin-panel{position:fixed;right:24px;bottom:150px;z-index:2147483000;width:340px;padding:14px;border-radius:18px;background:#fff;color:#1d1d1f;
+  box-shadow:0 18px 48px rgba(0,0,0,.2);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+#darlink-twin-panel[hidden]{display:none}
+#darlink-twin-panel .dl-head{display:flex;align-items:center;justify-content:space-between}
+#darlink-twin-panel .dl-x{border:0;background:#f2f2f7;width:26px;height:26px;border-radius:999px;cursor:pointer}
+#darlink-twin-panel .dl-topic{margin:6px 0 8px;color:#6e6e73;font-size:13px}
+#darlink-twin-panel .dl-text{width:100%;min-height:96px;box-sizing:border-box;border:.5px solid rgba(0,0,0,.12);border-radius:12px;background:#f5f5f7;padding:10px;font:inherit;resize:vertical}
+#darlink-twin-panel .dl-row{display:flex;gap:6px;margin-top:8px}
+#darlink-twin-panel .dl-row button{flex:1;border:0;border-radius:999px;padding:8px 6px;background:#f2f2f7;font:600 13px inherit;cursor:pointer}
+#darlink-twin-panel .dl-row .dl-primary{background:#5b3d8a;color:#fff}
+#darlink-twin-panel .dl-note{margin:8px 0 0;font-size:12px;color:#8e8e93}

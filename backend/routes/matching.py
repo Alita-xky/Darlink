@@ -5,7 +5,31 @@ GET /api/matching/matches — 基于数字人画像返回当前用户的排序�
 
 import crud
 import matching
+import stances
+import zhihu_reco
 from fastapi import APIRouter, Query
+
+
+def _signals(user_id):
+    """Interest categories and stances used by matching v2 (both optional)."""
+    interests = (zhihu_reco._user_state(user_id).get("interests") or {})
+    return {
+        "categories": interests.get("categories") or {},
+        "stances": {s["topic_key"]: s["option_index"] for s in stances.user_stances(user_id, 50)},
+    }
+
+
+def _gender_ok(me_q, cand_q, intent):
+    """Romance: honour both people's stated preference when both sides are known."""
+    if intent != "romance":
+        return True
+    my_g, my_want = me_q.get("gender"), me_q.get("romanceGender")
+    their_g, their_want = cand_q.get("gender"), cand_q.get("romanceGender")
+    if my_want and their_g and my_want != their_g:
+        return False
+    if their_want and my_g and their_want != my_g:
+        return False
+    return True
 
 router = APIRouter(prefix="/api/matching")
 
@@ -37,7 +61,10 @@ async def get_matches(
     if not me or not (me.vector or me.meta):
         return {"ok": False, "reason": "profile_not_ready"}
 
-    me_dict = {"vector": me.vector, "meta": me.meta or {}}
+    me_dict = {"vector": me.vector, "meta": me.meta or {}, **_signals(user.id)}
+    me_ob = (me.meta or {}).get("onboarding") or {}
+    me_q = me_ob.get("questionnaire") or {}
+    me_intent = matching._get_intent(me.meta or {})
     rel = crud.get_relationship_map(user.id)
 
     scored = []
@@ -45,10 +72,12 @@ async def get_matches(
         status = rel.get(cand["user_id"], "none")
         if status == "accepted":
             continue  # 已是好友，跳过
+        if not _gender_ok(me_q, (cand["onboarding"].get("questionnaire") or {}), me_intent):
+            continue  # 恋爱模式：性别偏好不匹配
 
         score, reasons = matching.score_pair(
             me_dict,
-            {"vector": cand["vector"], "meta": cand["meta"]},
+            {"vector": cand["vector"], "meta": cand["meta"], **_signals(cand["user_id"])},
             mode=mode,
         )
         card = cand["public_card"]

@@ -1986,12 +1986,137 @@
             <div>${(item.tags || []).slice(0, 4).map((tag) => `<em>${escapeHtml(tag)}</em>`).join("")}</div>
           </article>`).join("")}
         </div>
+        <button type="button" class="darlink-refine-btn" data-action="icebreak-plaza-twin" data-darlink-local-control="true" style="margin-bottom:10px;background:#5b3d8a">
+          ${copy("Let our twins talk first", "让分身先聊聊", "讓分身先聊聊")}
+        </button>
         <button type="button" class="darlink-refine-btn" data-action="chat-plaza-twin" data-profile-id="${escapeHtml(card.profile_id || "")}" data-darlink-local-control="true">
           ${copy("Chat with this twin", "和 Ta 的数字人聊天", "和 Ta 的數字人聊天")}
           ${materialIconSvg("chat_bubble")}
         </button>
       </div>
     </section>`;
+  }
+
+  // ---- Twin icebreaker ("分身破冰"): two twins talk first, the humans get an opener ----
+  function icebreakerCss() {
+    return `
+      .darlink-icebreak{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.28);
+        -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif}
+      .darlink-icebreak-card{width:min(520px,100%);max-height:min(760px,92vh);overflow:auto;background:#fff;border-radius:24px;padding:20px 18px 16px;
+        box-shadow:0 24px 60px rgba(0,0,0,.18);color:#1d1d1f}
+      .darlink-icebreak-head{display:flex;align-items:flex-start;gap:12px}
+      .darlink-icebreak-head h3{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+      .darlink-icebreak-head p{margin:4px 0 0;font-size:13px;color:#6e6e73;line-height:1.5}
+      .darlink-icebreak-close{margin-left:auto;width:30px;height:30px;border:0;border-radius:999px;background:#f2f2f7;color:#6e6e73;font-size:17px;cursor:pointer}
+      .darlink-icebreak-stances{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      .darlink-icebreak-stances span{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#f2f2f7;color:#424245}
+      .darlink-icebreak-stances span.me{background:rgba(91,61,138,.12);color:#4d3277}
+      .darlink-icebreak-chat{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px;min-height:120px}
+      .darlink-icebreak-line{display:flex;flex-direction:column;max-width:82%;animation:darlinkIbIn .35s cubic-bezier(.25,.1,.25,1) both}
+      .darlink-icebreak-line.them{align-self:flex-start}.darlink-icebreak-line.me{align-self:flex-end;align-items:flex-end}
+      .darlink-icebreak-line small{font-size:11px;color:#8e8e93;margin:0 6px 2px}
+      .darlink-icebreak-line div{padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.45}
+      .darlink-icebreak-line.them div{background:#f2f2f7;border-bottom-left-radius:6px}
+      .darlink-icebreak-line.me div{background:#5b3d8a;color:#fff;border-bottom-right-radius:6px}
+      .darlink-icebreak-typing{align-self:flex-start;display:inline-flex;gap:4px;padding:12px 14px;border-radius:18px;background:#f2f2f7}
+      .darlink-icebreak-typing.me{align-self:flex-end;background:rgba(91,61,138,.14)}
+      .darlink-icebreak-typing i{width:6px;height:6px;border-radius:50%;background:#8e8e93;animation:darlinkIbDot 1s infinite}
+      .darlink-icebreak-typing i:nth-child(2){animation-delay:.15s}.darlink-icebreak-typing i:nth-child(3){animation-delay:.3s}
+      .darlink-icebreak-result{margin-top:14px;padding:14px;border-radius:16px;background:#f5f5f7;animation:darlinkIbIn .4s ease both}
+      .darlink-icebreak-result b{display:block;font-size:12px;color:#5b3d8a;margin-bottom:4px}
+      .darlink-icebreak-result p{margin:0 0 10px;font-size:15px;line-height:1.5}
+      .darlink-icebreak-actions{display:flex;flex-wrap:wrap;gap:8px}
+      .darlink-icebreak-actions button{border:0;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:#1d1d1f;box-shadow:0 0 0 .5px rgba(0,0,0,.1)}
+      .darlink-icebreak-actions button.primary{background:#5b3d8a;color:#fff;box-shadow:none}
+      @keyframes darlinkIbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+      @keyframes darlinkIbDot{0%,80%,100%{opacity:.3}40%{opacity:1}}
+      @media (prefers-reduced-motion: reduce){.darlink-icebreak-line,.darlink-icebreak-result{animation:none}}
+    `;
+  }
+
+  async function openIcebreaker(profileId, card, api) {
+    appendStyle(document, "icebreaker", icebreakerCss());
+    document.querySelector(".darlink-icebreak")?.remove();
+    const theirName = card?.twinName || card?.name || copy("them", "TA", "TA");
+    const overlay = document.createElement("div");
+    overlay.className = "darlink-icebreak";
+    overlay.innerHTML = `
+      <section class="darlink-icebreak-card" role="dialog" aria-modal="true">
+        <header class="darlink-icebreak-head">
+          <div>
+            <h3>${copy("Twins break the ice", "分身破冰", "分身破冰")}</h3>
+            <p class="darlink-icebreak-sub">${copy("Your twin and theirs are finding something to talk about…", `你的分身正在和 ${escapeHtml(theirName)} 的分身找话题…`, `你的分身正在和 ${escapeHtml(theirName)} 的分身找話題…`)}</p>
+          </div>
+          <button type="button" class="darlink-icebreak-close" aria-label="${copy("Close", "关闭", "關閉")}">&times;</button>
+        </header>
+        <div class="darlink-icebreak-stances"></div>
+        <div class="darlink-icebreak-chat"><div class="darlink-icebreak-typing"><i></i><i></i><i></i></div></div>
+      </section>`;
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.querySelector(".darlink-icebreak-close").addEventListener("click", close);
+    overlay.addEventListener("click", (event) => { if (event.target === overlay) close(); });
+
+    const chat = overlay.querySelector(".darlink-icebreak-chat");
+    const sub = overlay.querySelector(".darlink-icebreak-sub");
+    const token = authUserToken();
+    if (!token) {
+      chat.innerHTML = `<p>${copy("Log in first so your twin can join.", "登录后，你的分身才能出场。", "登入後，你的分身才能出場。")}</p>`;
+      return;
+    }
+    const res = await postJSON("/api/icebreaker", { user_token: token, target_profile_id: profileId, lang: lang() });
+    if (!res || !res.ok) {
+      const msg = res && res.reason === "profile_not_ready"
+        ? copy("Create your twin first.", "先完成你的数字人，再来破冰。", "先完成你的數字人，再來破冰。")
+        : copy("The twins are shy right now. Try again in a moment.", "两个分身有点害羞，稍后再试试。", "兩個分身有點害羞，稍後再試試。");
+      chat.innerHTML = `<p>${msg}</p>`;
+      return;
+    }
+    if (res.topic) sub.textContent = `${copy("Topic", "话题", "話題")}：${res.topic.question}`;
+    const stancesBox = overlay.querySelector(".darlink-icebreak-stances");
+    if (res.stances && (res.stances.me || res.stances.them)) {
+      stancesBox.innerHTML = `${res.stances.me ? `<span class="me">${copy("You", "你", "你")}：${escapeHtml(res.stances.me)}</span>` : ""}${res.stances.them ? `<span>${escapeHtml(res.names.them)}：${escapeHtml(res.stances.them)}</span>` : ""}`;
+    }
+    chat.innerHTML = "";
+    const wait = (ms) => new Promise((r) => window.setTimeout(r, ms));
+    for (const line of res.dialogue) {
+      if (!document.body.contains(overlay)) return;
+      const typing = document.createElement("div");
+      typing.className = `darlink-icebreak-typing${line.from === "me" ? " me" : ""}`;
+      typing.innerHTML = "<i></i><i></i><i></i>";
+      chat.appendChild(typing);
+      await wait(Math.min(1400, 450 + line.text.length * 18));
+      typing.remove();
+      chat.insertAdjacentHTML("beforeend", `
+        <div class="darlink-icebreak-line ${line.from}">
+          <small>${escapeHtml(line.from === "me" ? `${res.names.me} · ${copy("your twin", "你的分身", "你的分身")}` : `${res.names.them} · ${copy("their twin", "TA 的分身", "TA 的分身")}`)}</small>
+          <div>${escapeHtml(line.text)}</div>
+        </div>`);
+      overlay.querySelector(".darlink-icebreak-card").scrollTop = 1e6;
+    }
+    const result = document.createElement("div");
+    result.className = "darlink-icebreak-result";
+    result.innerHTML = `
+      ${res.chemistry ? `<b>${copy("Chemistry", "化学反应", "化學反應")}</b><p>${escapeHtml(res.chemistry)}</p>` : ""}
+      ${res.opener ? `<b>${copy("Your opener", "你可以这样开场", "你可以這樣開場")}</b><p>${escapeHtml(res.opener)}</p>` : ""}
+      <div class="darlink-icebreak-actions">
+        ${res.opener ? `<button type="button" class="primary" data-act="copy">${copy("Copy opener", "复制开场白", "複製開場白")}</button>` : ""}
+        <button type="button" data-act="chat">${copy("Keep chatting with their twin", "和 TA 的分身继续聊", "和 TA 的分身繼續聊")}</button>
+      </div>`;
+    overlay.querySelector(".darlink-icebreak-card").appendChild(result);
+    overlay.querySelector(".darlink-icebreak-card").scrollTop = 1e6;
+    result.querySelector('[data-act="copy"]')?.addEventListener("click", async (event) => {
+      try {
+        await navigator.clipboard.writeText(res.opener);
+        event.currentTarget.textContent = copy("Copied", "已复制", "已複製");
+      } catch (_error) { /* clipboard blocked */ }
+    });
+    result.querySelector('[data-act="chat"]').addEventListener("click", () => {
+      storeChatContext("user_twin", profileId);
+      close();
+      document.querySelector(".darlink-plaza-twin-modal")?.remove();
+      api.navigate(api.page.matchChat, { immediate: true });
+    });
   }
 
   async function openPlazaTwinModal(profileId, api) {
@@ -2007,6 +2132,7 @@
     modal.addEventListener("click", (event) => {
       if (event.target === modal) close();
     });
+    modal.querySelector("[data-action='icebreak-plaza-twin']")?.addEventListener("click", () => openIcebreaker(profileId, res, api));
     modal.querySelector("[data-action='chat-plaza-twin']")?.addEventListener("click", () => {
       storeChatContext("user_twin", profileId);
       close();
@@ -4840,6 +4966,18 @@
   ];
 
   function matchReasonInsight(reason) {
+    if (reason && reason.indexOf("shared_category:") === 0) {
+      const cat = reason.split(":")[1] || "";
+      return { icon: "interests", title: copy("Same interests", "兴趣相投", "興趣相投"), desc: copy(`You're both into ${cat}.`, `你们都关注「${cat}」。`, `你們都關注「${cat}」。`) };
+    }
+    if (reason && reason.indexOf("stance_agree:") === 0) {
+      const n = reason.split(":")[1] || "";
+      return { icon: "psychology", title: copy("Like-minded", "观点契合", "觀點契合"), desc: copy(`You took the same side on ${n} topics.`, `你们在 ${n} 个话题上站在同一边。`, `你們在 ${n} 個話題上站在同一邊。`) };
+    }
+    if (reason && reason.indexOf("stance_differ:") === 0) {
+      const n = reason.split(":")[1] || "";
+      return { icon: "join_inner", title: copy("Good debate partner", "能聊出火花", "能聊出火花"), desc: copy(`You disagree on ${n} topics — plenty to talk about.`, `你们在 ${n} 个话题上看法不同，有的聊。`, `你們在 ${n} 個話題上看法不同，有的聊。`) };
+    }
     if (reason === "shared_interests") {
       return { icon: "interests", title: copy("Shared interests", "共同兴趣", "共同興趣"), desc: copy("You both flagged overlapping interests and tags.", "你们标注了重叠的兴趣与标签。", "你們標注了重疊的興趣與標籤。") };
     }
@@ -7190,6 +7328,33 @@
     const form = doc.querySelector("#darlinkFreeForm");
     const input = doc.querySelector("#darlinkFreeInput");
     const messages = doc.querySelector("#darlinkFreeMessages");
+    const memoryKey = `darlink-xiaoda-memory:${(read(STORAGE.auth, null) || {}).email || "guest"}`;
+    const memory = (() => { try { return JSON.parse(localStorage.getItem(memoryKey) || "[]"); } catch (_e) { return []; } })();
+    const remember = (role, content) => {
+      memory.push({ role, content: String(content || "").slice(0, 400) });
+      while (memory.length > 20) memory.shift();
+      try { localStorage.setItem(memoryKey, JSON.stringify(memory)); } catch (_e) { /* private mode */ }
+    };
+    const refsChip = (refs) => {
+      if (!Array.isArray(refs) || !refs.length) return "";
+      return `<details class="darlink-refs"><summary>${copy(`Based on ${refs.length} real discussions`, `参考了 ${refs.length} 条真实讨论`, `參考了 ${refs.length} 條真實討論`)}</summary>
+        ${refs.map((r) => `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}<span>${r.votes} ${copy("upvotes", "赞同", "贊同")}</span></a>`).join("")}</details>`;
+    };
+    appendStyle(doc, "xiaoda-refs", `.darlink-refs{margin:-2px 0 6px;max-width:78%;font-size:12px;color:#8e8e93}.darlink-refs summary{cursor:pointer;list-style:none}
+      .darlink-refs summary::-webkit-details-marker{display:none}.darlink-refs summary::before{content:"◎ "}
+      .darlink-refs a{display:block;margin-top:6px;padding:8px 10px;border-radius:10px;background:#f5f5f7;color:#1d1d1f;text-decoration:none;line-height:1.4}
+      .darlink-refs a span{display:block;font-size:11px;color:#8e8e93;margin-top:2px}`);
+    // show what we talked about last time, then let Xiaoda open
+    memory.slice(-6).forEach((m) => messages.insertAdjacentHTML("beforeend", `<div class="darlink-free-message ${m.role === "user" ? "user" : "ai"}">${escapeHtml(m.content)}</div>`));
+    const openerToken = authUserToken();
+    if (openerToken) {
+      postJSON("/api/companion/opener", { user_token: openerToken, recent: memory.slice(-6), lang: lang() }).then((res) => {
+        if (!res || !res.ok || !res.text) return;
+        messages.insertAdjacentHTML("beforeend", `<div class="darlink-free-message ai">${escapeHtml(res.text)}</div>`);
+        remember("assistant", res.text);
+        messages.scrollTop = messages.scrollHeight;
+      });
+    }
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const value = normalize(input.value);
@@ -7198,13 +7363,15 @@
       messages.insertAdjacentHTML("beforeend", `<div class="darlink-free-message user">${escapeHtml(value)}</div><div class="darlink-free-message ai thinking">${copy("Xiaoda is thinking", "小搭正在思考", "小搭正在思考")}<span></span><span></span><span></span></div>`);
       messages.scrollTop = messages.scrollHeight;
       let aiNode = null;
+      const recentForModel = memory.slice(-8);
+      remember("user", value);
       const res = await chatWithStream("/api/ai/chat/stream", "/api/ai/chat", {
         lang: lang(),
         phase: "free",
         answer: value,
         current_question: "free chat",
         known_answers: read(STORAGE.questionnaire, {}),
-        recent_messages: [],
+        recent_messages: recentForModel,
       }, {
         onDelta(delta) {
           messages.querySelector(".thinking")?.remove();
@@ -7223,6 +7390,11 @@
         aiNode.textContent = aiErrorMessage(res);
       } else if (res.reply) {
         aiNode.textContent = finalizeStreamReply(aiNode.textContent, res.reply);
+      }
+      if (res && res.ok && res.reply) {
+        remember("assistant", res.reply);
+        const chip = refsChip(res.refs);
+        if (chip) messages.insertAdjacentHTML("beforeend", chip);
       }
       messages.scrollTop = messages.scrollHeight;
     });

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><style>
+  body{width:280px;margin:0;padding:16px;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#1d1d1f}
+  h1{font-size:16px;margin:0 0 10px} label{font-size:12px;color:#6e6e73}
+  input,select{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px 10px;border-radius:10px;border:.5px solid rgba(0,0,0,.15);background:#f5f5f7;font:inherit}
+  button{width:100%;border:0;border-radius:10px;padding:10px;background:#5b3d8a;color:#fff;font:600 14px inherit;cursor:pointer}
+  p{font-size:12px;color:#6e6e73}
+</style></head>
+<body>
+  <h1>Darlink 分身评论</h1>
+  <div id="state"></div>
+  <label>服务器</label>
+  <select id="env"><option value="demo">演示环境</option><option value="prod">正式环境</option></select>
+  <label>Darlink 邮箱</label><input id="email" type="email">
+  <label>密码</label><input id="password" type="password">
+  <button id="login">登录</button>
+  <p>登录后，在知乎问题页右下角点「分身评论」。插件只起草，不会替你发送。</p>
+  <script src="popup.js"></script>
+</body>
+</html>

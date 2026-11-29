@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Darlink 分身评论",
+  "version": "0.1.0",
+  "description": "在知乎问题页让你的 Darlink 分身用你的口吻起草评论。只起草、不自动发送。",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://alitaxky.icu/*",
+    "https://*.trycloudflare.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "Darlink 分身评论" },
+  "content_scripts": [{
+    "matches": ["https://www.zhihu.com/question/*", "https://zhuanlan.zhihu.com/p/*"],
+    "js": ["content.js"],
+    "css": ["content.css"],
+    "run_at": "document_idle"
+  }],
+  "icons": { "128": "icon128.png" }
+}
