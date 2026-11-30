@@ -846,6 +846,11 @@ def _corpus_lines(user_id: int, limit: int = 60) -> list:
         comments = (db.query(CommunityComment.body).filter(CommunityComment.user_id == user_id, CommunityComment.author_type == "user")
                     .order_by(CommunityComment.created_at.desc()).limit(10).all())
         lines += [f"[评论] {(b or '').strip()[:160]}" for (b,) in reversed(comments) if (b or "").strip()]
+        try:  # where the twin guessed its owner wrong in the daily questions
+            import tongpin
+            lines += tongpin.misses_lines(user_id)
+        except Exception:
+            pass
     finally:
         db.close()
     try:

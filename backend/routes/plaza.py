@@ -38,6 +38,15 @@ async def plaza_feed(user_token: str = ""):
     if viewer:  # nobody needs to meet themselves on the plaza
         mine = f"user-{viewer.id}"
         real_users = [u for u in real_users if u.get("id") != mine and not str(u.get("id", "")).startswith(mine + "-")]
+        try:  # how close each card is to the viewer: shared answers and shared interests
+            import re as _re
+            import tongpin
+            uid_of = {u["id"]: int(_re.match(r"user-(\d+)", str(u["id"])).group(1)) for u in real_users if _re.match(r"user-(\d+)", str(u["id"]))}
+            notes = tongpin.plaza_annotations(viewer.id, list(uid_of.values()))
+            for u in real_users:
+                u.update(notes.get(uid_of.get(u["id"]), {}))
+        except Exception:
+            pass
     return {"ok": True, "real_users": real_users, "demo_users": []}
 
 

@@ -58,6 +58,16 @@ async def opener(user_id: int, recent: List[Dict], lang: str = "zhHans") -> Opti
     interests = (zhihu_reco._user_state(user_id).get("interests") or {}).get("queries") or []
     if interests:
         bits.append("TA 的兴趣：" + "、".join(q["q"] for q in interests[:4]))
+    nudge = None
+    try:  # a buddy post that fits this user: Xiaoda brings it up first
+        import tongpin
+        found = tongpin.buddy_nudges(user_id, 1)["items"]
+        nudge = found[0] if found else None
+    except Exception:
+        nudge = None
+    if nudge:
+        bits.insert(0, f"校园里有个和 TA 对得上的找搭子帖：{nudge['author']} 发起「{nudge['title']}」（{nudge['activity'] or ''}"
+                       + (f"，{nudge['when']}" if nudge.get("when") else "") + f"），{nudge['reason']}，还差 {nudge['left']} 人。")
     last = [m for m in (recent or []) if m.get("content")][-4:]
     if last:
         bits.append("上次聊到：" + " / ".join(f"{m.get('role')}: {str(m['content'])[:40]}" for m in last))
@@ -66,7 +76,7 @@ async def opener(user_id: int, recent: List[Dict], lang: str = "zhHans") -> Opti
     prompt = (
         "你是小搭，一个温暖、有点俏皮的校园 AI 伙伴。用户刚打开和你的聊天。根据下面的信息主动开个头：\n"
         + "\n".join(f"- {b}" for b in bits)
-        + "\n要求：一到两句，不超过 45 字；像老朋友一样自然接上次的话题或 TA 的表态/兴趣，抛一个具体的小问题；"
+        + "\n要求：一到两句，不超过 50 字；如果有找搭子帖，优先自然地提一句并问 TA 要不要去看看（帖子在社区「校园」里）；否则像老朋友一样自然接上次的话题或 TA 的表态/兴趣，抛一个具体的小问题；"
         "不要说「欢迎回来」这种客套，不要提网站名。只输出这句话。"
     )
     try:

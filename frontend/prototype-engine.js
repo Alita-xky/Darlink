@@ -4124,7 +4124,7 @@
   }
 
   function plazaItemsForFilter(filter = "all") {
-    const items = allPlazaItems();
+    const items = sortPlazaByCloseness(allPlazaItems());
     if (filter === "all") return mergeUserTwinPlazaItems(items);
     return items.filter((item) => item.category === filter);
   }
@@ -4347,23 +4347,28 @@
       : `data-darlink-chat-id="${item.id}" data-darlink-chat-type="${chatType}"`;
     const buttonCopy = isCelebrity && !item.unlocked
       ? copy("Open mystery", "开启盲盒", "開啟盲盒")
-      : copy("Start chatting", "开始聊天", "開始聊天");
+      : copy("Chat", "聊聊", "聊聊");
     const celebrityClass = isCelebrity ? (item.unlocked ? "is-unlocked-icon" : "is-hidden-icon") : "";
     const avatar = String(item.avatar || "").trim();
     const avatarHtml = isAvatarImageSrc(avatar)
       ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(item.name || "Avatar")}">`
-      : escapeHtml((item.initials || displayInitials(item.name || "DT")).slice(0, 2).toUpperCase());
-    return `<article class="darlink-home-twin-card ${celebrityClass} ${isUserTwin ? "is-user-twin" : ""}" data-category="${item.category}" data-darlink-plaza-card="true" ${actionAttrs}>
-      <div class="darlink-home-avatar" style="--from:${item.colors[0]};--to:${item.colors[1]}">${avatarHtml}</div>
-      <div class="darlink-card-copy">
-        <h3>${item.name}</h3>
-        <p class="darlink-home-role">${item.title || item.name}</p>
-      </div>
-      <div class="darlink-home-tags">${(item.tags || []).slice(0, 4).map((tag) => `<span>${localizedSnippet(tag)}</span>`).join("")}</div>
-      <button type="button" class="darlink-plaza-chat-btn" ${actionAttrs}>
-        ${buttonCopy}
-        ${materialIconSvg(isCelebrity && !item.unlocked ? "auto_awesome" : "chat_bubble")}
-      </button>
+      : escapeHtml(isUserTwin ? String(item.name || "同").slice(0, 1) : (item.initials || displayInitials(item.name || "DT")).slice(0, 2).toUpperCase());
+    const tp = item.tongpin && item.tongpin.shared >= 3 ? item.tongpin : null;
+    const shared = item.shared_tags || [];
+    const badge = tp ? `<span class="dpc-tp${tp.pct >= 70 ? " hi" : ""}">${copy(`${tp.pct}% in sync`, `同频 ${tp.pct}%`, `同頻 ${tp.pct}%`)}</span>`
+      : isCelebrity ? `<span class="dpc-tp mys">${item.unlocked ? copy("Unlocked", "已解锁", "已解鎖") : copy("Mystery", "盲盒", "盲盒")}</span>` : "";
+    const hook = shared.length ? copy(`You both like ${shared.join(", ")}`, `你们都喜欢 ${shared.join("、")}`, `你們都喜歡 ${shared.join("、")}`)
+      : tp ? copy(`Same answer on ${tp.agree} of ${tp.shared} questions`, `${tp.shared} 道题里 ${tp.agree} 道答案一样`, `${tp.shared} 道題裡 ${tp.agree} 道答案一樣`) : "";
+    const on = (t) => shared.some((x) => String(t).includes(x) || x.includes(String(t)));
+    return `<article class="darlink-home-twin-card dpc ${celebrityClass} ${isUserTwin ? "is-user-twin" : ""}" data-category="${item.category}" data-darlink-plaza-card="true" ${actionAttrs}>
+      <div class="dpc-top"><div class="darlink-home-avatar dpc-av" style="--from:${item.colors[0]};--to:${item.colors[1]}">${avatarHtml}</div>${badge}</div>
+      <h3 class="dpc-name">${escapeHtml(item.name || "")}</h3>
+      <p class="dpc-role">${escapeHtml(item.title || "")}</p>
+      ${item.body && isUserTwin ? `<p class="dpc-bio">${escapeHtml(item.body)}</p>` : ""}
+      <div class="dpc-tags">${(item.tags || []).slice(0, 4).map((tag) => `<span class="${on(tag) ? "on" : ""}">${localizedSnippet(tag)}</span>`).join("")}</div>
+      ${hook ? `<div class="dpc-hook">${escapeHtml(hook)}</div>` : ""}
+      <div class="dpc-fill"></div>
+      <button type="button" class="darlink-plaza-chat-btn dpc-btn" ${actionAttrs}>${buttonCopy}${materialIconSvg(isCelebrity && !item.unlocked ? "auto_awesome" : "chat_bubble")}</button>
     </article>`;
   }
 
@@ -4686,7 +4691,7 @@
 
   async function enhanceHome(doc, api) {
     const seq = ++homeEnhanceSeq;
-    injectStyle(doc, sharedCss() + homeDiscoveryCss() + profileModalCss());
+    injectStyle(doc, sharedCss() + homeDiscoveryCss() + profileModalCss() + tongpinCss());
     const synced = await syncOnboardingProfileFromServer();
     if (seq !== homeEnhanceSeq) return;
     await ensureMultiPathPlazaPublished(synced?.publishedPaths || []);
@@ -4705,8 +4710,8 @@
         <section class="darlink-home-hero">
           <div>
             <span>${copy("Discovery", "发现", "發現")}</span>
-            <h1>${copy("Explore living digital humans around you.", "探索你身边正在生长的分身。", "探索你身邊正在生長的分身。")}</h1>
-            <p>${copy("The plaza now gathers study partners, social companions, deep-romance twins, and hidden icon mentors in one stable space.", "分身广场现在统一承载学习搭子、社交搭子、深度恋爱和隐藏款人物数字人。", "分身廣場現在統一承載學習搭子、社交搭子、深度戀愛和隱藏款人物數字人。")}</p>
+            <h1>${copy("Find people on your wavelength.", "找到和你同频的人。", "找到和你同頻的人。")}</h1>
+            <p>${copy("Every twin here belongs to a real student. Chat with the twin first; if it clicks, meet the person.", "每个分身背后都是一位真实的同学。先和 TA 的分身聊几句，聊得来再认识真人。", "每個分身背後都是一位真實的同學。先和 TA 的分身聊幾句，聊得來再認識真人。")}</p>
           </div>
         </section>
         <section class="darlink-home-ranking">
@@ -4722,7 +4727,7 @@
             <div class="darlink-section-head">
               <div>
                 <span>${copy("Digital Human Plaza", "分身广场", "分身廣場")}</span>
-                <h2>${copy("All digital humans live here.", "所有分身都在这里。", "所有分身都在這裡。")}</h2>
+                <h2>${copy("Closest to you first", "和你最同频的排在前面", "和你最同頻的排在前面")}</h2>
               </div>
               <div class="darlink-plaza-tools">
                 <button type="button" class="darlink-plaza-refresh" data-action="refresh-plaza" data-darlink-local-control="true" aria-label="${copy("Refresh plaza", "刷新分身广场", "刷新分身廣場")}">${materialIconSvg("refresh")}</button>
@@ -6523,7 +6528,7 @@
     };
 
     load();
-    return { root, openComposer, reload: load };
+    return { root, openComposer, reload: load, openPost: (row) => { if (!posts.find((x) => x.id === row.id)) posts.push(row); openDetail(row.id); } };
   }
 
 
@@ -6900,6 +6905,369 @@
     setMode(mode, { save: false });
     paintUnread();
     win.setInterval(() => { if (!doc.hidden) paintUnread(); }, 45000);
+  }
+
+
+  // ---------- 同频: daily questions, twin guesses, matches; buddy nudges; plaza cards; community search ----------
+  function tongpinCss() {
+    return `
+      .dtp-row{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin:20px 0 0}
+      .dtp-row.single{grid-template-columns:1fr}
+      .dtp-card{position:relative;border-radius:24px;padding:20px 22px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 12px 32px rgba(31,42,68,.07);display:flex;flex-direction:column;gap:6px;overflow:hidden;color:#1d1d1f}
+      .dtp-today{background:linear-gradient(135deg,#1d1d1f,#3b2a5c 60%,#6a2c4f);color:#fff}
+      .dtp-kicker{font-size:12px;font-weight:700;letter-spacing:.04em;opacity:.7}
+      .dtp-card h3{margin:2px 0 0;font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
+      .dtp-card p{margin:0;font-size:13px;line-height:1.55;opacity:.75}
+      .dtp-dots{display:flex;gap:6px;margin:6px 0 2px}.dtp-dots i{width:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.25)}.dtp-dots i.on{background:#ff6b8a}
+      .dtp-go{align-self:flex-start;margin-top:8px;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;background:#fff;color:#1d1d1f}
+      .dtp-buddy .dtp-kicker{color:#d70f35;opacity:1}
+      .dtp-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+      .dtp-acts button{border:0;border-radius:999px;padding:9px 15px;font-size:13px;font-weight:650;cursor:pointer;background:#f2f2f7;color:#1d1d1f}
+      .dtp-acts button.main{background:#ff2442;color:#fff}
+      .dtp-sheet{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+      .dtp-panel{position:relative;width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:26px;background:#fff;color:#1d1d1f;padding:22px 20px 20px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+      .dtp-x{position:absolute;right:14px;top:14px;width:32px;height:32px;border:0;border-radius:999px;background:#f2f2f7;font-size:18px;cursor:pointer}
+      .dtp-step{font-size:12px;font-weight:700;color:#8e8e93;letter-spacing:.04em}
+      .dtp-q{margin:8px 34px 6px 0;font-size:24px;line-height:1.3;font-weight:750;letter-spacing:-.02em}
+      .dtp-peek{display:inline-flex;align-items:center;gap:6px;margin:4px 0 16px;padding:6px 10px;border-radius:999px;background:#f5f0ff;color:#5b3d8a;font-size:12px;font-weight:650}
+      .dtp-opts{display:grid;gap:10px}
+      .dtp-opts button{border:0;border-radius:16px;padding:16px;font-size:16px;font-weight:650;text-align:left;cursor:pointer;background:#f2f2f7;color:#1d1d1f;transition:transform .15s ease,background .15s ease}
+      .dtp-opts button:hover{background:#ebe6f5}.dtp-opts button:active{transform:scale(.98)}
+      .dtp-opts button[disabled]{opacity:.6;cursor:default}
+      .dtp-bars{display:grid;gap:8px;margin:14px 0 4px}
+      .dtp-bar{position:relative;overflow:hidden;border-radius:12px;background:#f2f2f7;padding:11px 14px;display:flex;justify-content:space-between;font-size:15px}
+      .dtp-bar i{position:absolute;inset:0 auto 0 0;background:rgba(91,61,138,.14);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+      .dtp-bar.mine i{background:rgba(255,36,66,.22)}.dtp-bar.mine span{font-weight:700}
+      .dtp-bar span,.dtp-bar b{position:relative}
+      .dtp-verdict{font-size:13px;font-weight:650;color:#d70f35;margin:6px 0 0}
+      .dtp-guess{margin:14px 0 0;padding:12px 14px;border-radius:16px;font-size:14px;line-height:1.55}
+      .dtp-guess.hit{background:#eafaf0;color:#14632f}.dtp-guess.miss{background:#fff4e5;color:#7a4a00}
+      .dtp-guess b{display:block;font-size:15px;margin-bottom:2px}
+      .dtp-side{margin:16px 0 0}
+      .dtp-side h4{margin:0 0 8px;font-size:13px;color:#6e6e73;font-weight:650}
+      .dtp-people{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+      .dtp-people::-webkit-scrollbar{display:none}
+      .dtp-person{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:60px;border:0;background:transparent;padding:0;cursor:pointer;font-size:12px;color:#3a3a3c}
+      .dtp-person span:last-child{max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .dtp-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--a1,#6f5092),var(--a2,#fcaad6));position:relative}
+      .dtp-av em{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:9px;padding:1px 4px;border-radius:999px;background:#1d1d1f;color:#fff}
+      .dtp-next{width:100%;margin-top:18px;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;background:#1d1d1f;color:#fff}
+      .dtp-match{border-radius:20px;padding:16px;margin-top:12px;background:linear-gradient(135deg,#fff0f3,#f3ecff)}
+      .dtp-match.rival{background:linear-gradient(135deg,#eef6ff,#f2f2f7)}
+      .dtp-match-head{display:flex;align-items:center;gap:12px}
+      .dtp-match-head .dtp-av{width:52px;height:52px;font-size:19px}
+      .dtp-match-head b{display:block;font-size:17px}.dtp-match-head small{display:block;font-size:12px;color:#6e6e73}
+      .dtp-pct{margin-left:auto;font-size:26px;font-weight:800;color:#d70f35;letter-spacing:-.02em}
+      .dtp-match.rival .dtp-pct{color:#2f6fdb}
+      .dtp-ex{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px;color:#3a3a3c}
+      .dtp-ex li:before{content:"· ";color:#8e8e93}
+      .dtp-match button{margin-top:12px;border:0;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;background:#1d1d1f;color:#fff}
+      .dtp-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+      .dtp-stats span{padding:6px 10px;border-radius:999px;background:#f2f2f7;font-size:12px;font-weight:650;color:#3a3a3c}
+      .dtp-wait{padding:30px 0;text-align:center;color:#8e8e93;font-size:14px}
+      @media(max-width:760px){.dtp-row{grid-template-columns:1fr;gap:12px;margin-top:14px}.dtp-card{padding:18px}.dtp-card h3{font-size:18px}
+        .dtp-sheet{padding:0;align-items:flex-end}.dtp-panel{border-radius:24px 24px 0 0;max-height:94vh;padding:20px 18px 24px}.dtp-q{font-size:22px}}
+      /* plaza cards */
+      .darlink-home-twin-card.dpc{min-height:0!important;height:auto!important;padding:16px!important;gap:0!important;border-radius:22px!important;background:#fff!important;border:0!important;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 10px 26px rgba(31,42,68,.06)!important;cursor:pointer;display:flex!important;flex-direction:column!important}
+      .darlink-home-plaza-scroll:has(.dpc){grid-auto-rows:max-content!important}
+      .darlink-home-twin-card.dpc>*{flex-shrink:0}
+      .darlink-home-twin-card.dpc:hover{transform:translateY(-2px);box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 16px 36px rgba(31,42,68,.1)!important}
+      .dpc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+      .darlink-home-twin-card.dpc .dpc-av{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:50%!important;font-size:19px!important;box-shadow:none!important}
+      .dpc-tp{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(91,61,138,.1);color:#5b3d8a;font-size:12px;font-weight:700;white-space:nowrap}
+      .dpc-tp.hi{background:#ff2442;color:#fff}.dpc-tp.mys{background:#fdf0f7;color:#8a486f}
+      .darlink-home-twin-card.dpc h3.dpc-name{margin:0!important;font-size:17px!important;font-weight:700;letter-spacing:-.01em;color:#1d1d1f}
+      .dpc-role{margin:2px 0 0;font-size:13px;color:#6e6e73;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .dpc-bio{margin:8px 0 0;font-size:13px;line-height:1.5;color:#3a3a3c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .dpc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;max-height:54px;overflow:hidden}
+      .dpc-tags span{padding:3px 9px;border-radius:999px;background:#f2f2f7;color:#3a3a3c;font-size:12px;font-weight:500}
+      .dpc-tags span.on{background:rgba(255,36,66,.1);color:#d70f35;font-weight:650}
+      .dpc-hook{margin-top:8px;font-size:12px;color:#d70f35;font-weight:650}
+      .dpc-fill{flex:1 1 auto;min-height:12px}
+      .darlink-home-twin-card.dpc .dpc-btn{align-self:flex-start;width:auto!important;min-height:34px!important;height:34px;padding:0 15px!important;border-radius:999px!important;background:#1d1d1f!important;color:#fff!important;font-size:13px!important;font-weight:650!important;box-shadow:none!important;border:0!important;gap:6px}
+      .darlink-home-twin-card.dpc .dpc-btn svg{width:15px;height:15px}
+      .darlink-home-twin-card.dpc.is-hidden-icon .dpc-btn{background:#8a486f!important}
+      @media(max-width:700px){.darlink-home-twin-card.dpc{padding:13px!important;border-radius:18px!important}
+        .darlink-home-twin-card.dpc .dpc-av{width:44px!important;height:44px!important;flex-basis:44px!important;font-size:17px!important}
+        .dpc-tp{font-size:11px;padding:3px 7px}.darlink-home-twin-card.dpc h3.dpc-name{font-size:15px!important}.dpc-bio{font-size:12px}
+        .dpc-tags{max-height:48px}.dpc-tags span{font-size:11px;padding:2px 7px}.darlink-home-twin-card.dpc .dpc-btn{height:32px;min-height:32px!important;font-size:12px!important}}
+      /* community: search, buddy nudge */
+      .dls-search{margin-bottom:6px;width:38px;height:38px;border:0;border-radius:999px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.05);display:grid;place-items:center;cursor:pointer;color:#1d1d1f}
+      .dls-search svg{width:18px;height:18px}
+      .dls-head .dls-search{margin-left:auto}.dls-head .dls-search+.dls-post{margin-left:0}
+      .dsr{padding:14px 16px 18px}
+      .dsr-bar{display:flex;gap:8px;align-items:center;position:sticky;top:-14px;background:#fff;padding:2px 0 10px;z-index:1}
+      .dsr-bar input{flex:1;min-width:0;border:0;border-radius:12px;background:#f2f2f7;padding:11px 14px;font:inherit;font-size:16px;outline:none}
+      .dsr-bar button{border:0;background:transparent;color:#5b3d8a;font-size:15px;font-weight:650;cursor:pointer;padding:6px;white-space:nowrap;flex:0 0 auto}
+      .dsr h5{margin:14px 0 8px;font-size:13px;color:#8e8e93;font-weight:650}
+      .dsr-chips{display:flex;flex-wrap:wrap;gap:6px}
+      .dsr-chips button{border:0;border-radius:999px;padding:7px 12px;background:#f2f2f7;font-size:13px;font-weight:600;color:#3a3a3c;cursor:pointer}
+      .dsr-people{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+      .dsr-people::-webkit-scrollbar{display:none}
+      .dsr-person{flex:0 0 auto;display:flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:8px 12px 8px 8px;background:#f5f5f7;cursor:pointer;text-align:left}
+      .dsr-person .dtp-av{width:36px;height:36px;font-size:14px}
+      .dsr-person b{display:block;font-size:14px;color:#1d1d1f}.dsr-person small{display:block;font-size:11px;color:#6e6e73;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .dsr-post,.dsr-zh{display:block;width:100%;border:0;border-bottom:.5px solid rgba(0,0,0,.08);background:transparent;padding:10px 2px;text-align:left;cursor:pointer;text-decoration:none;color:#1d1d1f}
+      .dsr-post b,.dsr-zh b{display:block;font-size:15px;font-weight:650;line-height:1.4}
+      .dsr-post small,.dsr-zh small{display:block;font-size:12px;color:#6e6e73;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .dsr-zh b:before{content:"知乎";display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#1772f6;color:#fff;font-size:11px;vertical-align:2px}
+      .dsr mark{background:rgba(255,36,66,.14);color:inherit;border-radius:3px}
+      .dsr-empty{padding:24px 0;text-align:center;color:#8e8e93;font-size:14px}
+      .dnb{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;border:0;border-radius:16px;padding:12px 14px;background:linear-gradient(120deg,#fff0f3,#f5f0ff);text-align:left;cursor:pointer;color:#1d1d1f}
+      .dnb i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#ff2442;border-radius:999px;padding:3px 8px}
+      .dnb span{flex:1;min-width:0;font-size:13px;line-height:1.45}
+      .dnb b{font-weight:700}
+    `;
+  }
+
+  const DTP_GRADS = [["#6f5092", "#fcaad6"], ["#2f6fdb", "#8fd3ff"], ["#2f855a", "#9ae6b4"], ["#c05621", "#fbd38d"], ["#b83280", "#fbb6ce"], ["#2c7a7b", "#81e6d9"]];
+  function dtpAvatar(p, extra = "") {
+    const g = DTP_GRADS[Math.abs(Number(p.user_id) || String(p.name || "").length) % DTP_GRADS.length];
+    return `<span class="dtp-av" style="--a1:${g[0]};--a2:${g[1]}">${escapeHtml(String(p.name || "同").slice(0, 1))}${extra}</span>`;
+  }
+
+  function openTongpinSheet(doc, api, onChange) {
+    const token = authUserToken();
+    if (!token) return;
+    appendStyle(doc, "tongpin", tongpinCss());
+    watchSheetHistory(doc, ".dtp-sheet");
+    doc.querySelector(".dtp-sheet")?.remove();
+    const win = doc.defaultView || window;
+    const node = doc.createElement("div");
+    node.className = "dtp-sheet";
+    node.setAttribute("data-darlink-local-control", "true");
+    node.innerHTML = `<section class="dtp-panel" role="dialog" aria-modal="true"><button type="button" class="dtp-x" aria-label="${copy("Close", "关闭", "關閉")}">×</button><div class="dtp-body"><div class="dtp-wait">${copy("Loading today's questions…", "正在拿今天的题…", "正在拿今天的題…")}</div></div></section>`;
+    doc.body.appendChild(node);
+    const body = node.querySelector(".dtp-body");
+    const close = () => { node.remove(); onChange && onChange(); };
+    node.addEventListener("click", (e) => { if (e.target === node || e.target.closest(".dtp-x")) close(); });
+    let data = null;
+    let last = null;
+
+    const meet = (pid) => { if (!pid) return; node.remove(); openPlazaTwinModal(pid, api, doc); };
+    const peopleRow = (list) => `<div class="dtp-people">${list.map((p) => `<button type="button" class="dtp-person" data-pid="${escapeHtml(p.profile_id)}">${dtpAvatar(p, p.friend ? `<em>${copy("friend", "好友", "好友")}</em>` : "")}<span>${escapeHtml(p.name)}</span></button>`).join("")}</div>`;
+    const stats = (s) => `<div class="dtp-stats">
+      ${s.streak ? `<span>${copy(`${s.streak}-day streak`, `连续 ${s.streak} 天`, `連續 ${s.streak} 天`)}</span>` : ""}
+      ${s.guesses ? `<span>${copy(`Twin guessed you right ${s.hits}/${s.guesses}`, `分身猜中你 ${s.hits}/${s.guesses}`, `分身猜中你 ${s.hits}/${s.guesses}`)}</span>` : ""}
+      <span>${copy("New questions tomorrow", "明天还有新题", "明天還有新題")}</span></div>`;
+    const matchCard = (m, rival) => {
+      const ex = (m.examples || []).map((x) => rival
+        ? `<li>${escapeHtml(x.question)}：${copy("you", "你选", "你選")}「${escapeHtml(x.mine)}」，${copy("they", "TA 选", "TA 選")}「${escapeHtml(x.theirs)}」</li>`
+        : `<li>${escapeHtml(x.question)}：${copy("both", "都选", "都選")}「${escapeHtml(x.mine)}」</li>`).join("");
+      return `<div class="dtp-match${rival ? " rival" : ""}">
+        <div class="dtp-kicker" style="color:${rival ? "#2f6fdb" : "#d70f35"};opacity:1">${rival ? copy("Best sparring partner", "最佳辩友", "最佳辯友") : copy("Today's closest match", "今日同频之人", "今日同頻之人")}</div>
+        <div class="dtp-match-head" style="margin-top:8px">${dtpAvatar(m)}<div><b>${escapeHtml(m.name)}${m.friend ? ` · ${copy("friend", "好友", "好友")}` : ""}</b><small>${escapeHtml(m.school || "")} · ${copy(`${m.agree} of ${m.shared} answers match`, `${m.shared} 题里 ${m.agree} 题一致`, `${m.shared} 題裡 ${m.agree} 題一致`)}</small></div>
+          <span class="dtp-pct">${rival ? `<small style="font-size:12px;font-weight:700;margin-right:3px">${copy("apart", "分歧", "分歧")}</small>${100 - m.pct}` : m.pct}%</span></div>
+        ${ex ? `<ul class="dtp-ex">${ex}</ul>` : ""}
+        <button type="button" data-pid="${escapeHtml(m.profile_id)}">${rival ? copy("Debate their twin", "找 TA 的分身辩一辩", "找 TA 的分身辯一辯") : copy("Chat with their twin", "和 TA 的分身聊聊", "和 TA 的分身聊聊")}</button></div>`;
+    };
+    const renderFinal = (match, s) => {
+      body.innerHTML = `<div class="dtp-step">${copy("Today · done", "今日同频 · 已完成", "今日同頻 · 已完成")}</div>
+        <div class="dtp-q" style="font-size:22px">${match && match.best ? copy("Here's who thinks like you today", "今天和你最像的人出现了", "今天和你最像的人出現了") : copy("Not enough answers yet", "答题的人还不够多", "答題的人還不夠多")}</div>
+        ${match && match.best ? matchCard(match.best, false) + (match.rival ? matchCard(match.rival, true) : "")
+          : `<p style="font-size:14px;color:#6e6e73;line-height:1.6">${copy("The more people answer, the sharper the match. Check back later today.", "答题的人越多，算得越准。晚点再来看看，或者明天继续。", "答題的人越多，算得越準。晚點再來看看，或者明天繼續。")}</p>`}
+        ${stats(s)}`;
+    };
+    const renderResult = (t, r) => {
+      const dist = r.options || [];
+      const mine = dist[r.mine] || { pct: 0 };
+      const verdict = r.total <= 1 ? copy("You're the first to answer.", "你是第一个答的人。", "你是第一個答的人。")
+        : mine.pct < 35 ? copy(`Minority! Only ${mine.pct}% picked this.`, `少数派！只有 ${mine.pct}% 的人和你一样。`, `少數派！只有 ${mine.pct}% 的人和你一樣。`)
+          : copy(`${mine.pct}% are with you.`, `${mine.pct}% 的人和你站一边。`, `${mine.pct}% 的人和你站一邊。`);
+      const g = r.guess;
+      const guess = g ? (g.hit
+        ? `<div class="dtp-guess hit"><b>${copy("Your twin called it", "分身猜中了", "分身猜中了")}</b>${copy("It knew you'd pick this", "它就知道你会选这个", "它就知道你會選這個")}${g.why ? `：“${escapeHtml(g.why)}”` : ""}</div>`
+        : `<div class="dtp-guess miss"><b>${copy(`Your twin guessed "${t.options[g.i]}"`, `分身猜错了，它以为你会选「${escapeHtml(t.options[g.i])}」`, `分身猜錯了，它以為你會選「${escapeHtml(t.options[g.i])}」`)}</b>${g.why ? `“${escapeHtml(g.why)}”。` : ""}${copy("It took note and will know you better.", "它记下了，下次会更懂你。", "它記下了，下次會更懂你。")}</div>`) : "";
+      const side = (r.side || []).length ? `<div class="dtp-side"><h4>${copy("On your side", "和你站一边的同学", "和你站一邊的同學")}</h4>${peopleRow(r.side)}</div>` : "";
+      const done = r.done >= r.total;
+      body.innerHTML = `<div class="dtp-step">${copy(`Today · ${r.done}/${r.total}`, `今日同频 · ${r.done}/${r.total}`, `今日同頻 · ${r.done}/${r.total}`)}</div>
+        <div class="dtp-q">${escapeHtml(t.question)}</div>
+        <div class="dtp-bars">${dist.map((o, i) => `<div class="dtp-bar${i === r.mine ? " mine" : ""}"><i style="width:0"></i><span>${escapeHtml(o.label)}</span><b>${o.pct}%</b></div>`).join("")}</div>
+        <div class="dtp-verdict">${verdict}</div>${guess}${side}
+        <button type="button" class="dtp-next">${done ? copy("Reveal today's match", "揭晓今日同频之人", "揭曉今日同頻之人") : copy("Next question", "下一题", "下一題")}</button>`;
+      win.setTimeout(() => body.querySelectorAll(".dtp-bar i").forEach((bar, i) => { bar.style.width = `${dist[i].pct}%`; }), 40);
+      body.querySelector(".dtp-next").addEventListener("click", () => (done ? renderFinal(r.match, r) : renderQuestion()));
+    };
+    const renderQuestion = () => {
+      const t = (data.topics || []).find((x) => x.answered == null);
+      if (!t) { renderFinal(data.match, data); return; }
+      const n = data.topics.indexOf(t) + 1;
+      body.innerHTML = `<div class="dtp-step">${copy(`Today · question ${n} of ${data.topics.length}`, `今日同频 · 第 ${n}/${data.topics.length} 题`, `今日同頻 · 第 ${n}/${data.topics.length} 題`)}</div>
+        <div class="dtp-q">${escapeHtml(t.question)}</div>
+        <div class="dtp-peek">${copy("Your twin has already guessed your answer", "你的分身已经偷偷猜了你会选哪个", "你的分身已經偷偷猜了你會選哪個")}</div>
+        <div class="dtp-opts">${t.options.map((o, i) => `<button type="button" data-i="${i}">${escapeHtml(o)}</button>`).join("")}</div>`;
+      body.querySelector(".dtp-opts").addEventListener("click", async (e) => {
+        const b = e.target.closest("[data-i]");
+        if (!b) return;
+        body.querySelectorAll(".dtp-opts button").forEach((x) => { x.disabled = true; });
+        b.textContent = `${b.textContent} · ${copy("revealing…", "揭晓中…", "揭曉中…")}`;
+        const r = await postJSON("/api/tongpin/answer", { user_token: token, topic_key: t.topic_key, option_index: Number(b.dataset.i) }, { timeoutMs: 30000 });
+        if (!r || !r.ok) { body.querySelectorAll(".dtp-opts button").forEach((x) => { x.disabled = false; }); return; }
+        t.answered = Number(b.dataset.i);
+        last = r;
+        renderResult(t, r);
+      });
+    };
+    body.addEventListener("click", (e) => {
+      const p = e.target.closest("[data-pid]");
+      if (p) meet(p.dataset.pid);
+    });
+    getJSON(`/api/tongpin/today?user_token=${encodeURIComponent(token)}`).then((res) => {
+      if (!res || !res.ok) { body.innerHTML = `<div class="dtp-wait">${copy("Could not load. Try again later.", "暂时打不开，稍后再试。", "暫時打不開，稍後再試。")}</div>`; return; }
+      data = res;
+      renderQuestion();
+    });
+    return () => last;
+  }
+
+  async function mountTongpinHome(doc, api) {
+    const token = authUserToken();
+    const hero = doc.querySelector(".darlink-home-hero");
+    if (!token || !hero || doc.querySelector(".dtp-row")) return;
+    appendStyle(doc, "tongpin", tongpinCss());
+    const row = doc.createElement("section");
+    row.className = "dtp-row";
+    row.setAttribute("data-darlink-local-control", "true");
+    hero.after(row);
+    const paint = async () => {
+      const [st, nd] = await Promise.all([getJSON(`/api/tongpin/status?user_token=${encodeURIComponent(token)}`), getJSON(`/api/nudges/buddy?user_token=${encodeURIComponent(token)}`)]);
+      const s = st && st.ok ? st : { done: 0, total: 3, streak: 0, hits: 0, guesses: 0 };
+      let best = null;
+      if (s.done >= s.total) {
+        const m = await getJSON(`/api/tongpin/match?user_token=${encodeURIComponent(token)}`);
+        best = m && m.ok && m.match ? m.match.best : null;
+      }
+      const nudges = nd && nd.ok ? nd.items || [] : [];
+      const title = s.done >= s.total
+        ? (best ? copy(`Today's match: ${best.name} · ${best.pct}%`, `今日同频之人：${best.name} · ${best.pct}%`, `今日同頻之人：${best.name} · ${best.pct}%`) : copy("Done for today", "今天的题答完了", "今天的題答完了"))
+        : copy("3 quick questions to find who thinks like you", "3 道题，找到今天和你最同频的人", "3 道題，找到今天和你最同頻的人");
+      const sub = [s.streak ? copy(`${s.streak}-day streak`, `已连续 ${s.streak} 天`, `已連續 ${s.streak} 天`) : copy("Everyone answers the same questions", "所有人答同样的题", "所有人答同樣的題"),
+        s.guesses ? copy(`twin guessed you ${s.hits}/${s.guesses}`, `分身猜中你 ${s.hits}/${s.guesses}`, `分身猜中你 ${s.hits}/${s.guesses}`) : copy("your twin guesses first", "你的分身会先猜你的答案", "你的分身會先猜你的答案")].join(" · ");
+      const n = nudges[0];
+      row.classList.toggle("single", !n);
+      row.innerHTML = `<article class="dtp-card dtp-today"><span class="dtp-kicker">${copy("TODAY'S WAVELENGTH", "今日同频", "今日同頻")}</span><h3>${escapeHtml(title)}</h3><p>${escapeHtml(sub)}</p>
+          <div class="dtp-dots">${Array.from({ length: s.total }, (_, i) => `<i class="${i < s.done ? "on" : ""}"></i>`).join("")}</div>
+          <button type="button" class="dtp-go" data-act="play">${s.done === 0 ? copy("Start", "开始", "開始") : s.done < s.total ? copy("Continue", "继续", "繼續") : copy("See result", "看结果", "看結果")}</button></article>
+        ${n ? `<article class="dtp-card dtp-buddy" data-post="${n.post_id}"><span class="dtp-kicker">${copy("XIAODA FOUND A BUDDY", "小搭帮你找到搭子", "小搭幫你找到搭子")}</span>
+          <h3>${escapeHtml(n.activity || "")} · ${escapeHtml(n.title)}</h3>
+          <p>${escapeHtml([n.when, n.where].filter(Boolean).join(" · "))}${n.when || n.where ? "<br>" : ""}${escapeHtml(n.reason)} · ${copy(`${n.left} spot(s) left`, `还差 ${n.left} 人`, `還差 ${n.left} 人`)}</p>
+          <div class="dtp-acts"><button type="button" class="main" data-act="open">${copy("Take a look", "去看看", "去看看")}</button><button type="button" data-act="dismiss">${copy("Not for me", "不感兴趣", "不感興趣")}</button></div></article>` : ""}`;
+      if (n && n.new) postJSON("/api/nudges/seen", { user_token: token, post_ids: nudges.map((x) => x.post_id) });
+    };
+    row.addEventListener("click", async (e) => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act === "play") openTongpinSheet(doc, api, paint);
+      const card = e.target.closest("[data-post]");
+      if (act === "open" && card) {
+        try { localStorage.setItem("darlink-open-post", card.dataset.post); localStorage.setItem("darlink-community-mode", "discover"); } catch (_e) { /* ignore */ }
+        api.navigate(api.page.community || "community_campus_pulse_feed");
+      }
+      if (act === "dismiss" && card) {
+        await postJSON("/api/nudges/seen", { user_token: token, post_ids: [Number(card.dataset.post)], dismiss: true });
+        paint();
+      }
+    });
+    await paint();
+  }
+
+  function plazaCloseness(item) {
+    const tp = item.tongpin && item.tongpin.shared >= 3 ? item.tongpin.pct : 0;
+    return tp + 15 * ((item.shared_tags || []).length);
+  }
+
+  function sortPlazaByCloseness(items) {
+    const twins = items.filter((x) => x.type === "user_twin").sort((a, b) => plazaCloseness(b) - plazaCloseness(a));
+    let k = 0;
+    return items.map((x) => (x.type === "user_twin" ? twins[k++] : x));
+  }
+
+  function mountCommunityExtras(doc, { cv2, token, api } = {}) {
+    const head = doc.querySelector(".dls-head");
+    if (!head || !cv2 || head.querySelector(".dls-search")) return;
+    appendStyle(doc, "tongpin", tongpinCss());
+    const win = doc.defaultView || window;
+    head.querySelector(".dls-post")?.insertAdjacentHTML("beforebegin", `<button type="button" class="dls-search" aria-label="${copy("Search", "搜索", "搜尋")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>`);
+    const toDiscover = () => head.querySelector('.dls-tab[data-mode="discover"]:not(.on)')?.click();
+    const openPostById = async (id) => {
+      const res = await getJSON(`/api/community/v2/posts/${id}${token ? `?user_token=${encodeURIComponent(token)}` : ""}`);
+      if (res && res.ok && res.post) cv2.openPost(res.post);
+    };
+    const mark = (text, q) => {
+      const safe = escapeHtml(text || "");
+      if (!q) return safe;
+      const i = safe.toLowerCase().indexOf(escapeHtml(q).toLowerCase());
+      return i < 0 ? safe : `${safe.slice(0, i)}<mark>${safe.slice(i, i + escapeHtml(q).length)}</mark>${safe.slice(i + escapeHtml(q).length)}`;
+    };
+
+    const openSearch = () => {
+      doc.querySelector(".dlc-sheet")?.remove();
+      const node = doc.createElement("div");
+      node.className = "dlc-sheet";
+      node.setAttribute("data-darlink-local-control", "true");
+      const hot = Array.from(cv2.root.querySelectorAll(".dlc-tags [data-tag]")).map((b) => b.dataset.tag).slice(0, 6);
+      const suggestions = [...new Set([...hot, copy("buddy", "找搭子", "找搭子"), copy("finals", "期末", "期末"), copy("exhibition", "看展", "看展")])].slice(0, 8);
+      node.innerHTML = `<section class="dlc-panel dsr" role="dialog" aria-modal="true">
+        <div class="dsr-bar"><input type="search" enterkeyhint="search" placeholder="${copy("People, posts, topics, Zhihu", "搜同学、帖子、话题、知乎", "搜同學、帖子、話題、知乎")}"><button type="button" class="dlc-x">${copy("Cancel", "取消", "取消")}</button></div>
+        <div class="dsr-body"><h5>${copy("Try", "大家在搜", "大家在搜")}</h5><div class="dsr-chips">${suggestions.map((t) => `<button type="button" data-q="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}</div></div></section>`;
+      doc.body.appendChild(node);
+      const input = node.querySelector("input");
+      const out = node.querySelector(".dsr-body");
+      let seq = 0;
+      let results = { posts: [] };
+      const run = async (q) => {
+        const my = ++seq;
+        q = q.trim();
+        if (!q) return;
+        out.innerHTML = `<div class="dsr-empty">${copy("Searching…", "正在搜索…", "正在搜尋…")}</div>`;
+        const res = await getJSON(`/api/community/v2/search?q=${encodeURIComponent(q)}${token ? `&user_token=${encodeURIComponent(token)}` : ""}`);
+        if (my !== seq) return;
+        if (!res || !res.ok) { out.innerHTML = `<div class="dsr-empty">${copy("Search is unavailable.", "搜索暂时不可用。", "搜尋暫時不可用。")}</div>`; return; }
+        results = res;
+        const people = res.people || [];
+        const posts = res.posts || [];
+        const zh = res.zhihu || [];
+        const tags = res.tags || [];
+        if (!people.length && !posts.length && !zh.length) { out.innerHTML = `<div class="dsr-empty">${copy("Nothing found. Try another word.", "没找到，换个词试试。", "沒找到，換個詞試試。")}</div>`; return; }
+        out.innerHTML = `${people.length ? `<h5>${copy("People", "同学", "同學")}</h5><div class="dsr-people">${people.map((p) => `<button type="button" class="dsr-person" data-pid="${escapeHtml(p.profile_id)}">${dtpAvatar(p)}<span><b>${mark(p.name, q)}</b><small>${mark([p.school, p.title].filter(Boolean).join(" · "), q)}</small></span></button>`).join("")}</div>` : ""}
+          ${tags.length ? `<h5>${copy("Topics", "话题", "話題")}</h5><div class="dsr-chips">${tags.map((t) => `<button type="button" data-tag="${escapeHtml(t)}">#${mark(t, q)}</button>`).join("")}</div>` : ""}
+          ${posts.length ? `<h5>${copy("Posts", "帖子", "帖子")}</h5>${posts.map((p) => `<button type="button" class="dsr-post" data-id="${p.id}"><b>${mark(p.title || String(p.body || "").slice(0, 40), q)}</b><small>${escapeHtml((p.author && p.author.name) || "")}${p.visibility === "friends" ? ` · ${copy("friends only", "仅好友", "僅好友")}` : ""} · ${mark(String(p.body || "").replace(/\s+/g, " ").slice(0, 60), q)}</small></button>`).join("")}` : ""}
+          ${zh.length ? `<h5>${copy("From Zhihu", "知乎上的讨论", "知乎上的討論")}</h5>${zh.map((z) => `<a class="dsr-zh" href="${escapeHtml(z.url)}" target="_blank" rel="noopener noreferrer"><b>${mark(z.title, q)}</b><small>${escapeHtml(z.summary || "")}</small></a>`).join("")}` : ""}`;
+      };
+      let timer = null;
+      input.addEventListener("input", () => { win.clearTimeout(timer); timer = win.setTimeout(() => run(input.value), 450); });
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { win.clearTimeout(timer); run(input.value); } });
+      node.addEventListener("click", (e) => {
+        if (e.target === node || e.target.closest(".dlc-x")) { node.remove(); return; }
+        const qb = e.target.closest("[data-q]");
+        if (qb) { input.value = qb.dataset.q; run(qb.dataset.q); return; }
+        const tb = e.target.closest("[data-tag]");
+        if (tb) { input.value = tb.dataset.tag; run(tb.dataset.tag); return; }
+        const pb = e.target.closest("[data-pid]");
+        if (pb) { node.remove(); openPlazaTwinModal(pb.dataset.pid, api, doc); return; }
+        const post = e.target.closest(".dsr-post");
+        if (post) {
+          const row = (results.posts || []).find((x) => String(x.id) === post.dataset.id);
+          if (row) { node.remove(); cv2.openPost(row); }
+        }
+      });
+      win.setTimeout(() => input.focus(), 50);
+    };
+    head.querySelector(".dls-search").addEventListener("click", openSearch);
+
+    // buddy nudge at the top of the campus feed
+    if (token) {
+      getJSON(`/api/nudges/buddy?user_token=${encodeURIComponent(token)}`).then((res) => {
+        const n = res && res.ok && (res.items || [])[0];
+        if (!n || cv2.root.querySelector(".dnb")) return;
+        const bar = cv2.root.querySelector(".dlc-bar");
+        bar && bar.insertAdjacentHTML("beforebegin", `<button type="button" class="dnb" data-post="${n.post_id}"><i>${copy("Buddy", "搭子", "搭子")}</i><span>${copy("Xiaoda found a match: ", "小搭发现一个和你对得上的搭子：", "小搭發現一個和你對得上的搭子：")}<b>${escapeHtml(n.activity || "")} · ${escapeHtml(n.title)}</b>${n.when ? ` · ${escapeHtml(n.when)}` : ""} · ${escapeHtml(n.reason)}</span>›</button>`);
+        cv2.root.querySelector(".dnb").addEventListener("click", () => openPostById(n.post_id));
+      });
+    }
+    // a post opened from elsewhere (home buddy card)
+    let pending = null;
+    try { pending = localStorage.getItem("darlink-open-post"); localStorage.removeItem("darlink-open-post"); } catch (_e) { /* ignore */ }
+    if (pending) { toDiscover(); win.setTimeout(() => openPostById(Number(pending)), 300); }
   }
 
 
@@ -7470,6 +7838,7 @@
     mountZhihuHotPanel(doc, { afterNode: rightAside ? panel : null, feedColumn, requireLogin: requireCommunityLogin, token });
     const cv2 = mountCommunityV2(doc, { feedColumn, oldComposer: composer, oldFeed: feedContainer, token, toast: showFriendToast, requireLogin: requireCommunityLogin, api });
     mountCommunitySplit(doc, { feedColumn, aside: rightAside, hub: panel, cv2, token, toast: showFriendToast, requireLogin: requireCommunityLogin, api });
+    mountCommunityExtras(doc, { cv2, token, api });
 
     const incomingList = panel.querySelector('[data-list="incoming"]');
     const friendsList = panel.querySelector('[data-list="friends"]');
@@ -10472,7 +10841,7 @@
       if (page === api.page.onboard1) enhanceStep1Questionnaire(doc, api);
       if (page === api.page.onboard2) enhanceChatOnboarding(doc, api, 2);
       if (page === api.page.onboard3) enhanceChatOnboarding(doc, api, 3);
-      if (page === api.page.home) enhanceHome(doc, api).then(() => mountTwinDaily(doc, api)).catch(() => {});
+      if (page === api.page.home) enhanceHome(doc, api).then(() => mountTwinDaily(doc, api)).then(() => mountTongpinHome(doc, api)).catch(() => {});
       if (page === api.page.digitalPlaza) enhanceDigitalPlazaPage(doc, api);
       if (page === api.page.exploreChat) enhanceExploreChat(doc, api);
       if (page === api.page.xiaodaChat) enhanceXiaodaFreeChat(doc, api);
