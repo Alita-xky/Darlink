@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>谁是本人 · Darlink</title>
+  <style>
+    :root { --ink:#1d1d1f; --ink2:#6e6e73; --fill:#f2f2f7; --hot:#ff2442; --real:#059669; --twin:#7c3aed; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f5f5f7; color:var(--ink); -webkit-font-smoothing:antialiased;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif; }
+    .wrap { max-width:520px; margin:0 auto; padding:20px 16px 40px; }
+    header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+    header img { width:52px; height:52px; border-radius:16px; object-fit:cover; background:#fff; }
+    header h1 { margin:0; font-size:20px; letter-spacing:-.01em; }
+    header p { margin:2px 0 0; font-size:13px; color:var(--ink2); }
+    .card { background:#fff; border-radius:22px; padding:18px; box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06); margin-bottom:14px; }
+    label { display:block; font-size:13px; font-weight:600; color:var(--ink2); margin:0 0 8px; }
+    input, textarea { width:100%; border:.5px solid rgba(0,0,0,.12); background:var(--fill); border-radius:14px; padding:12px 14px; font-size:16px; outline:none; font-family:inherit; }
+    input:focus, textarea:focus { border-color:rgba(255,36,66,.5); box-shadow:0 0 0 4px rgba(255,36,66,.1); }
+    .primary { width:100%; border:0; border-radius:14px; padding:15px; font-size:17px; font-weight:650; background:var(--hot); color:#fff; margin-top:10px; }
+    .primary:disabled { opacity:.5; }
+    .ghost { width:100%; border:0; border-radius:14px; padding:13px; font-size:15px; font-weight:650; background:var(--fill); color:var(--ink); margin-top:8px; }
+    .q { font-size:21px; font-weight:700; letter-spacing:-.015em; line-height:1.35; margin:0 0 12px; }
+    .k { font-size:12px; font-weight:700; color:var(--hot); margin-bottom:6px; }
+    .muted { color:var(--ink2); font-size:14px; text-align:center; padding:16px 0; line-height:1.6; }
+    .pick { display:block; width:100%; border:2px solid transparent; border-radius:18px; padding:16px; margin-bottom:10px; text-align:left; background:var(--fill); font-size:17px; line-height:1.45; color:var(--ink); }
+    .pick b { display:block; font-size:13px; color:var(--ink2); margin-bottom:4px; }
+    .pick.on { border-color:var(--hot); background:#fff0f3; }
+    .pick.real { border-color:var(--real); background:#eafaf2; }
+    .pick.twin { border-color:var(--twin); background:#f3edff; }
+    .verdict { font-size:22px; font-weight:800; text-align:center; margin:4px 0 8px; }
+    .note { font-size:12px; color:var(--ink2); margin-top:8px; line-height:1.5; }
+    .split { display:grid; grid-template-columns:1fr; gap:10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><img src="/files/kanshan/kanshan.jpg" alt="刘看山"><div><h1>谁是本人？</h1><p id="sub">猜猜哪条是真人写的</p></div></header>
+    <div id="view"></div>
+  </div>
+  <script>
+    (function () {
+      "use strict";
+      const room = new URLSearchParams(location.search).get("room") || "";
+      const storeKey = `darlink-who-${room}`;
+      let me = null;
+      try { me = JSON.parse(localStorage.getItem(storeKey) || "null"); } catch (_e) { me = null; }
+      const view = document.getElementById("view");
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const api = async (path, body) => (await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" })).json();
+      const session = () => { try { return JSON.parse(localStorage.getItem("darlink-auth-session") || "null"); } catch (_e) { return null; } };
+      let lastKey = "";
+      let busy = false;
+
+      const saveMe = (res) => { me = { id: res.guest, name: res.name, role: res.role }; localStorage.setItem(storeKey, JSON.stringify(me)); lastKey = ""; tick(); };
+
+      function joinView() {
+        const s = session();
+        view.innerHTML = `
+          <div class="card"><div class="k">我是观众</div>
+            <label>昵称（猜对会上火眼金睛榜）</label><input id="nick" maxlength="12" placeholder="比如：猜谁都准">
+            <button class="primary" id="goAud">进场开猜</button></div>
+          <div class="card"><div class="k">我是台上选手</div>
+            ${s && s.token ? `<p class="note" style="margin:0 0 4px">已登录 ${esc(s.email || "")}，你的分身会和你一起答题。</p><button class="ghost" id="goPlayer">用这个账号上台</button>`
+              : `<label>用 Darlink 账号登录，才能叫出你的分身</label><input id="em" type="email" placeholder="大学邮箱" autocomplete="username">
+                 <div style="height:8px"></div><input id="pw" type="password" placeholder="密码" autocomplete="current-password"><button class="ghost" id="login">登录并上台</button>`}
+            <p class="note" id="err"></p></div>`;
+        document.getElementById("goAud").onclick = async (e) => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          const res = await api("/api/who/join", { room, role: "audience", nickname: document.getElementById("nick").value });
+          if (res.ok) saveMe(res); else { btn.disabled = false; document.getElementById("err").textContent = res.reason === "no_room" ? "房间不存在" : "进场失败，再试一次"; }
+        };
+        const asPlayer = async (token) => {
+          const res = await api("/api/who/join", { room, role: "player", user_token: token });
+          if (res.ok) saveMe(res); else document.getElementById("err").textContent = res.reason === "auth_required" ? "登录已过期，请重新登录" : res.reason === "room_full" ? "选手满了" : "上台失败";
+        };
+        document.getElementById("goPlayer") && (document.getElementById("goPlayer").onclick = () => asPlayer(session().token));
+        document.getElementById("login") && (document.getElementById("login").onclick = async (e) => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          const res = await api("/api/auth/verify", { email: document.getElementById("em").value.trim(), password: document.getElementById("pw").value });
+          btn.disabled = false;
+          if (!res.ok || !res.session) { document.getElementById("err").textContent = "邮箱或密码不对"; return; }
+          localStorage.setItem("darlink-auth-session", JSON.stringify(res.session));
+          asPlayer(res.session.token);
+        });
+      }
+
+      function audience(s) {
+        const r = s.round;
+        if (s.phase === "lobby" || !r) { view.innerHTML = '<div class="card muted">已进场！等主持人出题……</div>'; return; }
+        if (s.phase === "asking" || s.phase === "imitating") {
+          view.innerHTML = `<div class="card"><div class="k">第 ${r.no} 题 · ${esc(r.player)} 上台</div><p class="q">${esc(r.question)}</p>
+            <p class="muted">${s.phase === "asking" ? "选手正在作答……" : "分身正在模仿本人……"}准备好你的火眼金睛</p></div>`;
+          return;
+        }
+        if (s.phase === "guessing") {
+          const mine = s.me.vote;
+          view.innerHTML = `<div class="card"><div class="k">第 ${r.no} 题 · 哪条是 ${esc(r.player)} 本人写的？</div><p class="q">${esc(r.question)}</p>
+            ${["A", "B"].map((k) => `<button class="pick${mine === k ? " on" : ""}" data-k="${k}"><b>${k}${mine === k ? " · 你选了这条" : ""}</b>${esc(r[k])}</button>`).join("")}
+            <p class="note">揭晓前可以改。</p></div>`;
+          view.querySelectorAll(".pick").forEach((b) => b.onclick = async () => { await api("/api/who/vote", { room, guest: me.id, choice: b.dataset.k }); lastKey = ""; tick(); });
+          return;
+        }
+        if (s.phase === "reveal") {
+          const right = s.me.vote && s.me.vote === r.real_is;
+          view.innerHTML = `<div class="card"><div class="verdict">${!s.me.vote ? "这题你没投" : right ? "猜对了！+1" : "被分身骗了……"}</div>
+            ${["A", "B"].map((k) => `<div class="pick ${r.real_is === k ? "real" : "twin"}"><b>${k} · ${r.real_is === k ? "本人" : "AI 分身"} · ${r.pcts[k]}%</b>${esc(r[k])}</div>`).join("")}
+            <p class="muted">你的得分：<b>${s.me.score}</b></p></div>`;
+        }
+      }
+
+      function player(s) {
+        const r = s.round;
+        if (s.phase === "lobby" || !r) { view.innerHTML = '<div class="card muted">你已上台！等主持人出题。<br>像平时发微信一样回答就好，别太正经。</div>'; return; }
+        if (!s.me.my_turn) { view.innerHTML = `<div class="card muted">这一轮是 ${esc(r.player)} 上台，等你的回合～</div>`; return; }
+        if (s.phase === "asking" && !s.me.answered) {
+          if (view.querySelector("#ans")) return;
+          view.innerHTML = `<div class="card"><div class="k">第 ${r.no} 题 · 轮到你了</div><p class="q">${esc(r.question)}</p>
+            <textarea id="ans" rows="3" maxlength="120" placeholder="像平时发微信一样回"></textarea>
+            <button class="primary" id="send">交卷</button>
+            <p class="note">${r.error ? "分身刚才没答上来，再交一次。" : "你的分身看不到你写了什么，只知道大概长度。"}</p></div>`;
+          document.getElementById("send").onclick = async (e) => {
+            const text = document.getElementById("ans").value.trim(); if (!text) return;
+            busy = true; e.currentTarget.disabled = true; e.currentTarget.textContent = "分身正在模仿你……";
+            await api("/api/who/answer", { room, guest: me.id, text });
+            busy = false; lastKey = ""; tick();
+          };
+          return;
+        }
+        if (s.phase === "imitating" || s.phase === "asking") { view.innerHTML = '<div class="card muted">交卷了！分身正在模仿你……</div>'; return; }
+        const twinKey = r.A === s.me.mine ? "B" : "A";
+        if (s.phase === "guessing") {
+          view.innerHTML = `<div class="card"><div class="k">观众正在猜……已有 ${r.voted} 人投票</div><p class="q">${esc(r.question)}</p>
+            <div class="pick real"><b>你写的</b>${esc(s.me.mine)}</div><div class="pick twin"><b>你的分身写的</b>${esc(r[twinKey])}</div></div>`;
+          return;
+        }
+        if (s.phase === "reveal") {
+          view.innerHTML = `<div class="card"><div class="verdict">${r.voted ? `你的分身骗过了 ${r.fooled_pct}% 的人` : "这题没人投票"}</div>
+            <div class="pick real"><b>你写的</b>${esc(s.me.mine)}</div><div class="pick twin"><b>你的分身写的</b>${esc(r[twinKey])}</div>
+            <p class="note">下一轮分身会参考你刚才的真实回答，学得更像你。</p></div>`;
+        }
+      }
+
+      async function tick() {
+        if (busy) return;
+        try {
+          const s = await api(`/api/who/state?room=${encodeURIComponent(room)}&guest=${encodeURIComponent(me ? me.id : "")}`);
+          if (!s.ok) { view.innerHTML = '<div class="card muted">房间不存在或已结束</div>'; return; }
+          if (me && !s.me) { me = null; localStorage.removeItem(storeKey); }
+          document.getElementById("sub").textContent = me ? `${me.name} · ${me.role === "player" ? "选手" : "观众"} · 房间 ${room}` : `房间 ${room}`;
+          if (!me) { if (!view.querySelector("#goAud")) joinView(); return; }
+          const key = JSON.stringify([s.phase, s.round && s.round.no, s.me, s.round && s.round.voted, s.round && s.round.error]);
+          if (key === lastKey) return;
+          lastKey = key;
+          (me.role === "player" ? player : audience)(s);
+        } catch (_e) { /* retry */ }
+      }
+      tick();
+      setInterval(tick, 1500);
+    })();
+  </script>
+</body>
+</html>

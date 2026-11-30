@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>谁是本人 · Darlink</title>
+  <style>
+    :root { --bg:#0b0b0f; --panel:rgba(255,255,255,.06); --line:rgba(255,255,255,.1); --ink:#f5f5f7; --ink2:#a1a1a6;
+      --real:#34d399; --twin:#a78bfa; --hot:#ff4d6d; --ease:cubic-bezier(.25,.1,.25,1); }
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); overflow:hidden;
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; }
+    body::before { content:""; position:fixed; inset:-20%; background:radial-gradient(40% 40% at 15% 10%,rgba(255,77,109,.16),transparent 70%),
+      radial-gradient(35% 35% at 85% 90%,rgba(167,139,250,.16),transparent 70%); pointer-events:none; }
+    .stage { position:relative; height:100%; display:grid; grid-template-rows:auto 1fr auto; gap:2vh; padding:3vh 3vw; }
+    header { display:flex; align-items:center; gap:16px; }
+    .brand { font-size:clamp(20px,1.8vw,30px); font-weight:700; letter-spacing:-.02em; }
+    .brand small { margin-left:10px; font-size:.6em; font-weight:600; color:var(--ink2); }
+    .host { margin-left:auto; display:flex; align-items:center; gap:14px; max-width:46vw; }
+    .host img { width:clamp(64px,6vw,96px); height:clamp(64px,6vw,96px); object-fit:cover; border-radius:22px; background:#fff; }
+    .bubble { position:relative; padding:12px 16px; border-radius:18px; background:#fff; color:#1d1d1f; font-size:clamp(14px,1.2vw,20px); font-weight:600; line-height:1.4; }
+    .bubble::before { content:""; position:absolute; left:-7px; top:50%; width:14px; height:14px; background:#fff; transform:translateY(-50%) rotate(45deg); border-radius:3px; }
+    main { min-height:0; display:flex; flex-direction:column; gap:3vh; }
+    .kicker { font-size:clamp(14px,1.2vw,20px); font-weight:700; color:var(--hot); letter-spacing:.04em; }
+    .question { font-size:clamp(30px,3.8vw,68px); font-weight:750; letter-spacing:-.025em; line-height:1.15; }
+    .question.small { font-size:clamp(22px,2.4vw,40px); }
+    .wait { font-size:clamp(18px,1.8vw,30px); color:var(--ink2); display:flex; align-items:center; gap:14px; }
+    .dots i { display:inline-block; width:12px; height:12px; margin:0 4px; border-radius:50%; background:var(--hot); animation:blink 1.2s infinite both; }
+    .dots i:nth-child(2) { animation-delay:.2s; } .dots i:nth-child(3) { animation-delay:.4s; }
+    .cards { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:2.4vw; align-items:stretch; }
+    .card { position:relative; border-radius:32px; background:var(--panel); border:2px solid var(--line); padding:3.4vh 2.4vw; display:flex; flex-direction:column; gap:2vh;
+      animation:pop .6s var(--ease) both; transition:border-color .5s var(--ease), box-shadow .5s var(--ease), opacity .5s var(--ease); }
+    .card .tag { font-size:clamp(40px,4.4vw,80px); font-weight:800; line-height:1; opacity:.9; }
+    .card .text { flex:1; font-size:clamp(26px,3vw,54px); font-weight:650; line-height:1.35; letter-spacing:-.01em; }
+    .card .who { align-self:flex-start; padding:8px 18px; border-radius:999px; font-size:clamp(16px,1.6vw,28px); font-weight:800; animation:pop .5s var(--ease) both; }
+    .card.real { border-color:var(--real); box-shadow:0 0 0 2px var(--real),0 0 80px rgba(52,211,153,.25); }
+    .card.real .who { background:var(--real); color:#04261a; }
+    .card.twin { border-color:var(--twin); }
+    .card.twin .who { background:var(--twin); color:#140b2b; }
+    .meter { height:14px; border-radius:7px; background:rgba(255,255,255,.08); overflow:hidden; }
+    .meter i { display:block; height:100%; width:0; background:#fff; transition:width .9s var(--ease); }
+    .card.real .meter i { background:var(--real); } .card.twin .meter i { background:var(--twin); }
+    .pct { font-size:clamp(16px,1.5vw,26px); color:var(--ink2); }
+    .pct b { color:var(--ink); font-size:1.5em; }
+    .headline { font-size:clamp(26px,3vw,52px); font-weight:800; letter-spacing:-.02em; text-align:center; animation:pop .6s var(--ease) .3s both; }
+    .headline em { font-style:normal; color:var(--hot); }
+    .lobby { margin:auto; text-align:center; max-width:80vw; }
+    .lobby h1 { font-size:clamp(56px,7vw,128px); margin:0; letter-spacing:-.04em; }
+    .lobby p { font-size:clamp(18px,1.8vw,30px); color:var(--ink2); line-height:1.5; }
+    .players { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:2vh; }
+    .players span { padding:8px 16px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-size:clamp(14px,1.3vw,22px); }
+    .players span b { color:var(--twin); margin-left:6px; }
+    .cards.rev { flex:0 1 auto; }
+    .cards.rev .card { padding:2.6vh 2vw; gap:1.4vh; }
+    .cards.rev .card .tag { font-size:clamp(28px,3vw,52px); }
+    .cards.rev .card .text { font-size:clamp(22px,2.3vw,42px); }
+    .board { display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; font-size:clamp(14px,1.3vw,22px); color:var(--ink2); animation:pop .5s var(--ease) .6s both; }
+    .board span { padding:6px 14px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--ink); }
+    .board span b { color:#fde68a; margin-left:6px; }
+    footer { display:flex; align-items:flex-end; gap:20px; }
+    .qr { background:#fff; padding:10px; border-radius:16px; line-height:0; }
+    .qr img { width:clamp(96px,10vw,150px); height:auto; image-rendering:pixelated; }
+    .join-text { font-size:clamp(14px,1.3vw,22px); color:var(--ink2); }
+    .join-text b { display:block; color:var(--ink); font-size:1.5em; letter-spacing:.06em; }
+    .controls { margin-left:auto; display:flex; gap:10px; align-items:center; }
+    .controls input { width:min(420px,30vw); border:0; border-radius:999px; padding:12px 18px; font-size:16px; background:rgba(255,255,255,.1); color:var(--ink); outline:none; }
+    .controls button { border:0; border-radius:999px; padding:12px 18px; font-size:16px; font-weight:650; background:rgba(255,255,255,.12); color:var(--ink); cursor:pointer; white-space:nowrap; }
+    .controls button.primary { background:var(--hot); color:#fff; }
+    .controls button:disabled { opacity:.45; }
+    @keyframes pop { from { opacity:0; transform:translateY(14px) scale(.98); } to { opacity:1; transform:none; } }
+    @keyframes blink { 0%,80%,100% { opacity:.25; transform:scale(.8); } 40% { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion: reduce) { .card,.headline,.board,.who { animation:none; } .meter i { transition:none; } }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <header>
+      <div class="brand">谁是本人<small id="roomLabel"></small></div>
+      <div class="host"><div class="bubble" id="hostLine">台上的同学和 TA 的分身答同一道题，你能认出本人吗？</div><img src="/files/kanshan/kanshan.jpg" alt="刘看山"></div>
+    </header>
+    <main id="main"></main>
+    <footer>
+      <div class="qr" id="qr"></div>
+      <div class="join-text">手机扫码来猜<b id="roomCode">----</b><span id="count">0 位观众</span></div>
+      <div class="controls" id="controls" hidden>
+        <input id="customQ" maxlength="60" placeholder="评委出题：输入后按回车（不填就用题库）">
+        <button id="btnNext" class="primary">出题 (N)</button>
+        <button id="btnReveal">揭晓 (R)</button>
+      </div>
+    </footer>
+  </div>
+  <script src="/files/vendor/qrcode.js?v=1"></script>
+  <script>
+    (function () {
+      "use strict";
+      const params = new URLSearchParams(location.search);
+      const hash = new URLSearchParams(location.hash.slice(1));
+      let room = params.get("room") || "";
+      let hostKey = hash.get("host") || "";
+      let last = "";
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const api = async (path, body) => (await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" })).json();
+      const LINES = {
+        lobby: "台上的同学和 TA 的分身答同一道题，你能认出本人吗？",
+        asking: "选手正在手机上作答，分身在旁边偷偷学……",
+        imitating: "本人交卷了！分身正在模仿 TA 的语气。",
+        guessing: "两条里有一条是 AI 写的。手机上投出你心中的本人！",
+        reveal: "答案揭晓！",
+      };
+
+      async function ensureRoom() {
+        if (room) return;
+        const secret = params.get("secret") || prompt("主持人口令（LIVE_HOST_SECRET）") || "";
+        const res = await api("/api/who/rooms", { secret });
+        if (!res.ok) { $("main").innerHTML = '<div class="lobby"><h1>口令不对</h1></div>'; throw new Error("forbidden"); }
+        room = res.room; hostKey = res.host_key;
+        history.replaceState(null, "", `?room=${room}#host=${hostKey}`);
+      }
+
+      function drawQr() {
+        const qr = qrcode(0, "M"); qr.addData(`${location.origin}/pages/live/who-join.html?room=${room}`); qr.make();
+        $("qr").innerHTML = qr.createImgTag(6, 0);
+        $("roomCode").textContent = room;
+        $("roomLabel").textContent = `房间 ${room}`;
+      }
+
+      function playersHtml(s) {
+        if (!s.players.length) return '<div class="players"><span>等选手扫码登录上台……</span></div>';
+        return `<div class="players">${s.players.map((p) => `<span>${esc(p.name)}${p.fooled_pct != null ? `<b>分身骗过 ${p.fooled_pct}%</b>` : ""}</span>`).join("")}</div>`;
+      }
+
+      function render(s) {
+        $("count").textContent = `${s.audience} 位观众`;
+        $("hostLine").textContent = (s.round && s.round.error && s.phase === "asking") ? "分身刚才没答上来，请选手再交一次。" : (LINES[s.phase] || LINES.lobby);
+        const r = s.round;
+        const key = JSON.stringify([s.phase, r && r.no, r && r.voted, s.players, r && r.error]);
+        if (key === last) return;
+        const fresh = !last || JSON.parse(last)[0] !== s.phase || JSON.parse(last)[1] !== (r && r.no);
+        last = key;
+        const main = $("main");
+        if (s.phase === "lobby" || !r) {
+          main.innerHTML = `<div class="lobby"><h1>谁是本人？</h1><p>台上同学和 TA 的 AI 分身答同一道题<br>观众扫码，猜哪条是真人写的</p>${playersHtml(s)}</div>`;
+          return;
+        }
+        if (s.phase === "asking" || s.phase === "imitating") {
+          main.innerHTML = `<div class="kicker">第 ${r.no} 题 · ${esc(r.player)} 上台</div><div class="question">${esc(r.question)}</div>
+            <div class="wait"><span class="dots"><i></i><i></i><i></i></span>${s.phase === "asking" ? `${esc(r.player)} 正在手机上作答` : "本人已交卷，分身正在模仿 TA 的语气"}</div>`;
+          return;
+        }
+        if (s.phase === "guessing") {
+          if (fresh || !main.querySelector(".cards")) {
+            main.innerHTML = `<div class="kicker">第 ${r.no} 题 · 哪条是 ${esc(r.player)} 本人写的？</div><div class="question small">${esc(r.question)}</div>
+              <div class="cards">${["A", "B"].map((k, i) => `<div class="card" style="animation-delay:${i * .25}s"><div class="tag">${k}</div><div class="text">${esc(r[k])}</div></div>`).join("")}</div>
+              <div class="wait" id="voted"></div>`;
+          }
+          main.querySelector("#voted").textContent = `已有 ${r.voted} 人投票`;
+          return;
+        }
+        if (s.phase === "reveal") {
+          const fooledMost = r.fooled_pct >= 50;
+          main.innerHTML = `<div class="kicker">第 ${r.no} 题 · ${esc(r.player)}</div><div class="question small">${esc(r.question)}</div>
+            <div class="cards rev">${["A", "B"].map((k) => {
+              const real = r.real_is === k;
+              return `<div class="card ${real ? "real" : "twin"}"><div class="tag">${k}</div><div class="text">${esc(r[k])}</div>
+                <span class="who">${real ? `${esc(r.player)} 本人` : "AI 分身"}</span>
+                <div class="meter"><i style="width:0" data-w="${r.pcts[k]}"></i></div><div class="pct"><b>${r.pcts[k]}%</b> 的人选了这条</div></div>`;
+            }).join("")}</div>
+            <div class="headline">${r.voted ? (fooledMost ? `分身骗过了 <em>${r.fooled_pct}%</em> 的人！` : `<em>${100 - r.fooled_pct}%</em> 的人认出了本人`) : "这题没人投票"}</div>
+            ${(s.top || []).length ? `<div class="board">火眼金睛榜 ${s.top.map((t, i) => `<span>${i + 1}. ${esc(t.name)}<b>${t.score}</b></span>`).join("")}</div>` : ""}`;
+          setTimeout(() => main.querySelectorAll(".meter i").forEach((m) => { m.style.width = `${m.dataset.w}%`; }), 80);
+        }
+      }
+
+      async function poll() {
+        try { render(await api(`/api/who/state?room=${encodeURIComponent(room)}`)); } catch (_e) { /* keep polling */ }
+        setTimeout(poll, 1200);
+      }
+
+      async function host(action, button) {
+        if (!hostKey) return;
+        if (button) button.disabled = true;
+        try {
+          const question = action === "next" ? $("customQ").value.trim() : "";
+          const s = await api("/api/who/host", { room, host_key: hostKey, action, question });
+          if (action === "next" && s.reason === "no_player") $("hostLine").textContent = "还没有选手上台，请选手先扫码登录。";
+          else if (action === "next") $("customQ").value = "";
+          last = ""; if (s.phase) render(s);
+        } finally { if (button) button.disabled = false; }
+      }
+
+      ensureRoom().then(() => {
+        drawQr();
+        if (hostKey) {
+          $("controls").hidden = false;
+          $("btnNext").onclick = (e) => host("next", e.currentTarget);
+          $("btnReveal").onclick = (e) => host("reveal", e.currentTarget);
+          $("customQ").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) host("next", $("btnNext")); });
+          document.addEventListener("keydown", (e) => {
+            if (e.target === $("customQ")) return;
+            if (e.key === "n" || e.key === "N") host("next", $("btnNext"));
+            if (e.key === "r" || e.key === "R") host("reveal", $("btnReveal"));
+          });
+        }
+        poll();
+      }).catch(() => {});
+    })();
+  </script>
+</body>
+</html>
