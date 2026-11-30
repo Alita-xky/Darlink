@@ -16,7 +16,7 @@ import httpx
 import community_store as cs
 from db import SessionLocal
 from models import (CommunityBookmark, CommunityBuddyJoin, CommunityComment, CommunityLike, CommunityPollVote,
-                    CommunityPost, User, UserProfile)
+                    CommunityPost, StanceTopic, User, UserProfile, UserStance)
 
 TYPES = {"note", "buddy", "poll", "link"}
 ACTIVITIES = ["约自习", "约饭", "约运动", "约看展", "约旅行", "约游戏", "其他"]
@@ -94,6 +94,7 @@ def _row(db, post, viewer, liked, bookmarked, viewer_school):
     base["tags"] = [str(t).lstrip("#") for t in (base.get("tags") or []) if str(t).lstrip("#")]
     base.update({
         "post_type": kind,
+        "visibility": "friends" if (post.extra or {}).get("vis") == "friends" else "public",
         "title": post.title or "",
         "extra": extra,
         "cover": cover,
@@ -130,6 +131,8 @@ def feed(token: str = "", tab: str = "recommend", tag: str = "", limit: int = 40
         now = datetime.utcnow()
         for post in q.all():
             if post.source == "preset":  # old template posts (masked public figures, English filler) stay out of the feed
+                continue
+            if is_friends_only(post) and (tab != "saved" or not can_see(db, post, viewer.id if viewer else None)):
                 continue
             if tag and tag.lstrip("#") not in [str(t).lstrip("#") for t in (post.tags or [])]:
                 continue
@@ -184,12 +187,14 @@ def validate_extra(kind, extra):
     return {}
 
 
-def create(user_id, kind, title, body, tags, image_url, extra):
+def create(user_id, kind, title, body, tags, image_url, extra, visibility="public"):
     if kind not in TYPES:
         kind = "note"
     extra = validate_extra(kind, extra)
     if extra is None:
         return None, "bad_extra"
+    if visibility == "friends":
+        extra = {**extra, "vis": "friends"}
     tags = [_clean(t, 16).lstrip("#") for t in (tags or []) if _clean(t, 16)][:5]
     body = _clean(body, 1200) or _clean(title, 40) or (extra or {}).get("title", "")
     if not body:
@@ -405,3 +410,129 @@ async def twin_draft(user_id: int, kind: str, hint: str) -> Optional[dict]:
                 "options": [_clean(o, 20) for o in (data.get("options") or []) if _clean(o, 20)][:4]}
     except Exception:
         return None
+
+
+# ---------------- friends circle (moments) ----------------
+def friend_ids(db, user_id):
+    """Accepted friends of a user."""
+    from models import FriendRequest
+    if not user_id:
+        return set()
+    rows = db.query(FriendRequest.from_user_id, FriendRequest.to_user_id).filter(
+        ((FriendRequest.from_user_id == user_id) | (FriendRequest.to_user_id == user_id)) & (FriendRequest.status == "accepted")).all()
+    return {b if a == user_id else a for a, b in rows} - {user_id}
+
+
+def is_friends_only(post):
+    return (post.extra or {}).get("vis") == "friends"
+
+
+def can_see(db, post, viewer_id):
+    if not is_friends_only(post):
+        return True
+    if not viewer_id:
+        return False
+    return post.user_id == viewer_id or post.user_id in friend_ids(db, viewer_id)
+
+
+def visible_to(post_id, token):
+    db = SessionLocal()
+    try:
+        post = db.query(CommunityPost).filter_by(id=post_id).first()
+        if not post:
+            return True  # let the caller report not_found
+        viewer = _viewer(db, token)
+        return can_see(db, post, viewer.id if viewer else None)
+    finally:
+        db.close()
+
+
+def _display_name(db, uid, cache):
+    if uid not in cache:
+        name = cs._public_user_summary(db, uid).get("name") or ""
+        cache[uid] = "同学" if not name or name == "Campus Twin" else name
+    return cache[uid]
+
+
+def _resonance(db, me, friends, name_of, profile_of, limit=4):
+    """Stance pairs: me and a friend answered the same topic. Same side or opposite sides, both make a good opener."""
+    if not friends:
+        return []
+    mine = {s.topic_key: s for s in db.query(UserStance).filter_by(user_id=me).all()}
+    if not mine:
+        return []
+    theirs = db.query(UserStance).filter(UserStance.user_id.in_(list(friends)), UserStance.topic_key.in_(list(mine))).all()
+    topics = {t.topic_key: t for t in db.query(StanceTopic).filter(StanceTopic.topic_key.in_(list(mine))).all()}
+    groups = {}
+    for s in sorted(theirs, key=lambda x: x.created_at or datetime.min, reverse=True):
+        if s.topic_key in topics:  # one card per topic and side: friends on my side together, one friend on the other side
+            groups.setdefault((s.topic_key, s.option_index == mine[s.topic_key].option_index), []).append(s)
+    out = []
+    for (key, same), rows in groups.items():
+        t = topics[key]
+        m = mine[key]
+        opts = t.options or []
+
+        def label(i):
+            o = opts[i] if isinstance(i, int) and 0 <= i < len(opts) else ""
+            return str(o.get("label") if isinstance(o, dict) else o)[:30]
+        first = rows[0]
+        at = max([d for d in (first.created_at, m.created_at) if d] or [datetime.utcnow()])
+        out.append({"kind": "sync", "at": cs._iso_utc(at), "sync": {
+            "friend_id": first.user_id, "friend": name_of(first.user_id), "friend_profile_id": profile_of(first.user_id),
+            "others": [name_of(r.user_id) for r in rows[1:4]] if same else [],
+            "question": t.question or "", "same": same, "mine": label(m.option_index), "theirs": label(first.option_index)}})
+    out.sort(key=lambda x: x["at"], reverse=True)
+    return out[:limit]
+
+
+def moments(token: str = "", limit: int = 40):
+    """Posts by me and my friends (public and friends-only), newest first, with likes and comments
+    from inside the circle only, plus resonance cards."""
+    import crud
+    db = SessionLocal()
+    try:
+        viewer = _viewer(db, token)
+        if not viewer:
+            return {"ok": False, "reason": "auth_required"}
+        friends = friend_ids(db, viewer.id)
+        circle = friends | {viewer.id}
+        liked = {r[0] for r in db.query(CommunityLike.post_id).filter_by(user_id=viewer.id).all()}
+        bookmarked = {r[0] for r in db.query(CommunityBookmark.post_id).filter_by(user_id=viewer.id).all()}
+        viewer_school = _school(_profile_meta(db, viewer.id))
+        names = {}
+        name_of = lambda uid: _display_name(db, uid, names)
+        profiles = {}
+
+        def profile_of(uid):
+            if uid not in profiles:
+                profiles[uid] = crud._public_user_summary(uid).get("profile_id") or f"user-{uid}"
+            return profiles[uid]
+        posts = (db.query(CommunityPost).filter(CommunityPost.user_id.in_(list(circle)), CommunityPost.source == "user")
+                 .order_by(CommunityPost.created_at.desc()).limit(limit).all())
+        items = []
+        for post in posts:
+            row = _row(db, post, viewer, liked, bookmarked, viewer_school)
+            row.pop("preview_comments", None)
+            row["author"]["name"] = name_of(post.user_id)
+            likers = [u for (u,) in db.query(CommunityLike.user_id).filter_by(post_id=post.id).order_by(CommunityLike.id).all()]
+            row["likers"] = [name_of(u) for u in likers if u in circle][:24]
+            comments = db.query(CommunityComment).filter_by(post_id=post.id).order_by(CommunityComment.created_at.asc()).limit(60).all()
+            row["circle_comments"] = [{"id": c.id, "name": cs._comment_row(db, c)["author"].get("name") if (c.author_type or "user") != "user" else name_of(c.user_id),
+                                       "body": c.body or "", "mine": c.user_id == viewer.id and (c.author_type or "user") == "user"}
+                                      for c in comments if c.user_id in circle]
+            items.append({"kind": "post", "at": row.get("created_at") or "", "post": row})
+        items += _resonance(db, viewer.id, friends, name_of, profile_of)
+        items.sort(key=lambda it: it["at"] or "", reverse=True)
+        friend_rows = []
+        for fid in friends:
+            summary = cs._public_user_summary(db, fid)
+            friend_rows.append({"user_id": fid, "profile_id": profile_of(fid), "name": name_of(fid),
+                                "avatar": summary.get("avatar") if summary.get("name") != "Campus Twin" else "",
+                                "school": _school(_profile_meta(db, fid))})
+        friend_rows.sort(key=lambda f: f["name"])
+        me = cs._public_user_summary(db, viewer.id)
+        return {"ok": True, "items": items, "friends": friend_rows,
+                "me": {"name": name_of(viewer.id), "avatar": me.get("avatar") if me.get("name") != "Campus Twin" else "", "school": viewer_school}}
+    finally:
+        db.close()

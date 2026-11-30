@@ -181,7 +181,10 @@ async def delete_post(post_id: int, req: CommunityDeleteBody):
 
 
 @router.get("/posts/{post_id}/comments")
-async def get_comments(post_id: int, limit: int = Query(50, ge=1, le=100)):
+async def get_comments(post_id: int, limit: int = Query(50, ge=1, le=100), user_token: str = Query("")):
+    import community_v2
+    if not community_v2.visible_to(post_id, user_token):
+        return {"ok": False, "reason": "not_found"}
     comments, reason = community_store.list_community_comments(post_id, limit=limit)
     if reason == "not_found":
         return {"ok": False, "reason": "not_found"}

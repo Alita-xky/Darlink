@@ -6212,7 +6212,7 @@
       const cover = p.cover && p.cover.kind === "image"
         ? `<img src="${escapeHtml(p.cover.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
         : excerpt.length >= 12
-          ? `<div class="dlc-quote" style="--g1:${g[0]};--g2:${g[1]}"><q>${escapeHtml(excerpt.slice(0, 140))}</q></div>`
+          ? `<div class="dlc-quote" style="--g1:${g[0]};--g2:${g[1]}"><q style="-webkit-line-clamp:${3 + (p.id % 4)}">${escapeHtml(excerpt.slice(0, 140))}</q></div>`
           : `<div class="dlc-text" style="--g1:${g[0]};--g2:${g[1]};min-height:${120 + (p.id % 4) * 26}px">${escapeHtml(title.slice(0, 28))}</div>`;
       return `<article class="dlc-card" data-id="${p.id}">
         <div class="dlc-cover">${cover}${kindBadge(p)}</div>
@@ -6320,7 +6320,7 @@
           <button type="button" data-act="twin">✨ ${copy("Twin drafts", "分身帮我想", "分身幫我想")}</button><button type="button" class="send" data-act="send">${copy("Send", "发送", "發送")}</button></div>`);
       const comments = node.querySelector(".dlc-comments");
       const loadComments = async () => {
-        const res = await getJSON(`/api/community/posts/${id}/comments`);
+        const res = await getJSON(`/api/community/posts/${id}/comments${token ? `?user_token=${encodeURIComponent(token)}` : ""}`);
         const list = (res && res.comments) || [];
         comments.innerHTML = list.length ? list.map((c) => `<div class="dlc-comment"><b>${escapeHtml((c.author && c.author.name) || "")}</b>${escapeHtml(c.body || "")}</div>`).join("")
           : `<div class="dlc-hint">${copy("No comments yet.", "还没有评论，抢个沙发。", "還沒有評論，搶個沙發。")}</div>`;
@@ -6398,8 +6398,9 @@
       reader.readAsDataURL(file);
     });
 
-    const openComposer = () => {
+    const openComposer = (opts = {}) => {
       let kind = "note";
+      let vis = opts.vis === "friends" ? "friends" : "public";
       let image = "";
       let link = null;
       const chosenTags = new Set();
@@ -6409,6 +6410,9 @@
           <div class="dlc-seg" style="margin-top:12px">${Object.entries(KIND).map(([k, label]) => `<button type="button" data-kind="${k}" class="${k === kind ? "on" : ""}">${label}</button>`).join("")}</div>
           <div data-fields></div>
           <label>${copy("Tags", "话题", "話題")}</label><div class="dlc-chips" data-tags>${SUGGESTED_TAGS.map((t) => `<button type="button" data-t="${t}">#${t}</button>`).join("")}</div>
+          <label>${copy("Who can see it", "谁可以看", "誰可以看")}</label><div class="dlc-seg" data-vis style="grid-template-columns:1fr 1fr">
+            <button type="button" data-v="public" class="${vis === "public" ? "on" : ""}">${copy("Everyone · Campus", "所有人 · 校园", "所有人 · 校園")}</button>
+            <button type="button" data-v="friends" class="${vis === "friends" ? "on" : ""}">${copy("Friends only", "仅好友 · 好友圈", "僅好友 · 好友圈")}</button></div>
           <button type="button" class="dlc-twin" data-act="twin">✨ ${copy("Let my twin draft it (you edit before posting)", "让分身帮我写（发之前你可以改）", "讓分身幫我寫（發之前你可以改）")}</button>
           <button type="button" class="dlc-primary" data-act="publish" style="margin-top:10px">${copy("Publish", "发布", "發布")}</button>
         </div>`);
@@ -6460,8 +6464,13 @@
       node.querySelector(".dlc-seg").addEventListener("click", (ev) => {
         const b = ev.target.closest("[data-kind]"); if (!b) return;
         kind = b.dataset.kind; image = ""; link = null;
-        node.querySelectorAll(".dlc-seg button").forEach((x) => x.classList.toggle("on", x === b));
+        b.parentNode.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
         renderFields();
+      });
+      node.querySelector("[data-vis]").addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-v]"); if (!b) return;
+        vis = b.dataset.v;
+        b.parentNode.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
       });
       node.querySelector("[data-tags]").addEventListener("click", (ev) => {
         const b = ev.target.closest("[data-t]"); if (!b) return;
@@ -6499,18 +6508,398 @@
         const title = val("[data-f=title]");
         if (!body && !title) { toast && toast(copy("Write something first.", "先写点内容吧。", "先寫點內容吧。")); return; }
         ev.target.disabled = true;
-        const res = await postJSON("/api/community/v2/posts", { user_token: token, kind, title, body: body || title, tags: Array.from(chosenTags), image_url: image, extra });
+        const res = await postJSON("/api/community/v2/posts", { user_token: token, kind, title, body: body || title, tags: Array.from(chosenTags), image_url: image, extra, visibility: vis });
         ev.target.disabled = false;
         if (!res || !res.ok) { toast && toast(res && res.reason === "too_many" ? copy("Slow down a little.", "发得有点快，休息一下再发。", "發得有點快，休息一下再發。") : copy("Post failed.", "发布失败，稍后再试。", "發布失敗，稍後再試。")); return; }
         node.remove();
-        toast && toast(copy("Posted!", "发布成功！", "發布成功！"));
-        tab = "latest";
-        root.querySelectorAll(".dlc-tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === tab));
-        load();
+        toast && toast(vis === "friends" ? copy("Posted — only your friends can see it.", "已发到好友圈，只有好友能看到。", "已發到好友圈，只有好友能看到。") : copy("Posted!", "发布成功！", "發布成功！"));
+        if (vis !== "friends") {
+          tab = "latest";
+          root.querySelectorAll(".dlc-tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === tab));
+          load();
+        }
+        root.dispatchEvent(new win.CustomEvent("dlc:posted", { detail: res.post || { visibility: vis } }));
       });
     };
 
     load();
+    return { root, openComposer, reload: load };
+  }
+
+
+  // ---------- community split: 好友圈 (friends' moments) | 发现 (public notes) ----------
+  function communitySplitCss() {
+    return `
+      .dls-head{display:flex;align-items:flex-end;gap:22px;margin:0 0 16px}
+      .dls-tab{position:relative;border:0;background:transparent;padding:4px 0 8px;font-size:22px;font-weight:700;letter-spacing:-.01em;color:#8e8e93;cursor:pointer;line-height:1.2}
+      .dls-tab.on{color:#1d1d1f}
+      .dls-tab.on:after{content:"";position:absolute;left:50%;bottom:0;width:22px;height:3px;margin-left:-11px;border-radius:3px;background:#ff2442}
+      .dls-tab .darlink-unread-dot{position:absolute;top:-2px;right:-16px;margin:0}
+      .dls-post{margin-left:auto;margin-bottom:6px;border:0;border-radius:999px;padding:9px 16px;background:#ff2442;color:#fff;font-size:14px;font-weight:650;cursor:pointer;box-shadow:0 6px 16px rgba(255,36,66,.22)}
+      .dlc .dlc-new{display:none}
+      .dlm{--ink:#1d1d1f;--ink2:#6e6e73;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--blue:#576b95;color:var(--ink);max-width:680px;margin:0 0 28px}
+      .dlm[hidden],.dlc[hidden]{display:none!important}
+      .dlm-friends{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px 0 4px}
+      .dlm-friends::-webkit-scrollbar{display:none}
+      .dlm .darlink-friend-card.dlm-chip{flex:0 0 auto;display:block;margin:0;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
+      .dlm-chip button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:62px;border:0;background:transparent;padding:0;cursor:pointer;font-size:12px;color:var(--ink2)}
+      .dlm-chip button>span:not(.darlink-unread-dot){max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .dlm-chip .darlink-unread-dot{position:absolute;top:-2px;right:6px;margin:0}
+      .dlm-av{width:42px;height:42px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;overflow:hidden;background:linear-gradient(135deg,var(--a1,#6f5092),var(--a2,#fcaad6))}
+      .dlm-av img{width:100%;height:100%;object-fit:cover}
+      .dlm-chip .dlm-av{width:48px;height:48px;border-radius:50%;font-size:16px}
+      .dlm-chip.add .dlm-av{background:var(--fill);color:var(--ink2);font-size:22px;font-weight:400}
+      .dlm-list{border-radius:20px;background:#fff;box-shadow:0 0 0 .5px var(--line),0 6px 20px rgba(0,0,0,.04);overflow:hidden}
+      .dlm-item{display:flex;gap:12px;padding:16px 16px 14px;border-bottom:.5px solid var(--line)}
+      .dlm-item:last-child{border-bottom:0}
+      .dlm-c{flex:1;min-width:0}
+      .dlm-n{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:650;color:var(--blue);margin:1px 0 4px}
+      .dlm-lock{font-size:11px;font-weight:600;color:var(--ink2);background:var(--fill);border-radius:999px;padding:1px 7px}
+      .dlm-t{display:block;font-size:15px;font-weight:650;margin:0 0 3px}
+      .dlm-b{font-size:15px;line-height:1.6;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+      .dlm-b.open{display:block}
+      .dlm-full{border:0;background:transparent;padding:0;margin-top:2px;color:var(--blue);font-size:14px;cursor:pointer}
+      .dlm-img{display:block;max-width:min(100%,320px);max-height:320px;border-radius:10px;margin:8px 0 2px;object-fit:cover;cursor:zoom-in}
+      .dlm-link{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;background:var(--fill);border-radius:10px;padding:8px;margin:8px 0 2px}
+      .dlm-link img{width:48px;height:48px;border-radius:6px;object-fit:cover;flex:0 0 auto}
+      .dlm-link b{font-size:14px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .dlm-link small{display:block;font-size:12px;color:var(--ink2)}
+      .dlm-box{background:var(--fill);border-radius:12px;padding:10px;margin:8px 0 2px}
+      .dlm-box .dlc-opt{background:#fff}
+      .dlm-buddy{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+      .dlm-buddy span{color:var(--ink2)}
+      .dlm-buddy button{margin-left:auto;border:0;border-radius:999px;padding:7px 14px;background:#ff2442;color:#fff;font-size:13px;font-weight:650;cursor:pointer}
+      .dlm-buddy button[disabled]{opacity:.5;cursor:default}
+      .dlm-bar{display:flex;align-items:center;gap:14px;margin-top:8px;font-size:13px;color:var(--ink2)}
+      .dlm-bar .dlm-time{margin-right:auto}
+      .dlm-bar button{border:0;background:transparent;padding:4px 0;font-size:13px;color:var(--ink2);cursor:pointer}
+      .dlm-bar button.on{color:#ff2442}
+      .dlm-social{margin-top:8px;background:#f5f5f7;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.55}
+      .dlm-social:empty{display:none}
+      .dlm-likes{color:var(--blue);font-weight:600;padding-bottom:4px}
+      .dlm-likes:only-child{padding-bottom:0}
+      .dlm-likes+.dlm-cm{border-top:.5px solid var(--line);padding-top:5px}
+      .dlm-cm b{color:var(--blue);font-weight:600}
+      .dlm-reply{display:flex;gap:6px;align-items:flex-end;margin-top:8px}
+      .dlm-reply[hidden]{display:none}
+      .dlm-reply textarea{flex:1;min-width:0;min-height:38px;max-height:110px;border:0;border-radius:10px;background:var(--fill);padding:9px 11px;font:inherit;font-size:14px;resize:vertical;outline:none}
+      .dlm-reply button{flex:0 0 auto;border:0;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:650;cursor:pointer;background:var(--fill);color:var(--ink);white-space:nowrap}
+      .dlm-reply button.send{background:var(--ink);color:#fff}
+      .dlm .darlink-friend-card.dlm-sync{display:flex;align-items:center;margin:0;border:0;border-radius:0;border-bottom:.5px solid var(--line);padding:14px 16px;gap:12px;background:linear-gradient(120deg,rgba(255,36,66,.06),rgba(91,61,138,.07));box-shadow:none}
+      .dlm-sync-ic{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff;color:#ff2442;font-size:12px;font-weight:800;box-shadow:0 0 0 .5px var(--line)}
+      .dlm-sync .dlm-c{font-size:14px;line-height:1.55;color:var(--ink)}
+      .dlm-sync .dlm-c q{quotes:"「" "」";font-weight:600}
+      .dlm-sync button{flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;background:#1d1d1f;color:#fff;font-size:13px;font-weight:650;cursor:pointer}
+      .dlm-empty{padding:34px 20px;text-align:center;font-size:14px;line-height:1.7;color:var(--ink2)}
+      .dlm-empty b{display:block;font-size:17px;color:var(--ink);margin-bottom:6px}
+      .dlm-empty .dlm-go{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+      .dlm-empty .dlm-go button{border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:650;cursor:pointer;background:var(--fill);color:var(--ink)}
+      .dlm-empty .dlm-go button.main{background:#ff2442;color:#fff}
+      .dlm-req .darlink-friend-hub{margin:0 0 12px;padding:14px 16px;border-radius:18px}
+      .dlm-req .darlink-friend-hub>h2,.dlm-req .darlink-friend-hub>p,.dlm-req [data-section="friends"]{display:none}
+      .dlm-req .darlink-friend-section{margin-top:0}
+      .dlm-req .darlink-friend-hub:not(:has([data-request-id])){display:none}
+      .dlm-req .darlink-friend-card{flex-wrap:wrap;gap:10px 12px;margin-bottom:8px}
+      .dlm-req .darlink-friend-meta{flex:1;min-width:0}
+      .dlm-req .darlink-friend-actions{flex:1 1 100%;display:flex;justify-content:flex-end;gap:8px}
+      body.dls-mode-discover main aside .darlink-friend-hub{display:none}
+      body.dls-mode-friends .darlink-zhihu-hot{display:none}
+      @media(max-width:1023px){
+        body.darlink-page-community-campus-pulse-feed main{padding-left:12px!important;padding-right:12px!important;padding-top:18px!important}
+        html:has(body.darlink-page-community-campus-pulse-feed),body.darlink-page-community-campus-pulse-feed{overflow-x:clip}
+        body.darlink-page-community-campus-pulse-feed .darlink-module-back{display:none!important}
+        body.darlink-page-community-campus-pulse-feed main aside:empty{display:none!important}
+        .dls-head{gap:20px;margin-bottom:12px;padding:0 4px}
+        .dls-tab{font-size:19px}
+        .dls-post{padding:8px 14px;font-size:13px}
+        .dlm-list{border-radius:16px}
+        .dlm-item{padding:14px 12px 12px;gap:10px}
+        .dlm-av{width:40px;height:40px}
+        .dlc .darlink-zhihu-hot{margin:0 0 12px}
+      }
+      @media(min-width:1024px){.dlm-friends{display:none}}
+    `;
+  }
+
+  function mountCommunitySplit(doc, { feedColumn, aside, hub, cv2, token, toast, requireLogin, api } = {}) {
+    if (!feedColumn || !cv2 || !cv2.root || doc.querySelector(".dls-head")) return;
+    appendStyle(doc, "community-split", communitySplitCss());
+    const win = doc.defaultView || window;
+    const zhihu = doc.querySelector(".darlink-zhihu-hot");
+    const narrow = win.matchMedia ? win.matchMedia("(max-width: 1023px)") : { matches: false, addEventListener() {} };
+    let mode = "discover";
+    try { mode = win.localStorage.getItem("darlink-community-mode") === "friends" ? "friends" : "discover"; } catch (_e) { /* private mode */ }
+    let data = null;
+    let loading = null;
+
+    const head = doc.createElement("div");
+    head.className = "dls-head";
+    head.setAttribute("data-darlink-local-control", "true");
+    head.innerHTML = `<button type="button" class="dls-tab" data-mode="friends" role="tab">${copy("Friends", "好友圈", "好友圈")}</button>
+      <button type="button" class="dls-tab" data-mode="discover" role="tab">${copy("Campus", "校园", "校園")}</button>
+      <button type="button" class="dls-post">＋ ${copy("Post", "发布", "發布")}</button>`;
+    cv2.root.before(head);
+    const oldTitle = Array.from(feedColumn.children).find((n) => n.classList && n.classList.contains("mb-6") && n.querySelector("h1"));
+    if (oldTitle) oldTitle.style.display = "none";
+
+    const root = doc.createElement("section");
+    root.className = "dlm";
+    root.hidden = true;
+    root.setAttribute("data-darlink-local-control", "true");
+    root.innerHTML = `<div class="dlm-friends"></div><div class="dlm-req"></div><div class="dlm-list"><div class="dlm-empty">${copy("Loading…", "正在加载…", "正在載入…")}</div></div>`;
+    cv2.root.after(root);
+    const friendsRow = root.querySelector(".dlm-friends");
+    const reqSlot = root.querySelector(".dlm-req");
+    const list = root.querySelector(".dlm-list");
+
+    const GRADS = [["#6f5092", "#fcaad6"], ["#2f6fdb", "#8fd3ff"], ["#2f855a", "#9ae6b4"], ["#c05621", "#fbd38d"], ["#b83280", "#fbb6ce"], ["#2c7a7b", "#81e6d9"]];
+    const avatarHtml = (name, src, seed) => {
+      const g = GRADS[Math.abs(Number(seed) || 0) % GRADS.length];
+      if (src && /^(data:image\/|\/files\/|https:\/\/)/.test(src)) return `<span class="dlm-av"><img src="${escapeHtml(src)}" alt=""></span>`;
+      return `<span class="dlm-av" style="--a1:${g[0]};--a2:${g[1]}">${escapeHtml(String(name || "同").slice(0, 1))}</span>`;
+    };
+
+    // side panels follow the mode: hub (requests + friends) with the friends circle, Zhihu with discover
+    const place = () => {
+      doc.body.classList.toggle("dls-mode-friends", mode === "friends");
+      doc.body.classList.toggle("dls-mode-discover", mode === "discover");
+      if (hub) {
+        if (mode === "friends" && narrow.matches) reqSlot.appendChild(hub);
+        else if (aside && hub.parentNode !== aside) aside.insertBefore(hub, aside.firstChild);
+      }
+      if (zhihu) {
+        const grid = cv2.root.querySelector(".dlc-grid");
+        if (narrow.matches && grid) grid.before(zhihu);
+        else if (aside && zhihu.parentNode !== aside) aside.appendChild(zhihu);
+      }
+    };
+
+    const setMode = (next, { save = true } = {}) => {
+      mode = next;
+      head.querySelectorAll(".dls-tab").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
+      cv2.root.hidden = mode !== "discover";
+      root.hidden = mode !== "friends";
+      if (save) { try { win.localStorage.setItem("darlink-community-mode", mode); } catch (_e) { /* ignore */ } }
+      place();
+      if (mode === "friends") load();
+    };
+
+    const paintUnread = async () => {
+      if (!token) return;
+      const res = await getJSON(`/api/friends/unread?user_token=${encodeURIComponent(token)}`);
+      if (!res || !res.ok) return;
+      const tab = head.querySelector('[data-mode="friends"]');
+      tab.querySelector(".darlink-unread-dot")?.remove();
+      const total = (res.messages || 0) + (res.requests || 0);
+      if (total) tab.insertAdjacentHTML("beforeend", `<span class="darlink-unread-dot">${total > 99 ? "99+" : total}</span>`);
+      friendsRow.querySelectorAll(".darlink-unread-dot").forEach((n) => n.remove());
+      Object.entries(res.by_profile || {}).forEach(([pid, n]) => {
+        const id = pid.replace(/^user-/, "").replace(/-.*$/, "");
+        friendsRow.querySelector(`[data-friend-user-id="${id}"] button`)?.insertAdjacentHTML("beforeend", `<span class="darlink-unread-dot">${n}</span>`);
+      });
+    };
+
+    const pollHtml = (p) => {
+      const x = p.extra || {};
+      return `<div class="dlm-box" data-poll="${p.id}">${(x.options || []).map((o, i) => `<button type="button" class="dlc-opt${x.mine === i ? " mine" : ""}" data-opt="${i}">
+        <i style="width:${x.mine != null ? (x.pcts[i] || 0) : 0}%"></i><span>${escapeHtml(o)}</span><b>${x.mine != null ? `${x.pcts[i] || 0}%` : ""}</b></button>`).join("")}
+        <div class="dlc-hint">${x.total || 0} ${copy("voted", "人参与", "人參與")}</div></div>`;
+    };
+    const buddyHtml = (p) => {
+      const x = p.extra || {};
+      const bits = [x.activity, x.when, x.where].filter(Boolean).map(escapeHtml).join(" · ");
+      const state = x.left > 0 ? copy(`${x.left} spots left`, `还差 ${x.left} 人`, `還差 ${x.left} 人`) : copy("Full", "已满", "已滿");
+      return `<div class="dlm-box dlm-buddy"><b>${bits}</b><span>${state}</span>${p.own ? "" : `<button type="button" data-join="${p.id}" ${x.i_joined || x.left <= 0 ? "disabled" : ""}>${x.i_joined ? copy("Joined", "已加入", "已加入") : copy("I'm in", "我要加入", "我要加入")}</button>`}</div>`;
+    };
+    const socialHtml = (p) => {
+      const likes = (p.likers || []).length ? `<div class="dlm-likes">♡ ${p.likers.map(escapeHtml).join("、")}</div>` : "";
+      const cms = (p.circle_comments || []).map((c) => `<div class="dlm-cm"><b>${escapeHtml(c.mine ? copy("Me", "我", "我") : c.name)}</b>：${escapeHtml(c.body)}</div>`).join("");
+      return likes + cms;
+    };
+    const postHtml = (p) => {
+      const x = p.extra || {};
+      let media = "";
+      if (p.image_url) media = `<img class="dlm-img" src="${escapeHtml(p.image_url)}" alt="" loading="lazy">`;
+      else if (p.post_type === "link" && x.url) media = `<a class="dlm-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${x.thumbnail ? `<img src="${escapeHtml(x.thumbnail)}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${escapeHtml(x.title || x.url)}</b><small>${escapeHtml(x.domain || "")}</small></div></a>`;
+      else if (p.post_type === "poll") media = pollHtml(p);
+      else if (p.post_type === "buddy") media = buddyHtml(p);
+      const body = String(p.body || "").trim();
+      const long = body.length > 140 || body.split("\n").length > 6;
+      return `<article class="dlm-item" data-id="${p.id}">
+        ${avatarHtml(p.author && p.author.name, p.author && p.author.avatar, p.id)}
+        <div class="dlm-c">
+          <div class="dlm-n">${escapeHtml((p.author && p.author.name) || "")}${p.visibility === "friends" ? `<span class="dlm-lock">${copy("Friends only", "仅好友", "僅好友")}</span>` : ""}</div>
+          ${p.title && !body.startsWith(p.title) ? `<b class="dlm-t">${escapeHtml(p.title)}</b>` : ""}
+          ${body ? `<div class="dlm-b">${escapeHtml(body)}</div>${long ? `<button type="button" class="dlm-full">${copy("More", "全文", "全文")}</button>` : ""}` : ""}
+          ${media}
+          ${p.tags && p.tags.length ? `<div style="font-size:13px;color:#576b95;margin-top:4px">${p.tags.map((t) => `#${escapeHtml(t)}`).join(" ")}</div>` : ""}
+          <div class="dlm-bar"><span class="dlm-time">${escapeHtml(twinAgo(p.created_at))}</span>
+            ${p.own ? `<button type="button" data-act="delete">${copy("Delete", "删除", "刪除")}</button>` : ""}
+            <button type="button" data-act="like" class="${p.liked ? "on" : ""}">${p.liked ? "♥" : "♡"} ${copy("Like", "赞", "讚")}</button>
+            <button type="button" data-act="comment">${copy("Comment", "评论", "評論")}</button></div>
+          <div class="dlm-social">${socialHtml(p)}</div>
+          <div class="dlm-reply" hidden><textarea maxlength="300" placeholder="${copy("Comment", "评论", "評論")}"></textarea>
+            <button type="button" data-act="twin">✨ ${copy("Twin", "分身帮我回", "分身幫我回")}</button><button type="button" class="send" data-act="send">${copy("Send", "发送", "發送")}</button></div>
+        </div></article>`;
+    };
+    const syncHtml = (s) => {
+      const q = `<q>${escapeHtml(s.question)}</q>`;
+      const who = [s.friend, ...(s.others || [])].map((n) => `<b>${escapeHtml(n)}</b>`).join("、");
+      const text = s.same
+        ? copy(`You and ${who} all picked <q>${escapeHtml(s.mine)}</q> on ${q}`,
+          `你和 ${who} 在${q}上都选了<q>${escapeHtml(s.mine)}</q>`,
+          `你和 ${who} 在${q}上都選了<q>${escapeHtml(s.mine)}</q>`)
+        : copy(`On ${q} you picked <q>${escapeHtml(s.mine)}</q>, <b>${escapeHtml(s.friend)}</b> picked <q>${escapeHtml(s.theirs)}</q>`,
+          `在${q}上，你选了<q>${escapeHtml(s.mine)}</q>，<b>${escapeHtml(s.friend)}</b> 选了<q>${escapeHtml(s.theirs)}</q>`,
+          `在${q}上，你選了<q>${escapeHtml(s.mine)}</q>，<b>${escapeHtml(s.friend)}</b> 選了<q>${escapeHtml(s.theirs)}</q>`);
+      const opener = s.same
+        ? copy(`We both picked "${s.mine}" on "${s.question}" — why did you?`, `看到我们在「${s.question}」都选了「${s.mine}」，你是怎么想的？`, `看到我們在「${s.question}」都選了「${s.mine}」，你是怎麼想的？`)
+        : copy(`On "${s.question}" you picked "${s.theirs}" and I picked "${s.mine}" — convince me?`, `「${s.question}」你选了「${s.theirs}」，我选的是「${s.mine}」，说服我一下？`, `「${s.question}」你選了「${s.theirs}」，我選的是「${s.mine}」，說服我一下？`);
+      return `<article class="dlm-item darlink-friend-card dlm-sync" data-friend-profile-id="${escapeHtml(s.friend_profile_id)}" data-friend-user-id="${s.friend_id}">
+        <span class="dlm-sync-ic">${s.same ? copy("Match", "同频", "同頻") : copy("Debate", "辩一辩", "辯一辯")}</span>
+        <div class="dlm-c">${text}</div>
+        <button type="button" data-action="friend-dm" data-prefill="${escapeHtml(opener)}">${s.same ? copy("Say hi", "去聊聊", "去聊聊") : copy("Debate", "去辩一辩", "去辯一辯")}</button></article>`;
+    };
+
+    const render = () => {
+      if (!data) return;
+      const friends = data.friends || [];
+      friendsRow.innerHTML = friends.map((f) => `<div class="darlink-friend-card dlm-chip" data-friend-user-id="${f.user_id}" data-friend-profile-id="${escapeHtml(f.profile_id)}">
+          <button type="button" data-action="friend-dm" title="${copy("Message", "发消息", "發消息")}">${avatarHtml(f.name, f.avatar, f.user_id)}<span>${escapeHtml(f.name)}</span></button></div>`).join("")
+        + `<div class="darlink-friend-card dlm-chip add"><button type="button" data-go="plaza"><span class="dlm-av">＋</span><span>${copy("Find more", "认识新同学", "認識新同學")}</span></button></div>`;
+      const items = data.items || [];
+      if (!items.length) {
+        list.innerHTML = `<div class="dlm-empty"><b>${friends.length ? copy("Quiet here", "好友圈还很安静", "好友圈還很安靜") : copy("No friends yet", "还没有好友", "還沒有好友")}</b>
+          ${friends.length ? copy("Post the first moment — only friends see the friends-only ones.", "发第一条动态吧，选「仅好友」就只有好友能看到。", "發第一條動態吧，選「僅好友」就只有好友能看到。")
+            : copy("Chat with twins on the plaza or browse Campus posts. When you click, add them as friends.", "去广场和分身聊聊，或者在「校园」里逛逛同学的帖子，聊得来就加好友。", "去廣場和分身聊聊，或者在「校園」裡逛逛同學的帖子，聊得來就加好友。")}
+          <div class="dlm-go">${friends.length ? `<button type="button" class="main" data-go="post">${copy("Post a moment", "发动态", "發動態")}</button>` : `<button type="button" class="main" data-go="plaza">${copy("Go to plaza", "去广场", "去廣場")}</button>`}
+            <button type="button" data-go="discover">${copy("Browse Campus", "逛逛校园", "逛逛校園")}</button></div></div>`;
+      } else {
+        list.innerHTML = items.map((it) => (it.kind === "sync" ? syncHtml(it.sync) : postHtml(it.post))).join("");
+      }
+      paintUnread();
+    };
+
+    const load = (force = false) => {
+      if (!token) {
+        list.innerHTML = `<div class="dlm-empty"><b>${copy("Log in to see your friends", "登录后看看好友在干嘛", "登入後看看好友在幹嘛")}</b></div>`;
+        return Promise.resolve();
+      }
+      if (data && !force) return Promise.resolve();
+      if (loading) return loading;
+      loading = getJSON(`/api/community/v2/moments?user_token=${encodeURIComponent(token)}`).then((res) => {
+        loading = null;
+        if (!res || !res.ok) { list.innerHTML = `<div class="dlm-empty">${copy("Could not load. Try again later.", "好友圈暂时打不开，稍后再试。", "好友圈暫時打不開，稍後再試。")}</div>`; return; }
+        data = res;
+        render();
+      });
+      return loading;
+    };
+    const findPost = (id) => ((data && data.items) || []).find((it) => it.kind === "post" && it.post.id === id)?.post;
+
+    head.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-mode]");
+      if (b) { if (b.dataset.mode !== mode) setMode(b.dataset.mode); return; }
+      if (e.target.closest(".dls-post") && (!requireLogin || requireLogin())) cv2.openComposer({ vis: mode === "friends" ? "friends" : "public" });
+    });
+    cv2.root.addEventListener("dlc:posted", (e) => {
+      const post = e.detail || {};
+      if (post.visibility === "friends") setMode("friends");
+      if (mode === "friends") load(true);
+      else data = null;
+    });
+
+    // the DM modal opens from [data-action=friend-dm] (flow-router); fill the opener a sync card suggests
+    doc.addEventListener("click", (e) => {
+      const btn = e.target.closest(".dlm [data-prefill]");
+      if (!btn) return;
+      const text = btn.dataset.prefill;
+      let tries = 0;
+      const timer = win.setInterval(() => {
+        const input = doc.querySelector(".darlink-friend-dm-compose input");
+        if (input) { if (!input.value) input.value = text; input.focus(); win.clearInterval(timer); }
+        if (++tries > 30) win.clearInterval(timer);
+      }, 150);
+    }, true);
+
+    root.addEventListener("click", async (e) => {
+      const go = e.target.closest("[data-go]")?.dataset.go;
+      if (go === "plaza") { api && api.navigate ? api.navigate(api.page.home) : null; return; }
+      if (go === "discover") { setMode("discover"); return; }
+      if (go === "post") { cv2.openComposer({ vis: "friends" }); return; }
+      const item = e.target.closest(".dlm-item[data-id]");
+      if (!item) return;
+      const id = Number(item.dataset.id);
+      const p = findPost(id);
+      if (!p) return;
+      if (e.target.closest(".dlm-full")) { item.querySelector(".dlm-b")?.classList.toggle("open"); e.target.textContent = item.querySelector(".dlm-b.open") ? copy("Less", "收起", "收起") : copy("More", "全文", "全文"); return; }
+      if (e.target.closest(".dlm-img")) { win.open(p.image_url, "_blank", "noopener"); return; }
+      const opt = e.target.closest("[data-opt]");
+      if (opt) {
+        if (requireLogin && !requireLogin()) return;
+        const res = await postJSON(`/api/community/v2/posts/${id}/vote`, { user_token: token, option: Number(opt.dataset.opt) });
+        if (res && res.ok) { p.extra = res.extra; item.querySelector("[data-poll]").outerHTML = pollHtml(p); }
+        return;
+      }
+      const join = e.target.closest("[data-join]");
+      if (join) {
+        join.disabled = true;
+        const res = await postJSON(`/api/community/v2/posts/${id}/join`, { user_token: token });
+        if (res && res.ok) { p.extra = res.extra; item.querySelector(".dlm-buddy").outerHTML = buddyHtml(p); toast && toast(copy("Joined!", "已加入！", "已加入！")); }
+        else { join.disabled = false; toast && toast(copy("Could not join.", "加入失败，稍后再试。", "加入失敗，稍後再試。")); }
+        return;
+      }
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (!act) return;
+      const reply = item.querySelector(".dlm-reply");
+      const box = reply.querySelector("textarea");
+      if (act === "like") {
+        const res = await postJSON(`/api/community/posts/${id}/like`, { user_token: token });
+        if (!res || !res.ok) return;
+        p.liked = Boolean(res.liked);
+        const me = (data.me && data.me.name) || copy("Me", "我", "我");
+        p.likers = (p.likers || []).filter((n) => n !== me);
+        if (p.liked) p.likers.push(me);
+        const btn = item.querySelector('[data-act="like"]');
+        btn.classList.toggle("on", p.liked);
+        btn.textContent = `${p.liked ? "♥" : "♡"} ${copy("Like", "赞", "讚")}`;
+        item.querySelector(".dlm-social").innerHTML = socialHtml(p);
+      }
+      if (act === "comment") { reply.hidden = !reply.hidden; if (!reply.hidden) box.focus(); }
+      if (act === "twin") {
+        const btn = e.target.closest("button");
+        btn.disabled = true;
+        const res = await postJSON("/api/twin/take", { user_token: token, title: p.title || String(p.body || "").slice(0, 40), context: String(p.body || "").slice(0, 300), kind: "comment" });
+        btn.disabled = false;
+        if (res && res.ok) { box.value = res.text; box.focus(); }
+        else toast && toast(copy("Your twin is busy, try again.", "分身有点忙，再点一次试试。", "分身有點忙，再點一次試試。"));
+      }
+      if (act === "send") {
+        const text = box.value.trim();
+        if (!text) return;
+        const btn = e.target.closest("button");
+        btn.disabled = true;
+        const res = await postJSON(`/api/community/posts/${id}/comments`, { user_token: token, body: text });
+        btn.disabled = false;
+        if (res && res.ok) {
+          box.value = "";
+          reply.hidden = true;
+          p.circle_comments = [...(p.circle_comments || []), { name: (data.me && data.me.name) || "", body: text, mine: true }];
+          item.querySelector(".dlm-social").innerHTML = socialHtml(p);
+        }
+      }
+      if (act === "delete" && win.confirm(copy("Delete this post?", "确定删除这条动态？", "確定刪除這條動態？"))) {
+        const res = await postJSON(`/api/community/posts/${id}/delete`, { user_token: token });
+        if (res && res.ok) load(true);
+      }
+    });
+    // accepting a request in the hub makes a new friend: refresh the circle
+    hub && hub.addEventListener("click", (e) => { if (e.target.closest('[data-action="accept"]')) win.setTimeout(() => { if (mode === "friends") load(true); else data = null; }, 900); });
+    if (narrow.addEventListener) narrow.addEventListener("change", place);
+
+    setMode(mode, { save: false });
+    paintUnread();
+    win.setInterval(() => { if (!doc.hidden) paintUnread(); }, 45000);
   }
 
 
@@ -7047,7 +7436,7 @@
 
     const friendAvatar = (item) => {
       const colors = item.colors || ["#6f5092", "#fcaad6"];
-      const label = (item.initials || (item.twinName || item.nickname || "DT").slice(0, 2)).toUpperCase();
+      const label = String(item.twinName || item.nickname || copy("C", "同", "同")).slice(0, 1).toUpperCase();
       return `<span class="darlink-friend-avatar" style="--from:${colors[0]};--to:${colors[1] || colors[0]}">${escapeHtml(label)}</span>`;
     };
 
@@ -7079,7 +7468,8 @@
     }
 
     mountZhihuHotPanel(doc, { afterNode: rightAside ? panel : null, feedColumn, requireLogin: requireCommunityLogin, token });
-    mountCommunityV2(doc, { feedColumn, oldComposer: composer, oldFeed: feedContainer, token, toast: showFriendToast, requireLogin: requireCommunityLogin, api });
+    const cv2 = mountCommunityV2(doc, { feedColumn, oldComposer: composer, oldFeed: feedContainer, token, toast: showFriendToast, requireLogin: requireCommunityLogin, api });
+    mountCommunitySplit(doc, { feedColumn, aside: rightAside, hub: panel, cv2, token, toast: showFriendToast, requireLogin: requireCommunityLogin, api });
 
     const incomingList = panel.querySelector('[data-list="incoming"]');
     const friendsList = panel.querySelector('[data-list="friends"]');
@@ -7092,7 +7482,7 @@
       }
       incomingList.innerHTML = requests.map((req) => {
         const user = req.from_user || {};
-        const name = twinDisplayName(user.twinName || user.nickname) || copy("Campus twin", "校园分身", "校園分身");
+        const name = (user.twinName || user.nickname) ? twinDisplayName(user.twinName || user.nickname) : copy("Classmate", "同学", "同學");
         const school = user.school || copy("Campus", "校园", "校園");
         return `<article class="darlink-friend-card" data-request-id="${req.id}">
           ${friendAvatar(user)}
@@ -7116,7 +7506,7 @@
         return;
       }
       friendsList.innerHTML = friends.map((friend) => {
-        const name = twinDisplayName(friend.twinName || friend.nickname) || copy("Campus twin", "校园分身", "校園分身");
+        const name = (friend.twinName || friend.nickname) ? twinDisplayName(friend.twinName || friend.nickname) : copy("Classmate", "同学", "同學");
         const school = friend.school || "";
         return `<article class="darlink-friend-card">
           ${friendAvatar(friend)}
@@ -7936,7 +8326,7 @@
         return `<p class="darlink-friend-empty">${copy("No friends yet. Send requests from the plaza.", "还没有好友，去广场聊天后发送申请吧。", "還沒有好友，去廣場聊天後發送申請吧。")}</p>`;
       }
       return friends.slice(0, 6).map((friend) => {
-        const name = twinDisplayName(friend.twinName || friend.nickname) || copy("Campus twin", "校园分身", "校園分身");
+        const name = (friend.twinName || friend.nickname) ? twinDisplayName(friend.twinName || friend.nickname) : copy("Classmate", "同学", "同學");
         const school = friend.school || "";
         const colors = friend.colors || ["#6f5092", "#fcaad6"];
         const initials = (friend.initials || name.slice(0, 2)).toUpperCase();

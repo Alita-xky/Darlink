@@ -273,6 +273,7 @@ def list_community_feed(user_token: str | None = None, limit: int = 30):
             }
         # cap what one feed request loads (posts can carry large inline images)
         posts = db.query(CommunityPost).order_by(CommunityPost.created_at.desc()).limit(200).all()
+        posts = [p for p in posts if (p.extra or {}).get("vis") != "friends"]
 
         def sort_key(post):
             ts = post.created_at.timestamp() if post.created_at else 0

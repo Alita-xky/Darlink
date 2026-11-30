@@ -28,6 +28,7 @@ class PostBody(BaseModel):
     tags: List[str] = Field(default_factory=list, max_length=6)
     image_url: str = Field("", max_length=1_300_000)
     extra: Dict[str, Any] = Field(default_factory=dict)
+    visibility: str = Field("public", max_length=8)
 
 
 @router.post("/posts")
@@ -36,7 +37,8 @@ async def create(req: PostBody):
     if not user:
         return {"ok": False, "reason": "auth_required"}
     from routes.community import _clean_image_url
-    post, reason = v2.create(user.id, req.kind, req.title, req.body, req.tags, _clean_image_url(req.image_url), req.extra)
+    post, reason = v2.create(user.id, req.kind, req.title, req.body, req.tags, _clean_image_url(req.image_url), req.extra,
+                             "friends" if req.visibility == "friends" else "public")
     if post:
         import asyncio
         import distillation
@@ -96,3 +98,8 @@ async def draft(req: DraftBody):
         return {"ok": False, "reason": "auth_required"}
     result = await v2.twin_draft(user.id, req.kind, req.hint.strip())
     return {"ok": True, **result} if result else {"ok": False, "reason": "model_unavailable"}
+
+
+@router.get("/moments")
+async def moments(user_token: str = ""):
+    return v2.moments(user_token)

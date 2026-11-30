@@ -839,9 +839,10 @@ def _corpus_lines(user_id: int, limit: int = 60) -> list:
             else:
                 where = "和小搭聊天"
             lines.append(f"[{where}] {t[:200]}")
-        posts = (db.query(CommunityPost.body).filter(CommunityPost.user_id == user_id, CommunityPost.source == "user")
-                 .order_by(CommunityPost.created_at.desc()).limit(8).all())
-        lines += [f"[发帖] {(b or '').strip()[:240]}" for (b,) in reversed(posts) if (b or "").strip()]
+        posts = (db.query(CommunityPost.body, CommunityPost.extra).filter(CommunityPost.user_id == user_id, CommunityPost.source == "user")
+                 .order_by(CommunityPost.created_at.desc()).limit(12).all())
+        posts = [(b, x) for b, x in posts if (x or {}).get("vis") != "friends"][:8]
+        lines += [f"[发帖] {(b or '').strip()[:240]}" for (b, _x) in reversed(posts) if (b or "").strip()]
         comments = (db.query(CommunityComment.body).filter(CommunityComment.user_id == user_id, CommunityComment.author_type == "user")
                     .order_by(CommunityComment.created_at.desc()).limit(10).all())
         lines += [f"[评论] {(b or '').strip()[:160]}" for (b,) in reversed(comments) if (b or "").strip()]
