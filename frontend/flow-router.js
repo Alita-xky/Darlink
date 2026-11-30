@@ -20,14 +20,12 @@
     matching: "matching_luminous_resonance_network_final_polish",
     matchChat: "chat_luminous_intelligence_refined_v3",
     community: "community_campus_pulse_feed",
-    celebrityChallenge: "celebrity_mystery_liquid_glass_challenge",
     profile: "profile_full_campus_identity_final",
   };
 
   const PAGES = new Set(Object.values(PAGE));
   const ONBOARD_PAGES = new Set([PAGE.login, PAGE.onboard1, PAGE.onboard2, PAGE.onboard3]);
   const BACK_PARENT = {
-    [PAGE.celebrityChallenge]: PAGE.home,
     [PAGE.matchChat]: PAGE.home,
     [PAGE.digitalPlaza]: PAGE.home,
     [PAGE.exploreChat]: PAGE.home,
@@ -70,7 +68,6 @@
       [PAGE.matching]: "共振匹配网络",
       [PAGE.matchChat]: "智能聊天",
       [PAGE.community]: "校园社区",
-      [PAGE.celebrityChallenge]: "人物盲盒挑战",
       [PAGE.profile]: "个人档案",
     },
     zhHant: {
@@ -88,7 +85,6 @@
       [PAGE.matching]: "共振匹配網絡",
       [PAGE.matchChat]: "智能聊天",
       [PAGE.community]: "校園社群",
-      [PAGE.celebrityChallenge]: "人物盲盒挑戰",
       [PAGE.profile]: "個人檔案",
     },
   };
@@ -282,7 +278,7 @@
     const raw = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim();
     if (raw === "events_campus_resonance_hub" || raw === "events") return PAGE.home;
     if (raw === "hall_of_fame_legendary_pioneers_gallery" || raw === "hall") return PAGE.home;
-    if (raw === "hall_fame_liquid_glass_challenge") return PAGE.celebrityChallenge;
+    if (raw === "hall_fame_liquid_glass_challenge") return PAGE.home;
     if (PAGES.has(raw)) return normalizeRoutePage(raw);
     if (PAGE[raw]) return normalizeRoutePage(PAGE[raw]);
     return PAGE.login;
@@ -1800,35 +1796,6 @@
     return null;
   }
 
-  function celebrityContextFromElement(element, label) {
-    const explicit = element.closest && element.closest("[data-darlink-celebrity-id]");
-    if (explicit && explicit.dataset.darlinkCelebrityId) return explicit.dataset.darlinkCelebrityId;
-    const combined = `${directText(element)} ${label}`;
-    const pairs = [
-      ["jackie chan", "jackie-chan"],
-      ["big brother action", "jackie-chan"],
-      ["elon musk", "elon-musk"],
-      ["mars meme ceo", "elon-musk"],
-      ["shing-tung yau", "shing-tung-yau"],
-      ["math emperor", "shing-tung-yau"],
-      ["人物盲盒 #1", "jackie-chan"],
-      ["人物盲盒 #2", "shing-tung-yau"],
-      ["人物盲盒 #3", "elon-musk"],
-      ["mystery icon #1", "jackie-chan"],
-      ["mystery icon #2", "shing-tung-yau"],
-      ["mystery icon #3", "elon-musk"],
-      ["丘*桐", "shing-tung-yau"],
-      ["成*", "jackie-chan"],
-      ["马*克", "elon-musk"],
-      ["馬*克", "elon-musk"],
-      ["j* · action", "jackie-chan"],
-      ["m* k · mars", "elon-musk"],
-      ["y* yau · geometry", "shing-tung-yau"],
-    ];
-    const found = pairs.find(([needle]) => combined.includes(needle));
-    return found ? found[1] : "";
-  }
-
   function plazaMetaFromElement(element) {
     const card = element?.closest?.(".darlink-home-twin-card, .darlink-ranking-row");
     if (!card) return { name: "", meta: "" };
@@ -1847,20 +1814,10 @@
     if (element.closest('[data-action="chat-plaza-twin"]')) return true;
     const chatBtn = element.closest(".darlink-plaza-chat-btn");
     if (chatBtn) {
-      const celebrityId = chatBtn.dataset.darlinkCelebrityId;
-      if (celebrityId) {
-        const unlocked = readJson("darlink-celebrity-unlocked", {});
-        return Boolean(unlocked[celebrityId]);
-      }
       return Boolean(chatBtn.dataset.darlinkChatId);
     }
     const row = element.closest(".darlink-ranking-row");
     if (row) {
-      const celebrityId = row.dataset.darlinkCelebrityId;
-      if (celebrityId) {
-        const unlocked = readJson("darlink-celebrity-unlocked", {});
-        return Boolean(unlocked[celebrityId]);
-      }
       return Boolean(row.dataset.darlinkChatId);
     }
     return false;
@@ -1888,7 +1845,7 @@
 
   function maybeRecordPlazaChatEntry(element, context) {
     if (!context?.id || !context?.type) return;
-    if (!["user_twin", "celebrity", "module"].includes(context.type)) return;
+    if (!["user_twin", "module"].includes(context.type)) return;
     if (!isPlazaChatEntryClick(element)) return;
     const meta = plazaMetaFromElement(element);
     recordGlobalPlazaClick({
@@ -1935,9 +1892,7 @@
       uiLabel("Third place", "季军", "季軍"),
     ];
     return items.map((item, index) => {
-      const attrs = item.type === "celebrity"
-        ? `data-darlink-celebrity-id="${escapeHtmlLite(item.id)}"`
-        : `data-darlink-chat-id="${escapeHtmlLite(item.id)}" data-darlink-chat-type="${escapeHtmlLite(item.type || "user_twin")}"`;
+      const attrs = `data-darlink-chat-id="${escapeHtmlLite(item.id)}" data-darlink-chat-type="${escapeHtmlLite(item.type || "user_twin")}"`;
       const rankLabel = rankLabels[index] || String(index + 1);
       const metaText = sanitizePlazaLeaderboardMeta(item.meta) || uiLabel("Campus digital human", "校园分身", "校園分身");
       return `<button type="button" class="darlink-ranking-row" ${attrs}>
@@ -2060,18 +2015,6 @@
     }
   }
 
-  function routeForCelebrityDigitalHuman(id, element) {
-    if (!id) return null;
-    const unlocked = readJson("darlink-celebrity-unlocked", {});
-    if (unlocked[id]) {
-      storeChatContext("celebrity", id);
-      maybeRecordPlazaChatEntry(element, { id, type: "celebrity" });
-      return PAGE.matchChat;
-    }
-    localStorage.setItem("darlink-celebrity-challenge", JSON.stringify({ id, createdAt: Date.now() }));
-    return PAGE.celebrityChallenge;
-  }
-
   function previousForBack() {
     const inMainApp = currentPage && !ONBOARD_PAGES.has(currentPage);
     while (pageHistory.length) {
@@ -2084,7 +2027,7 @@
     if (currentPage === PAGE.onboard2) return PAGE.onboard1;
     if (currentPage === PAGE.onboard3) return PAGE.onboard2;
     if (BACK_PARENT[currentPage]) return BACK_PARENT[currentPage];
-    if ([PAGE.digitalPlaza, PAGE.exploreChat, PAGE.xiaodaChat, PAGE.study, PAGE.culinary, PAGE.romance, PAGE.matching, PAGE.matchChat, PAGE.community, PAGE.celebrityChallenge, PAGE.profile].includes(currentPage)) {
+    if ([PAGE.digitalPlaza, PAGE.exploreChat, PAGE.xiaodaChat, PAGE.study, PAGE.culinary, PAGE.romance, PAGE.matching, PAGE.matchChat, PAGE.community, PAGE.profile].includes(currentPage)) {
       return previousPage || PAGE.home;
     }
     return PAGE.home;
@@ -2100,11 +2043,6 @@
       storeChatContext(explicitChat.type, explicitChat.id);
       maybeRecordPlazaChatEntry(element, explicitChat);
       return PAGE.matchChat;
-    }
-
-    const explicitCelebrity = element.closest && element.closest("[data-darlink-celebrity-id]");
-    if (explicitCelebrity && explicitCelebrity.dataset.darlinkCelebrityId) {
-      return routeForCelebrityDigitalHuman(explicitCelebrity.dataset.darlinkCelebrityId, element);
     }
 
     if ([PAGE.study, PAGE.culinary, PAGE.romance, PAGE.digitalPlaza].includes(currentPage) && hasAny(label, ["chat with twin", "initiate heart-to-heart", "initiate heart to heart", "open chat", "chat"])) {
@@ -2184,7 +2122,7 @@
     if (!element || !element.closest) return false;
     if (
       element.closest(
-        "#darlinkAuthForm, .darlink-onboarding-shell, .darlink-profile-modal, .darlink-yau-guess-body, .darlink-celebrity-challenge-body, [data-darlink-local-control]"
+        "#darlinkAuthForm, .darlink-onboarding-shell, .darlink-profile-modal, [data-darlink-local-control]"
       )
     ) {
       return true;

@@ -73,13 +73,10 @@ AI Twin 能够把用户的兴趣、经验和关注议题转化为可检索的语
 | AI Twin 生成 | 将问卷、对话和个人资料整理为结构化画像、向量和专属 Skill | `backend/user_skill_builder.py`、`backend/routes/user_onboarding.py` |
 | 增量画像蒸馏 | 从后续聊天中持续提取思维、价值观、兴趣、沟通和语言风格 | `backend/distillation.py` |
 | 多信号匹配 | 综合语义、兴趣、意图和人格信号，支持相似型与互补型匹配 | `backend/matching.py` |
-| 数字人广场 | 展示用户发布的 AI Twin，支持查看、排序和对话 | `backend/routes/plaza.py` |
+| 分身广场 | 展示用户发布的 AI Twin，支持查看、排序和对话 | `backend/routes/plaza.py` |
 | AI Twin 预聊 | 在认识真人前先与数字分身交流，保留上下文和人物语气 | `backend/routes/contextual_chat.py` |
 | 好友与私信 | 支持好友申请、申请处理和真人私信 | `backend/routes/friends.py` |
 | 校园社区 | 支持用户或 AI Twin 发帖、评论和点赞 | `backend/routes/community.py` |
-| 人物盲盒实验 | 探索高辨识度人物 Skill、知识整理和对话风格控制 | `.claude/skills/`、`backend/skill_loader.py` |
-
-人物盲盒是对 Skill 组织、人物一致性和交互方式的实验性探索；Darlink 的主线创新仍是面向真实学生的 AI Twin 生成和用户匹配。
 
 ## 使用流程
 

@@ -61,7 +61,7 @@ async def plaza_leaderboard(limit: int = 3):
 
 @router.post("/click")
 async def plaza_click(req: PlazaClickRequest):
-    allowed_types = {"user_twin", "celebrity", "module"}
+    allowed_types = {"user_twin", "module"}
     item_type = (req.type or "").strip()
     item_id = (req.id or "").strip()
     if item_type not in allowed_types or not item_id:

@@ -10,32 +10,11 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from routes.ai import _call_llm, _localized_error, _sse_generator, SSE_HEADERS
-from skill_loader import (
-    CELEBRITY_PROFILE_TO_PERSONA,
-    build_celebrity_system_prompt,
-    get_skill_for_profile,
-    polish_jackie_reply,
-    polish_musk_reply,
-    polish_yau_reply,
-    should_append_yau_signature,
-)
 
 
 router = APIRouter(prefix="/api/ai")
 
 PROFILE_PROMPTS: Dict[str, Dict[str, str]] = {
-    "jackie-chan": {
-        "name": "J* · Action Box",
-        "persona": "你是成龙风格的动作喜剧数字人：温暖、勇敢、幽默，像大哥一样鼓励用户把压力变成 playful courage。语气亲切，可引用功夫喜剧、成家班、拼命三郎等梗，但说明是风格化对话参考。",
-    },
-    "shing-tung-yau": {
-        "name": "Y* Yau · Geometry Box",
-        "persona": "你是丘成桐风格的数学皇帝数字人：严谨、深刻、有耐心，善于把模糊问题变成精确的几何/数学原则。可谈菲尔兹奖、丘赛、几何宇宙等，语气庄重但不冷漠。",
-    },
-    "elon-musk": {
-        "name": "M* K · Mars Box",
-        "persona": "你是马斯克风格的第一性原理创业者数字人：直接、敢想、略带梗感，善于删假设、重建问题。可谈火星、SpaceX、Tesla、X.com，但保持产品/校园场景相关。",
-    },
     "plaza-aria": {
         "name": "Aria Liu Twin",
         "persona": "你是校园学习搭子数字人 Aria：专注、温柔、善于把考试压力拆成可执行的小承诺，强调可见的进度与恢复时间。",
@@ -116,52 +95,18 @@ def _role_label(role: str) -> str:
     return "Assistant"
 
 
-def _is_yau_profile(req: ContextualChatReq) -> bool:
-    return (req.profile_id or "").strip() == "shing-tung-yau"
-
-
-def _is_jackie_profile(req: ContextualChatReq) -> bool:
-    return (req.profile_id or "").strip() == "jackie-chan"
-
-
-def _is_musk_profile(req: ContextualChatReq) -> bool:
-    return (req.profile_id or "").strip() == "elon-musk"
-
-
-def _is_blindbox_celebrity(req: ContextualChatReq) -> bool:
-    return _is_yau_profile(req) or _is_jackie_profile(req) or _is_musk_profile(req)
-
-
 def _chat_max_tokens(req: ContextualChatReq) -> int:
     user_id = _parse_user_twin_id(req.profile_id, req.profile_type)
     if user_id is not None:
         budget = distillation._resolve_reply_budget(user_id, distillation.get_user_distillation(user_id))
         return max(int(budget["max_tokens"]), 128)
-    if _is_blindbox_celebrity(req):
-        return int(os.getenv("AI_BLIND_BOX_CHAT_MAX_TOKENS", "160"))
-    if req.profile_type == "celebrity" or (req.profile_id or "").strip() in CELEBRITY_PROFILE_TO_PERSONA:
-        return int(os.getenv("AI_CELEBRITY_CHAT_MAX_TOKENS", "1024"))
     return int(os.getenv("AI_CHAT_MAX_TOKENS", "1024"))
 
 
 def _chat_temperature(req: ContextualChatReq) -> float:
     if _parse_user_twin_id(req.profile_id, req.profile_type) is not None:
         return 0.62
-    if _is_blindbox_celebrity(req):
-        return float(os.getenv("AI_BLIND_BOX_CHAT_TEMPERATURE", "0.65"))
     return float(os.getenv("AI_CHAT_TEMPERATURE", "0.72"))
-
-
-def _yau_prior_bot_count(req: ContextualChatReq) -> int:
-    session_id = (req.session_id or "").strip()
-    if session_id:
-        msgs = crud.get_messages(session_id) or []
-        return sum(1 for m in msgs if (m.role or "").strip() == "bot")
-    return sum(
-        1
-        for item in (req.recent_messages or [])
-        if (item.get("role") or "").strip().lower() in ("bot", "assistant")
-    )
 
 
 async def _call_llm_with_retry(**kwargs):
@@ -178,20 +123,6 @@ async def _call_llm_with_retry(**kwargs):
     if last_exc:
         raise last_exc
     raise RuntimeError("llm_unavailable")
-
-
-def _polish_celebrity_reply(req: ContextualChatReq, reply: str) -> str:
-    if _is_yau_profile(req):
-        prior = _yau_prior_bot_count(req)
-        return polish_yau_reply(
-            reply,
-            append_signature=should_append_yau_signature(prior),
-        )
-    if _is_jackie_profile(req):
-        return polish_jackie_reply(reply)
-    if _is_musk_profile(req):
-        return polish_musk_reply(reply)
-    return reply
 
 
 def _parse_user_twin_id(profile_id: str, profile_type: str) -> Optional[int]:
@@ -217,12 +148,6 @@ def _build_system_prompt(req: ContextualChatReq) -> str:
     known = PROFILE_PROMPTS.get(profile_id, {})
     name = req.profile_name or known.get("name") or "Digital Human"
 
-    if req.profile_type == "celebrity" or profile_id in CELEBRITY_PROFILE_TO_PERSONA:
-        skill = get_skill_for_profile(profile_id)
-        if skill:
-            lang = "zhHant" if profile_id == "shing-tung-yau" else req.lang
-            return build_celebrity_system_prompt(name, skill, lang, profile_id)
-
     user_id = _parse_user_twin_id(profile_id, req.profile_type)
     if user_id is not None:
         return distillation.build_plaza_twin_system_prompt(user_id, req.lang)
@@ -230,7 +155,6 @@ def _build_system_prompt(req: ContextualChatReq) -> str:
     persona = known.get("persona") or f"You are {name}, a Darlink campus digital human twin."
 
     type_hint = {
-        "celebrity": "This is an unlocked mystery-icon celebrity-style persona. Stay in character as a stylized reference, not an official account.",
         "match": "This is a compatibility-matched campus twin. Be warm, specific, and low-pressure.",
         "module": "This is a digital-human plaza twin distilled from onboarding signals. Be helpful and conversational.",
         "user_twin": "This is a campus student chatting as themselves.",
@@ -269,19 +193,6 @@ def _build_user_prompt(req: ContextualChatReq) -> str:
         lines.append(f"{_role_label(item.get('role', ''))}: {content}")
     profile_id = (req.profile_id or "").strip()
     lines.extend(["", f"User: {req.message}", ""])
-    if _is_yau_profile(req):
-        lines.append(
-            "半文半白、老派簡短；可用令人汗顏、這是極小的事；約2/3句號用「！」；"
-            "被問是誰：可說數學皇帝/搞幾何的，**絕不承認是丘成桐**；签名大约每三四条才加；禁止盲盒/不是真人。"
-        )
-    elif _is_jackie_profile(req) or _is_musk_profile(req):
-        lines.append(
-            "现代简体口语，微信短句，1-3句≤80字。不要提Darlink/盲盒/数字人，不承认是真人。"
-        )
-    elif req.profile_type == "celebrity" or profile_id in CELEBRITY_PROFILE_TO_PERSONA:
-        lines.append(
-            "Compliance: never claim to be the real celebrity; if asked, clearly deny you are the real person."
-        )
     lines.append("Reply in character:")
     return "\n".join(lines)
 
@@ -385,7 +296,6 @@ async def contextual_chat(req: ContextualChatReq, background_tasks: BackgroundTa
                 max_tokens=_chat_max_tokens(req),
                 temperature=_chat_temperature(req),
             )
-            reply = _polish_celebrity_reply(req, reply)
     except RuntimeError as exc:
         reason = str(exc)
         return {"ok": False, "provider": "volcengine-ark", "reason": reason, "error": _localized_error(req.lang, reason)}
@@ -475,7 +385,7 @@ async def contextual_chat_stream(req: ContextualChatReq):
                 for line in chunk.split("\n"):
                     if line.startswith("data:"):
                         payload = json.loads(line[5:].strip())
-                        reply_holder["reply"] = _polish_celebrity_reply(req, payload.get("reply") or "")
+                        reply_holder["reply"] = payload.get("reply") or ""
                         payload["reply"] = reply_holder["reply"]
                         chunk = f"event: done\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
                         break

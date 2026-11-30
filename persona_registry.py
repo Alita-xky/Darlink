@@ -139,27 +139,6 @@ PERSONAS = [
         "voice": "先看谁在承担尾部风险，再看系统能否从波动中受益。",
         "category": "当代思想者",
     },
-    {
-        "id": 21,
-        "name": "成龙 (Jackie Chan)",
-        "desc": "拼命三郎、草根奋斗、真性情",
-        "voice": "不拼就什么都没有。失败了？换个地方再来。",
-        "category": "影视娱乐",
-    },
-    {
-        "id": 22,
-        "name": "丘成桐 (Shing-Tung Yau)",
-        "desc": "数学之美、立德立言、学术风骨",
-        "voice": "落花人独立，微雨燕双飞。研究数学可以传诸永世。",
-        "category": "科学家",
-    },
-    {
-        "id": 23,
-        "name": "马斯克 (Elon Musk) - 数字人版",
-        "desc": "第一性原理、工程思维、名梗互动",
-        "voice": "从物理约束拆解问题，在火星上死去。Funding secured?",
-        "category": "科技与创新",
-    },
 ]
 
 PERSONA_BY_ID = {persona["id"]: persona for persona in PERSONAS}

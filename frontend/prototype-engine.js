@@ -15,8 +15,6 @@
     chatContext: "darlink-chat-context",
     registration: "darlink-registration-session",
     userProgress: "darlink-user-progress",
-    celebrityUnlocked: "darlink-celebrity-unlocked",
-    celebrityChallenge: "darlink-celebrity-challenge",
     plazaSeed: "darlink-plaza-seed",
     plazaFeed: "darlink-plaza-feed",
     plazaClicks: "darlink-plaza-clicks",
@@ -122,113 +120,6 @@
       suggestion: "Ask Yuki for a simple opening question."
     }
   };
-
-  const CELEBRITY_CHAT_PROFILES = {
-    "jackie-chan": {
-      name: "Jackie Chan · Big Brother Action",
-      subtitle: "Mystery Icon • Action warmth",
-      background: "/files/chenglong.png",
-      initials: "JC",
-      colors: ["#ef4444", "#f59e0b"],
-      mysteryTitle: copy("Hidden action icon", "隐藏动作片盲盒", "隱藏動作片盲盒"),
-      mysteryTags: ["功夫喜剧", "大哥", "成家班", "拼命三郎"],
-      opener: "Where are you from?",
-      userLine: "",
-      followup: "",
-      suggestion: "Ask Big Brother Action how to turn pressure into playful courage."
-    },
-    "shing-tung-yau": {
-      name: "Shing-Tung Yau · Math Emperor",
-      subtitle: "Mystery Icon • Geometry and discipline",
-      background: "/files/qiuchengtong.png",
-      initials: "SY",
-      colors: ["#111827", "#7ed4fd"],
-      mysteryTitle: copy("Hidden geometry icon", "隐藏几何盲盒", "隱藏幾何盲盒"),
-      mysteryTags: ["几何直觉", "华为手表", "丘赛", "几何宇宙"],
-      opener: "Is there a study question that keeps you awake and won't let go?",
-      userLine: "",
-      followup: "",
-      suggestion: "Ask Math Emperor to turn your profile into three stable principles."
-    },
-    "elon-musk": {
-      name: "Elon Musk · Mars Meme CEO",
-      subtitle: "Mystery Icon • First-principles ambition",
-      background: "/files/mask.png",
-      initials: "EM",
-      colors: ["#111827", "#6f5092"],
-      mysteryTitle: copy("Hidden space-tech icon", "隐藏火星科技盲盒", "隱藏火星科技盲盒"),
-      mysteryTags: ["火星移民", "第一性原理", "X.com", "梗图 CEO"],
-      opener: "If you rebuilt a campus social app from zero, what assumption would you delete first?",
-      userLine: "",
-      followup: "",
-      suggestion: "Ask Mars Meme CEO to reduce Darlink to one technical bet."
-    },
-  };
-
-  const CELEBRITY_CHALLENGES = {
-    "jackie-chan": [
-      ["这位人物最广为人知的电影标签是什么？", ["功夫喜剧", "科幻导演", "数学讲座"], "功夫喜剧"],
-      ["他在中文互联网里常被亲切称作？", ["大哥", "校长", "硅谷钢铁侠"], "大哥"],
-      ["哪一个词最贴近他的银幕动作风格？", ["亲自完成高难度动作", "只做办公室访谈", "只拍静态纪录片"], "亲自完成高难度动作"],
-      ["和他高度相关的团队/班底常被叫做？", ["成家班", "量子组", "火箭队"], "成家班"],
-      ["他的代表性国际形象更偏向？", ["动作片与喜剧精神", "纯理论数学", "电动汽车创业"], "动作片与喜剧精神"],
-    ],
-    "shing-tung-yau": [
-      ["这位人物最核心的学术领域是？", ["数学与几何", "动作电影", "电动汽车"], "数学与几何"],
-      ["他获得过哪项数学界顶级荣誉？", ["菲尔兹奖", "奥斯卡最佳男主角", "格莱美奖"], "菲尔兹奖"],
-      ["互联网上常见的梗标签之一是？", ["华为手表", "火星车钥匙", "成家班"], "华为手表"],
-      ["以他命名、面向华人中学生的数学赛事常被称为？", ["丘*桐中学科学奖/丘赛", "X.com 杯", "功夫杯"], "丘*桐中学科学奖/丘赛"],
-      ["“卡拉比-丘空间”最常和哪类理论讨论相关？", ["几何与弦理论", "粤语动作片", "社交媒体收购"], "几何与弦理论"],
-    ],
-    "elon-musk": [
-      ["这位人物最常被关联的火箭公司是？", ["SpaceX", "成家班", "清华丘班"], "SpaceX"],
-      ["他长期带领的电动汽车公司是？", ["Tesla", "Alibaba", "Pixar"], "Tesla"],
-      ["他常挂在嘴边的方法论是？", ["第一性原理", "只看星座", "背诵台词"], "第一性原理"],
-      ["他的早期互联网创业经历与哪个名字有关？", ["X.com", "Mosaic", "Taobao"], "X.com"],
-      ["哪个梗最贴近他的公众形象？", ["火星移民", "华为手表", "醉拳"], "火星移民"],
-    ],
-  };
-
-  function celebrityPublicName(id) {
-    const map = {
-      "jackie-chan": copy("J* · Action Box", "成* · 动作盲盒", "成* · 動作盲盒"),
-      "shing-tung-yau": copy("Y* Yau · Geometry Box", "丘*桐 · 几何盲盒", "丘*桐 · 幾何盲盒"),
-      "elon-musk": copy("M* K · Mars Box", "马*克 · 火星盲盒", "馬*克 · 火星盲盒"),
-    };
-    return map[id] || copy("Mystery Icon", "人物盲盒", "人物盲盒");
-  }
-
-  function isCelebrityUnlocked(id) {
-    return Boolean(read(STORAGE.celebrityUnlocked, {})[id]);
-  }
-
-  function celebrityCardMeta(id, lockedMeta) {
-    if (!isCelebrityUnlocked(id)) return lockedMeta;
-    return copy("Mystery icon unlocked", "人物盲盒已解锁", "人物盲盒已解鎖");
-  }
-
-  function buildCelebrityPlazaItem(id, profile, mysteryIndex) {
-    const unlocked = isCelebrityUnlocked(id);
-    return {
-      id,
-      type: "celebrity",
-      category: "celebrity",
-      unlocked,
-      name: unlocked
-        ? celebrityPublicName(id)
-        : copy(`Mystery Icon #${mysteryIndex}`, `人物盲盒 #${mysteryIndex}`, `人物盲盒 #${mysteryIndex}`),
-      title: unlocked ? copy("Unlocked mystery icon", "已解锁的人物盲盒", "已解鎖的人物盲盒") : profile.mysteryTitle,
-      body: "",
-      tags: unlocked ? (profile.mysteryTags || []).slice(0, 4) : [],
-      initials: unlocked ? profile.initials : "??",
-      avatar: unlocked ? (profile.background || "") : "",
-      colors: profile.colors || ["#111827", "#6f5092"],
-    };
-  }
-
-  function celebrityAvatarSrc(id) {
-    return CELEBRITY_CHAT_PROFILES[id]?.background || "";
-  }
 
   const MODULE_CHAT_PROFILES = {
     "study-astra": {
@@ -1727,17 +1618,6 @@
 
   function chatProfileFromContext() {
     const context = read(STORAGE.chatContext, null);
-    if (context && context.type === "celebrity" && CELEBRITY_CHAT_PROFILES[context.id]) {
-      const profile = CELEBRITY_CHAT_PROFILES[context.id];
-      return {
-        ...profile,
-        id: context.id,
-        type: "celebrity",
-        name: celebrityPublicName(context.id),
-        avatar: profile.background || avatarDataUri(profile.initials, profile.colors),
-        colors: profile.colors || ["#111827", "#6f5092"],
-      };
-    }
     if (context && context.type === "module" && MODULE_CHAT_PROFILES[context.id]) {
       const profile = MODULE_CHAT_PROFILES[context.id];
       return {
@@ -1769,23 +1649,6 @@
   }
 
 
-  function celebrityOpener(profileId) {
-    const openers = {
-      "jackie-chan": copy("Hey — where did you grow up? Any hometown spot you still miss?", "诶，对了——你是哪儿长大的？家乡有没有特别适合发呆的地方？", "誒，對了——你是哪兒長大的？家鄉有沒有特別適合發呆的地方？"),
-      "shing-tung-yau": copy(
-        "Is there a study question that keeps you awake and won't let go?",
-        "你最近在学习上，有没有什么睡不着也要想明白的问题？",
-        "你最近在學習上，有沒有什麼睡不著也要想明白的問題？"
-      ),
-      "elon-musk": copy(
-        "If you rebuilt a campus social app from zero, what assumption would you delete first?",
-        "如果要把校园社交从零重做，你会先删掉哪个假设？",
-        "如果要把校園社交從零重做，你會先刪掉哪個假設？"
-      ),
-    };
-    return openers[profileId] || openers["jackie-chan"];
-  }
-
   function localizedChatProfile(profile) {
     if (profile.type === "user_twin") {
       if (lang() === "en") return profile;
@@ -1810,20 +1673,6 @@
           : profile.id?.startsWith("plaza")
             ? (isHant ? "分身廣場" : "分身广场")
             : (isHant ? "智能匹配" : "智能匹配");
-    if (profile.type === "celebrity") {
-      return {
-        ...profile,
-        subtitle: isHant ? "人物盲盒已解鎖" : "人物盲盒已解锁",
-        opener: celebrityOpener(profile.id),
-        userLine: "",
-        followup: "",
-        suggestion: profile.id === "jackie-chan"
-          ? copy("I'm from Shanghai.", "我是上海的。", "我是上海的。")
-          : profile.id === "shing-tung-yau"
-            ? copy("Why do we need rigorous proofs?", "为什么数学证明这么重要？", "為什麼數學證明這麼重要？")
-            : copy("Maybe onboarding is too boring.", "也许 onboarding 太无聊了。", "也許 onboarding 太無聊了。"),
-      };
-    }
     return {
       ...profile,
       subtitle: `${moduleLabel} · ${isHant ? "根據你的問卷特徵匹配" : "根据你的问卷特征匹配"}`,
@@ -1861,7 +1710,7 @@
   function storeChatContext(type, id) {
     if (!id) return;
     write(STORAGE.chatContext, { type, id, createdAt: Date.now() });
-    if (["user_twin", "celebrity", "module"].includes(type)) {
+    if (["user_twin", "module"].includes(type)) {
       const meta = lookupPlazaItemMeta(id, type);
       if (meta) recordPlazaClick({ id, type, name: meta.name, meta: meta.meta });
     }
@@ -4044,7 +3893,6 @@
   }
 
   function normalizePlazaCategory(item) {
-    if (item.type === "celebrity") return "celebrity";
     const raw = String(item.category || item.intent || "").toLowerCase();
     if (/study|学习|學習|academic|自习|自習/.test(raw)) return "study";
     if (/romance|恋爱|戀愛|深度/.test(raw)) return "romance";
@@ -4113,14 +3961,7 @@
       colors: item.colors || ["#6f5092", "#fcaad6"],
       avatar: item.avatar || "",
     }));
-    const celebrities = Object.entries(CELEBRITY_CHAT_PROFILES).map(([cid, profile], index) => {
-      const built = buildCelebrityPlazaItem(cid, profile, index + 1);
-      if (!built.unlocked) {
-        built.body = copy("Try the challenge to unlock this mystery icon.", "完成挑战后解锁人物盲盒。", "完成挑戰後解鎖人物盲盒。");
-      }
-      return built;
-    });
-    return [...realUsers, ...celebrities];
+    return realUsers;
   }
 
   function plazaItemsForFilter(filter = "all") {
@@ -4136,7 +3977,6 @@
       study: pathLabel("study", "title"),
       social: pathLabel("social", "title"),
       romance: pathLabel("romance", "title"),
-      celebrity: copy("Mystery Icons", "人物盲盒", "人物盲盒"),
     };
     return labels[category] || labels.all;
   }
@@ -4172,13 +4012,6 @@
     });
   }
 
-  function celebrityPlazaItems(seed = currentPlazaSeed()) {
-    const ids = seededShuffle(Object.keys(CELEBRITY_CHAT_PROFILES), seed + 73);
-    const random = seededRandom(seed + 111);
-    const count = Math.max(1, Math.min(ids.length, 1 + Math.floor(random() * ids.length)));
-    return ids.slice(0, count).map((id, index) => buildCelebrityPlazaItem(id, CELEBRITY_CHAT_PROFILES[id], index + 1));
-  }
-
   function demoPlazaItems() {
     return [];
   }
@@ -4194,23 +4027,7 @@
       tags: (item.tags || []).slice(0, 4),
     }));
     const demo = demoPlazaItems(seed);
-    const celebrities = celebrityPlazaItems(seed);
-    const merged = [...realUsers, ...demo];
-    celebrities.forEach((item, index) => {
-      const insertAt = Math.min(merged.length, (seed + index * 5) % Math.max(1, merged.length + 1));
-      merged.splice(insertAt, 0, item);
-    });
-    return merged;
-  }
-
-  function allCelebrityCardItems() {
-    return Object.entries(CELEBRITY_CHAT_PROFILES).map(([id, profile], index) => {
-      const item = buildCelebrityPlazaItem(id, profile, index + 1);
-      if (!item.unlocked) {
-        item.body = copy("Try the challenge to unlock this mystery icon.", "完成挑战后解锁人物盲盒。", "完成挑戰後解鎖人物盲盒。");
-      }
-      return item;
-    });
+    return [...realUsers, ...demo];
   }
 
   function plazaClickKey(type, id) {
@@ -4225,9 +4042,7 @@
     const item = allPlazaItems().find((row) => row.id === id && (!type || row.type === type))
       || allPlazaItems().find((row) => row.id === id);
     if (!item) return null;
-    const meta = item.type === "celebrity"
-      ? (item.unlocked ? copy("Unlocked icon", "人物盲盒已解锁", "人物盲盒已解鎖") : (item.title || copy("Mystery icon", "人物盲盒", "人物盲盒")))
-      : (item.title || copy("Campus digital human", "校园分身", "校園分身"));
+    const meta = item.title || copy("Campus digital human", "校园分身", "校園分身");
     return { id: item.id, type: item.type, name: item.name, meta };
   }
 
@@ -4257,7 +4072,7 @@
       copy("Third place", "季军", "季軍"),
     ];
     const rows = Object.values(readPlazaClicks())
-      .filter((row) => row && row.id && row.type && (row.count || 0) > 0)
+      .filter((row) => row && row.id && row.type && row.type !== "celebrity" && (row.count || 0) > 0)
       .sort((a, b) => (b.count - a.count) || ((b.updatedAt || 0) - (a.updatedAt || 0)))
       .slice(0, limit);
     return rows.map((row, index) => {
@@ -4282,9 +4097,7 @@
       )}</div>`;
     }
     return items.map((item, index) => {
-      const attrs = item.type === "celebrity"
-        ? `data-darlink-celebrity-id="${item.id}"`
-        : `data-darlink-chat-id="${item.id}" data-darlink-chat-type="${item.type}"`;
+      const attrs = `data-darlink-chat-id="${item.id}" data-darlink-chat-type="${item.type}"`;
       const clickLabel = copy("clicks", "次点击", "次點擊");
       return `<button type="button" class="darlink-ranking-row" ${attrs}>
         <strong title="${escapeHtml(item.rankLabel)}">${index + 1}</strong>
@@ -4302,13 +4115,9 @@
 
   function trackPlazaCardInteraction(doc, card) {
     if (!card) return;
-    const celebrityId = card.dataset.darlinkCelebrityId;
     const chatId = card.dataset.darlinkChatId;
     const chatType = card.dataset.darlinkChatType || "user_twin";
-    if (celebrityId) {
-      const meta = lookupPlazaItemMeta(celebrityId, "celebrity");
-      recordPlazaClick({ id: celebrityId, type: "celebrity", name: meta?.name, meta: meta?.meta });
-    } else if (chatId) {
+    if (chatId) {
       const meta = lookupPlazaItemMeta(chatId, chatType);
       recordPlazaClick({ id: chatId, type: chatType, name: meta?.name, meta: meta?.meta });
     } else {
@@ -4324,13 +4133,9 @@
     list.addEventListener("click", (event) => {
       const row = event.target.closest(".darlink-ranking-row");
       if (!row) return;
-      const celebrityId = row.dataset.darlinkCelebrityId;
       const chatId = row.dataset.darlinkChatId;
       const chatType = row.dataset.darlinkChatType || "user_twin";
-      if (celebrityId) {
-        const meta = lookupPlazaItemMeta(celebrityId, "celebrity");
-        recordPlazaClick({ id: celebrityId, type: "celebrity", name: meta?.name, meta: meta?.meta });
-      } else if (chatId) {
+      if (chatId) {
         const meta = lookupPlazaItemMeta(chatId, chatType);
         recordPlazaClick({ id: chatId, type: chatType, name: meta?.name, meta: meta?.meta });
       }
@@ -4339,28 +4144,19 @@
   }
 
   function renderPlazaCard(item) {
-    const isCelebrity = item.type === "celebrity";
     const isUserTwin = item.type === "user_twin";
-    const chatType = isUserTwin ? "user_twin" : "module";
-    const actionAttrs = isCelebrity
-      ? `data-darlink-celebrity-id="${item.id}"`
-      : `data-darlink-chat-id="${item.id}" data-darlink-chat-type="${chatType}"`;
-    const buttonCopy = isCelebrity && !item.unlocked
-      ? copy("Open mystery", "开启盲盒", "開啟盲盒")
-      : copy("Chat", "聊聊", "聊聊");
-    const celebrityClass = isCelebrity ? (item.unlocked ? "is-unlocked-icon" : "is-hidden-icon") : "";
+    const actionAttrs = `data-darlink-chat-id="${item.id}" data-darlink-chat-type="${isUserTwin ? "user_twin" : "module"}"`;
     const avatar = String(item.avatar || "").trim();
     const avatarHtml = isAvatarImageSrc(avatar)
       ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(item.name || "Avatar")}">`
-      : escapeHtml(isUserTwin ? String(item.name || "同").slice(0, 1) : (item.initials || displayInitials(item.name || "DT")).slice(0, 2).toUpperCase());
+      : escapeHtml(String(item.name || "同").slice(0, 1));
     const tp = item.tongpin && item.tongpin.shared >= 3 ? item.tongpin : null;
     const shared = item.shared_tags || [];
-    const badge = tp ? `<span class="dpc-tp${tp.pct >= 70 ? " hi" : ""}">${copy(`${tp.pct}% in sync`, `同频 ${tp.pct}%`, `同頻 ${tp.pct}%`)}</span>`
-      : isCelebrity ? `<span class="dpc-tp mys">${item.unlocked ? copy("Unlocked", "已解锁", "已解鎖") : copy("Mystery", "盲盒", "盲盒")}</span>` : "";
+    const badge = tp ? `<span class="dpc-tp${tp.pct >= 70 ? " hi" : ""}">${copy(`${tp.pct}% in sync`, `同频 ${tp.pct}%`, `同頻 ${tp.pct}%`)}</span>` : "";
     const hook = shared.length ? copy(`You both like ${shared.join(", ")}`, `你们都喜欢 ${shared.join("、")}`, `你們都喜歡 ${shared.join("、")}`)
       : tp ? copy(`Same answer on ${tp.agree} of ${tp.shared} questions`, `${tp.shared} 道题里 ${tp.agree} 道答案一样`, `${tp.shared} 道題裡 ${tp.agree} 道答案一樣`) : "";
     const on = (t) => shared.some((x) => String(t).includes(x) || x.includes(String(t)));
-    return `<article class="darlink-home-twin-card dpc ${celebrityClass} ${isUserTwin ? "is-user-twin" : ""}" data-category="${item.category}" data-darlink-plaza-card="true" ${actionAttrs}>
+    return `<article class="darlink-home-twin-card dpc ${isUserTwin ? "is-user-twin" : ""}" data-category="${item.category}" data-darlink-plaza-card="true" ${actionAttrs}>
       <div class="dpc-top"><div class="darlink-home-avatar dpc-av" style="--from:${item.colors[0]};--to:${item.colors[1]}">${avatarHtml}</div>${badge}</div>
       <h3 class="dpc-name">${escapeHtml(item.name || "")}</h3>
       <p class="dpc-role">${escapeHtml(item.title || "")}</p>
@@ -4368,7 +4164,7 @@
       <div class="dpc-tags">${(item.tags || []).slice(0, 4).map((tag) => `<span class="${on(tag) ? "on" : ""}">${localizedSnippet(tag)}</span>`).join("")}</div>
       ${hook ? `<div class="dpc-hook">${escapeHtml(hook)}</div>` : ""}
       <div class="dpc-fill"></div>
-      <button type="button" class="darlink-plaza-chat-btn dpc-btn" ${actionAttrs}>${buttonCopy}${materialIconSvg(isCelebrity && !item.unlocked ? "auto_awesome" : "chat_bubble")}</button>
+      <button type="button" class="darlink-plaza-chat-btn dpc-btn" ${actionAttrs}>${copy("Chat", "聊聊", "聊聊")}${materialIconSvg("chat_bubble")}</button>
     </article>`;
   }
 
@@ -4732,7 +4528,7 @@
               <div class="darlink-plaza-tools">
                 <button type="button" class="darlink-plaza-refresh" data-action="refresh-plaza" data-darlink-local-control="true" aria-label="${copy("Refresh plaza", "刷新分身广场", "刷新分身廣場")}">${materialIconSvg("refresh")}</button>
                 <div class="darlink-plaza-filters" aria-label="${copy("Digital human filters", "分身标签筛选", "分身標籤篩選")}">
-                  ${["all", "study", "social", "romance", "celebrity"].map((key) => `<button type="button" class="${key === "all" ? "is-active" : ""}" data-filter="${key}" data-darlink-local-control="true">${categoryLabel(key)}</button>`).join("")}
+                  ${["all", "study", "social", "romance"].map((key) => `<button type="button" class="${key === "all" ? "is-active" : ""}" data-filter="${key}" data-darlink-local-control="true">${categoryLabel(key)}</button>`).join("")}
                 </div>
               </div>
             </div>
@@ -5180,7 +4976,7 @@
             <div class="darlink-plaza-tools">
               <button type="button" class="darlink-plaza-refresh" data-action="refresh-plaza" data-darlink-local-control="true" aria-label="${copy("Refresh plaza", "刷新分身广场", "刷新分身廣場")}">${materialIconSvg("refresh")}</button>
               <div class="darlink-plaza-filters" aria-label="${copy("Digital human filters", "分身标签筛选", "分身標籤篩選")}">
-                ${["all", "study", "social", "romance", "celebrity"].map((key) => `<button type="button" class="${key === "all" ? "is-active" : ""}" data-filter="${key}" data-darlink-local-control="true">${categoryLabel(key)}</button>`).join("")}
+                ${["all", "study", "social", "romance"].map((key) => `<button type="button" class="${key === "all" ? "is-active" : ""}" data-filter="${key}" data-darlink-local-control="true">${categoryLabel(key)}</button>`).join("")}
               </div>
             </div>
           </div>
@@ -6975,7 +6771,7 @@
       .dpc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
       .darlink-home-twin-card.dpc .dpc-av{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:50%!important;font-size:19px!important;box-shadow:none!important}
       .dpc-tp{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(91,61,138,.1);color:#5b3d8a;font-size:12px;font-weight:700;white-space:nowrap}
-      .dpc-tp.hi{background:#ff2442;color:#fff}.dpc-tp.mys{background:#fdf0f7;color:#8a486f}
+      .dpc-tp.hi{background:#ff2442;color:#fff}
       .darlink-home-twin-card.dpc h3.dpc-name{margin:0!important;font-size:17px!important;font-weight:700;letter-spacing:-.01em;color:#1d1d1f}
       .dpc-role{margin:2px 0 0;font-size:13px;color:#6e6e73;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .dpc-bio{margin:8px 0 0;font-size:13px;line-height:1.5;color:#3a3a3c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -6986,7 +6782,6 @@
       .dpc-fill{flex:1 1 auto;min-height:12px}
       .darlink-home-twin-card.dpc .dpc-btn{align-self:flex-start;width:auto!important;min-height:34px!important;height:34px;padding:0 15px!important;border-radius:999px!important;background:#1d1d1f!important;color:#fff!important;font-size:13px!important;font-weight:650!important;box-shadow:none!important;border:0!important;gap:6px}
       .darlink-home-twin-card.dpc .dpc-btn svg{width:15px;height:15px}
-      .darlink-home-twin-card.dpc.is-hidden-icon .dpc-btn{background:#8a486f!important}
       @media(max-width:700px){.darlink-home-twin-card.dpc{padding:13px!important;border-radius:18px!important}
         .darlink-home-twin-card.dpc .dpc-av{width:44px!important;height:44px!important;flex-basis:44px!important;font-size:17px!important}
         .dpc-tp{font-size:11px;padding:3px 7px}.darlink-home-twin-card.dpc h3.dpc-name{font-size:15px!important}.dpc-bio{font-size:12px}
@@ -7381,7 +7176,7 @@
       return `<span class="darlink-community-avatar">${escapeHtml(label || "DT")}</span>`;
     };
 
-    const communityKnownMentionNames = ["马*克", "丘*桐", "成*", "马斯克", "丘成桐", "成龙", "AI", "机器人", "機器人", "小搭"].sort((a, b) => b.length - a.length);
+    const communityKnownMentionNames = ["AI", "机器人", "機器人", "小搭"].sort((a, b) => b.length - a.length);
     const communityMentionText = (name) => {
       const cleaned = String(name || "").trim().replace(/^@+/, "").replace(/\s+/g, "");
       return cleaned ? `@${cleaned.slice(0, 32)}` : "";
@@ -7415,8 +7210,6 @@
       html += escapeHtml(raw.slice(cursor));
       return html;
     };
-    const communityAiMentionOptions = ["@马*克", "@丘*桐", "@成*"];
-    const communityAiMentionButtonsHtml = () => `<div class="darlink-community-ai-mentions"><span>${escapeHtml(copy("Ask AI", "@AI", "@AI"))}</span>${communityAiMentionOptions.map((mention) => `<button type="button" data-action="community-mention-ai" data-ai-mention="${escapeHtml(mention)}">${escapeHtml(mention)}</button>`).join("")}</div>`;
 
     const communityCommentHtml = (comment) => {
       const author = comment.author || {};
@@ -7471,7 +7264,6 @@
         </div>
         <section class="darlink-community-comments" data-comments-panel>
           <div data-comments-list>${comments.map(communityCommentHtml).join("")}</div>
-          ${communityAiMentionButtonsHtml()}
           <form class="darlink-community-comment-form" data-comment-form>
             <span class="darlink-community-reply-chip" data-reply-chip hidden><span data-reply-chip-name></span><button type="button" data-action="community-clear-reply" aria-label="${escapeHtml(copy("Cancel reply", "取消回复", "取消回覆"))}">${materialIconSvg("close")}</button></span>
             <input name="body" maxlength="600" placeholder="${escapeHtml(copy("Write a comment", "写一条评论", "寫一條評論"))}" autocomplete="off">
@@ -8978,15 +8770,6 @@
     const topbarActive = profile.type === "match" ? "matches" : "discover";
     normalizeStandardTopBar(doc, topbarActive);
     syncTopbarAvatar(doc);
-    doc.body.classList.remove("darlink-celebrity-chat", "darlink-celebrity-chat-root");
-    doc.documentElement.classList.remove("darlink-celebrity-chat-root");
-    doc.documentElement.style.removeProperty("--darlink-chat-bg");
-    if (profile.type === "celebrity" && profile.background) {
-      doc.body.classList.add("darlink-celebrity-chat-lite");
-      doc.documentElement.style.setProperty("--darlink-chat-bg", `url("${profile.background}")`);
-    } else {
-      doc.body.classList.remove("darlink-celebrity-chat-lite");
-    }
 
     const header = doc.querySelector("main > div.flex.items-center");
     if (header) header.classList.add("darlink-chat-peer-bar");
@@ -9139,7 +8922,7 @@
         return;
       }
       appendMessage("assistant", profile.opener);
-      if (profile.type !== "celebrity" && profile.type !== "user_twin" && profile.userLine) {
+      if (profile.type !== "user_twin" && profile.userLine) {
         appendMessage("user", profile.userLine);
         if (profile.followup) appendMessage("assistant", profile.followup);
       }
@@ -9369,406 +9152,16 @@
     scrollMessages();
   }
 
-  const YAU_GUESS_SCRIPT = [
-    "你最近還學數學嗎？別跟我說只是刷題，那樣很可惜。",
-    "分數當然重要，但不要把它當成全部。這是你們學習的一個極小部分。",
-    "現在有些學生題做得很多，可是真問他為什麼，反而說不清楚。成績看著好，底子卻虛。",
-    "豈止是不滿意。有些成績拿出來宣傳，反而讓人擔心。這樣的成績，使人汗顏！如此成績，如何招生？",
-    "更糟的是，有些地方把數學搞成包裝，把教育搞成表演，已經到了無恥的地步。",
-  ];
-  const YAU_GUESS_ASK = "猜猜我是誰";
-  const YAU_GUESS_REWARD = "獎勵一個華為手錶//發自我的手機";
-  const YAU_GUESS_FAIL = "我宣布你已經不是我的學生了！";
-
-  function isYauGuessCorrect(text) {
-    const v = normalize(text).toLowerCase();
-    return /丘成桐|丘\*桐|丘\s*成\s*桐|shing[\s-]*tung[\s-]*yau|yau[\s-]*shing|数学皇帝|數學皇帝|丘赛|丘賽|菲尔兹|菲爾茲|fields medal/i.test(v);
-  }
-
-  function buildYauQuizOptions() {
-    const pool = [
-      { id: "shing-tung-yau", label: copy("Y* Yau", "丘*桐", "丘*桐") },
-      { id: "yang-zhenning", label: copy("C*-N. Yang", "杨*宁", "楊*寧") },
-      { id: "chen-jingrun", label: copy("J*run Chen", "陈*润", "陳*潤") },
-      { id: "hua-luogeng", label: copy("L*egeng Hua", "华*庚", "華*庚") },
-    ];
-    return seededShuffle(pool, Date.now() + 17).map((opt, index) => ({
-      ...opt,
-      key: String.fromCharCode(65 + index),
-      correct: opt.id === "shing-tung-yau",
-    }));
-  }
-
-  function enhanceCelebrityYauGuessChat(doc, api) {
-    const id = "shing-tung-yau";
-    injectStyle(doc, sharedCss() + celebrityChallengeCss());
-    doc.title = "Darlink - Mystery Icon";
-    doc.body.className = "darlink-celebrity-challenge-body darlink-yau-guess-body darlink-page-polished darlink-page-celebrity-mystery-liquid-glass-challenge";
-    let userTurns = 0;
-    let phase = "script";
-    let messages = [{ from: "qiu", text: YAU_GUESS_SCRIPT[0] }];
-    doc.body.innerHTML = `
-      <main class="darlink-challenge-scene darlink-yau-guess-scene">
-        <section class="darlink-liquid-stage">
-          <div class="darlink-liquid-sky"></div>
-          <div class="darlink-liquid-water"><span></span><span></span><span></span></div>
-          <div class="darlink-digital-player">
-            <div class="darlink-player-aura"></div>
-            <div class="darlink-player-avatar">??</div>
-            <strong>${copy("Mystery Icon", "神秘人物", "神秘人物")}</strong>
-          </div>
-        </section>
-        <aside class="darlink-challenge-panel darlink-yau-guess-panel">
-          <span>${copy("Mystery Icon", "人物盲盒", "人物盲盒")}</span>
-          <h1>${copy("Guess who I am", "猜猜我是誰", "猜猜我是誰")}</h1>
-          <div class="darlink-yau-chat" id="darlinkYauMessages"></div>
-          <form class="darlink-yau-input-row" id="darlinkYauForm" data-darlink-local-control="true">
-            <textarea id="darlinkYauInput" rows="2" data-darlink-local-control="true" placeholder="${copy("Type anything...", "随便说点什么...", "隨便說點什麼...")}"></textarea>
-            <button type="submit" data-darlink-local-control="true">${materialIconSvg("send")}</button>
-          </form>
-          <button type="button" class="darlink-challenge-exit" data-darlink-local-control="true">${copy("Back to Discover", "返回发现", "返回發現")}</button>
-          <button type="button" class="darlink-challenge-chat" id="darlinkYauChatBtn" hidden>${copy("Start chatting", "开始聊天", "開始聊天")} ${materialIconSvg("chat_bubble")}</button>
-        </aside>
-      </main>
-    `;
-    const messagesEl = doc.querySelector("#darlinkYauMessages");
-    const input = doc.querySelector("#darlinkYauInput");
-    const form = doc.querySelector("#darlinkYauForm");
-    const chatBtn = doc.querySelector("#darlinkYauChatBtn");
-    let sending = false;
-    const YAU_SMS_SUFFIX = "--發自我的手機";
-    const formatYauBlindboxReply = (raw) => {
-      let cleaned = String(raw || "").trim();
-      cleaned = cleaned.replace(/\n?(--[发發]自我的手機|\/\/發自我的手機)\s*$/u, "").trim();
-      if (!cleaned) return "";
-      return `${cleaned}\n${YAU_SMS_SUFFIX}`;
-    };
-    messages[0].text = formatYauBlindboxReply(messages[0].text);
-    const fetchYauReply = async (userAnswer, turnIndex, anchorScript) => {
-      const recent_messages = messages
-        .filter((message) => !message.typing)
-        .slice(-8)
-        .map((message) => ({
-          role: message.from === "user" ? "user" : "assistant",
-          content: String(message.text || "").replace(/\n?(--[发發]自我的手機|\/\/發自我的手機)\s*$/u, "").trim(),
-        }));
-      const yauReplyBody = (raw) => String(raw || "").replace(/\n?(--[发發]自我的手機|\/\/發自我的手機)\s*$/u, "").trim();
-      const isValidYauReply = (raw) => yauReplyBody(raw).length >= 12;
-      const payload = {
-        lang: "zhHant",
-        phase: "celebrity-yau-guess",
-        answer: userAnswer,
-        current_question: `盲盒對話第 ${turnIndex} 輪`,
-        next_question: turnIndex + 1 < YAU_GUESS_SCRIPT.length ? YAU_GUESS_SCRIPT[turnIndex + 1] : "",
-        known_answers: { turn: turnIndex, anchor_script: anchorScript, user_message: userAnswer },
-        recent_messages,
-      };
-      let lastError = null;
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        if (attempt > 0) await new Promise((resolve) => window.setTimeout(resolve, 500));
-        try {
-          const res = await postJSON("/api/ai/chat", payload, { timeoutMs: 45000 });
-          if (res.ok && res.reply && isValidYauReply(res.reply)) return res.reply;
-          lastError = res.error || res.reason || "short reply";
-        } catch (error) {
-          lastError = error;
-        }
-      }
-      throw lastError || new Error("yau-guess-llm-failed");
-    };
-    const render = () => {
-      messagesEl.innerHTML = messages.map((message) => {
-        if (message.from === "qiu") {
-          const body = message.typing
-            ? '<p class="darlink-yau-typing"><span></span><span></span><span></span></p>'
-            : `<p style="white-space:pre-wrap">${escapeHtml(message.text)}</p>`;
-          return `<div class="darlink-yau-msg qiu"><span>??</span>${body}</div>`;
-        }
-        return `<div class="darlink-yau-msg user"><p>${escapeHtml(message.text)}</p></div>`;
-      }).join("");
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    };
-    const setTyping = (active) => {
-      for (let i = messages.length - 1; i >= 0; i -= 1) {
-        if (messages[i].typing) messages.splice(i, 1);
-      }
-      if (active) messages.push({ from: "qiu", text: "", typing: true });
-      render();
-    };
-    const unlockCelebrity = () => {
-      const unlocked = read(STORAGE.celebrityUnlocked, {});
-      unlocked[id] = { unlockedAt: Date.now(), mode: "yau-quiz" };
-      write(STORAGE.celebrityUnlocked, unlocked);
-      storeChatContext("celebrity", id);
-      chatBtn.hidden = false;
-    };
-    const openYauQuizModal = () => {
-      phase = "quiz";
-      input.disabled = true;
-      form.hidden = true;
-      const options = buildYauQuizOptions();
-      const overlay = doc.createElement("div");
-      overlay.className = "darlink-yau-quiz-overlay";
-      overlay.dataset.darlinkLocalControl = "true";
-      overlay.innerHTML = `
-        <section class="darlink-yau-quiz-modal" role="dialog" aria-modal="true">
-          <span>${copy("Final round", "最后一关", "最後一關")}</span>
-          <h2>${copy("Guess who I am", "猜猜我是谁？", "猜猜我是誰？")}</h2>
-          <p>${copy("Pick one answer below.", "请从下面选一个答案。", "請從下面選一個答案。")}</p>
-          <div class="darlink-challenge-options" id="darlinkYauQuizOptions">
-            ${options.map((opt) => `<button type="button" data-quiz-option="${opt.id}" data-darlink-local-control="true">${opt.key}. ${escapeHtml(opt.label)}</button>`).join("")}
-          </div>
-        </section>`;
-      doc.body.appendChild(overlay);
-      overlay.querySelectorAll("[data-quiz-option]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const chosen = options.find((opt) => opt.id === button.dataset.quizOption);
-          overlay.remove();
-          if (chosen?.correct) showYauRewardModal();
-          else showYauFailModal();
-        });
-      });
-    };
-    const showYauRewardModal = () => {
-      phase = "done";
-      unlockCelebrity();
-      const overlay = doc.createElement("div");
-      overlay.className = "darlink-yau-quiz-overlay darlink-yau-reward-overlay";
-      overlay.dataset.darlinkLocalControl = "true";
-      overlay.innerHTML = `
-        <section class="darlink-yau-quiz-modal darlink-yau-reward-modal">
-          <div class="darlink-yau-watch-scene">
-            <div class="darlink-yau-watch-glow"></div>
-            <div class="darlink-yau-watch-ring"></div>
-            <div class="darlink-yau-watch">⌚</div>
-          </div>
-          <h2>${copy("Reward unlocked!", "奖励到手！", "獎勵到手！")}</h2>
-          <p>${copy("You earned a Huawei watch!", "奖励一个华为手表！", "獎勵一個華為手錶！")}</p>
-          <button type="button" class="darlink-challenge-chat" id="darlinkYauRewardChatBtn" data-darlink-local-control="true">${copy("Start chatting", "开始聊天", "開始聊天")} ${materialIconSvg("chat_bubble")}</button>
-        </section>`;
-      doc.body.appendChild(overlay);
-      overlay.querySelector("#darlinkYauRewardChatBtn").addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        storeChatContext("celebrity", id);
-        api.navigate(api.page.matchChat, { immediate: true });
-      });
-    };
-    const showYauFailModal = () => {
-      phase = "done";
-      const overlay = doc.createElement("div");
-      overlay.className = "darlink-yau-quiz-overlay darlink-yau-fail-overlay";
-      overlay.dataset.darlinkLocalControl = "true";
-      overlay.innerHTML = `
-        <section class="darlink-yau-quiz-modal darlink-yau-fail-modal">
-          <h2>${YAU_GUESS_FAIL}</h2>
-          <p>${copy("Try the blind box again from Discover.", "请回到发现页重新挑战盲盒。", "請回到發現頁重新挑戰盲盒。")}</p>
-          <button type="button" class="darlink-challenge-exit" data-darlink-local-control="true">${copy("Back to Discover", "返回发现", "返回發現")}</button>
-        </section>`;
-      doc.body.appendChild(overlay);
-      overlay.querySelector(".darlink-challenge-exit").addEventListener("click", () => api.navigate(api.page.home, { immediate: true, fromBack: true }));
-    };
-    const submit = async (raw) => {
-      const value = normalize(raw);
-      if (!value || phase !== "script" || sending) return;
-      sending = true;
-      input.disabled = true;
-      messages.push({ from: "user", text: value });
-      render();
-      try {
-        userTurns += 1;
-        if (userTurns < YAU_GUESS_SCRIPT.length) {
-          setTyping(true);
-          try {
-            const reply = await Promise.race([
-              fetchYauReply(value, userTurns, YAU_GUESS_SCRIPT[userTurns]),
-              new Promise((_, reject) => window.setTimeout(() => reject(new Error("yau-guess-timeout")), 50000)),
-            ]);
-            messages.push({ from: "qiu", text: formatYauBlindboxReply(reply) });
-          } catch {
-            userTurns -= 1;
-            messages.push({ from: "qiu", text: copy("Still thinking — tap send again.", "小搭还没想好，请再发一次。", "小搭還沒想好，請再發一次。") });
-          } finally {
-            setTyping(false);
-          }
-        } else {
-          messages.push({ from: "qiu", text: copy("Five rounds done. Time for the final question.", "五轮聊完了，来最后一题。", "五輪聊完了，來最後一題。") });
-          render();
-          window.setTimeout(openYauQuizModal, 420);
-        }
-      } finally {
-        sending = false;
-        input.disabled = phase !== "script";
-        render();
-      }
-    };
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const draft = input.value;
-      input.value = "";
-      submit(draft);
-    });
-    form.addEventListener("click", (event) => event.stopPropagation());
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        event.stopPropagation();
-        const draft = input.value;
-        input.value = "";
-        submit(draft);
-      }
-    });
-    chatBtn.dataset.darlinkLocalControl = "true";
-    chatBtn.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      storeChatContext("celebrity", id);
-      api.navigate(api.page.matchChat, { immediate: true });
-    });
-    doc.querySelector(".darlink-challenge-exit").addEventListener("click", () => api.navigate(api.page.home, { immediate: true, fromBack: true }));
-    render();
-  }
-
-
-  function enhanceCelebrityChallenge(doc, api) {
-    const challenge = read(STORAGE.celebrityChallenge, {});
-    const id = challenge.id && CELEBRITY_CHAT_PROFILES[challenge.id] ? challenge.id : "jackie-chan";
-    if (id === "shing-tung-yau") {
-      enhanceCelebrityYauGuessChat(doc, api);
-      return;
-    }
-    const profile = CELEBRITY_CHAT_PROFILES[id];
-    const questions = CELEBRITY_CHALLENGES[id] || CELEBRITY_CHALLENGES["jackie-chan"];
-    injectStyle(doc, celebrityChallengeCss());
-    doc.title = "Darlink - Mystery Icon Challenge";
-    doc.body.className = "darlink-celebrity-challenge-body darlink-page-polished darlink-page-celebrity-mystery-liquid-glass-challenge";
-    doc.body.innerHTML = `
-      <main class="darlink-challenge-scene">
-        <section class="darlink-liquid-stage">
-          <div class="darlink-liquid-sky"></div>
-          <div class="darlink-liquid-water"><span></span><span></span><span></span></div>
-          <div class="darlink-digital-player">
-            <div class="darlink-player-aura"></div>
-            <div class="darlink-player-avatar">${materialIconSvg("person")}</div>
-            <strong>${copy("You as a digital human", "你作为分身", "你作為分身")}</strong>
-          </div>
-        </section>
-        <aside class="darlink-challenge-panel">
-          <span>${copy("Mystery Icon Challenge", "人物盲盒挑战", "人物盲盒挑戰")}</span>
-          <h1>${copy("Guess the hidden figure", "猜出隐藏人物", "猜出隱藏人物")}</h1>
-          <p>${copy("Answer five public-fact questions to unlock this mystery icon. The challenge returns only once for each figure.", "答对 5 道人人皆知的梗与事实题，即可解锁该人物盲盒并开始聊天。每位盲盒只需要通关一次。", "答對 5 道人人皆知的梗與事實題，即可解鎖該人物盲盒並開始聊天。每位盲盒只需要通關一次。")}</p>
-          <article class="darlink-rising-question" id="darlinkChallengeCard"></article>
-          <div class="darlink-challenge-progress"><strong id="darlinkChallengeStep">1/5</strong><em id="darlinkChallengeScore">0 ${copy("correct", "题正确", "題正確")}</em></div>
-          <button type="button" class="darlink-challenge-exit" data-darlink-local-control="true">${copy("Back to Discover", "返回发现", "返回發現")}</button>
-        </aside>
-      </main>
-    `;
-
-    let index = 0;
-    let correct = 0;
-    const card = doc.querySelector("#darlinkChallengeCard");
-    const step = doc.querySelector("#darlinkChallengeStep");
-    const score = doc.querySelector("#darlinkChallengeScore");
-    const renderQuestion = () => {
-      const current = questions[index];
-      step.textContent = `${Math.min(index + 1, questions.length)}/${questions.length}`;
-      score.textContent = `${correct} ${copy("correct", "题正确", "題正確")}`;
-      card.classList.remove("is-correct", "is-wrong", "is-complete");
-      card.innerHTML = `
-        <span>${copy("Question", "问题", "問題")} ${index + 1}</span>
-        <h2>${current[0]}</h2>
-        <div class="darlink-challenge-options">
-          ${current[1].map((option) => `<button type="button" data-answer="${option}" data-darlink-local-control="true">${option}</button>`).join("")}
-        </div>
-        <p class="darlink-challenge-feedback"></p>
-      `;
-      card.querySelectorAll("[data-answer]").forEach((button) => {
-        button.dataset.answerBound = "true";
-        const submitAnswer = (event) => {
-          if (event.type === "keydown" && !["Enter", " "].includes(event.key)) return;
-          event.preventDefault();
-          event.stopPropagation();
-          answerChallenge(button);
-        };
-        button.addEventListener("click", submitAnswer);
-        button.addEventListener("pointerup", submitAnswer);
-        button.addEventListener("mouseup", submitAnswer);
-        button.addEventListener("keydown", submitAnswer);
-      });
-    };
-    const complete = () => {
-      const unlocked = read(STORAGE.celebrityUnlocked, {});
-      unlocked[id] = { unlockedAt: Date.now(), score: correct };
-      write(STORAGE.celebrityUnlocked, unlocked);
-      storeChatContext("celebrity", id);
-      step.textContent = `${questions.length}/${questions.length}`;
-      score.textContent = `${correct} ${copy("correct", "题正确", "題正確")}`;
-      card.classList.add("is-complete");
-      card.innerHTML = `
-        <span>${copy("Unlocked", "已解锁", "已解鎖")}</span>
-        <h2>${celebrityPublicName(id)}</h2>
-        <p>${copy("Challenge complete. This hidden digital human is now available for direct conversation.", "挑战通关。这位隐藏款数字人已解锁，下次点击可直接聊天。", "挑戰通關。這位隱藏款數字人已解鎖，下次點擊可直接聊天。")}</p>
-        <button type="button" class="darlink-challenge-chat" data-darlink-local-control="true">${copy("Start chatting", "开始聊天", "開始聊天")} ${materialIconSvg("chat_bubble")}</button>
-      `;
-      card.querySelector(".darlink-challenge-chat").addEventListener("click", () => api.navigate(api.page.matchChat, { immediate: true }));
-    };
-
-    const answerChallenge = (button) => {
-      if (!button || button.disabled || card.dataset.answering === "true") return;
-      card.dataset.answering = "true";
-      const current = questions[index];
-      const isCorrect = button.dataset.answer === current[2];
-      card.querySelectorAll("[data-answer]").forEach((item) => {
-        item.disabled = true;
-        item.classList.toggle("is-selected", item === button);
-        item.classList.toggle("is-answer", item.dataset.answer === current[2]);
-      });
-      if (isCorrect) correct += 1;
-      card.classList.add(isCorrect ? "is-correct" : "is-wrong");
-      const feedback = card.querySelector(".darlink-challenge-feedback");
-      feedback.textContent = isCorrect
-        ? copy("Correct. The water unlocks the next memory.", "回答正确，水面升起下一段记忆。", "回答正確，水面升起下一段記憶。")
-        : copy("Not quite. Try again before the question sinks back.", "还差一点，请重新作答，这一题答对后才会继续。", "還差一點，請重新作答，這一題答對後才會繼續。");
-      window.setTimeout(() => {
-        if (!isCorrect) {
-          delete card.dataset.answering;
-          card.classList.remove("is-wrong");
-          card.querySelectorAll("[data-answer]").forEach((item) => {
-            item.disabled = false;
-            item.classList.remove("is-selected", "is-answer");
-          });
-          feedback.textContent = "";
-          return;
-        }
-        index += 1;
-        delete card.dataset.answering;
-        if (index >= questions.length) complete();
-        else renderQuestion();
-      }, 900);
-    };
-    card.addEventListener("click", (event) => {
-      const button = event.target.closest && event.target.closest("[data-answer]");
-      if (!button) return;
-      event.preventDefault();
-      event.stopPropagation();
-      answerChallenge(button);
-    });
-    doc.querySelector(".darlink-challenge-exit").addEventListener("click", () => api.navigate(api.page.home, { immediate: true, fromBack: true }));
-    renderQuestion();
-  }
 
   function resolveBackTarget(page, api) {
     if (page === api.page.matchChat) {
       const context = read(STORAGE.chatContext, null);
       if (context?.type === "match") return api.page.matching;
-      if (context?.type === "celebrity") return api.page.home;
       if (context?.type === "module" || context?.type === "user_twin") {
         return api.page.home;
       }
     }
     const map = {
-      [api.page.celebrityChallenge]: api.page.home,
       [api.page.matchChat]: api.page.home,
       [api.page.digitalPlaza]: api.page.home,
       [api.page.exploreChat]: api.page.digitalPlaza,
@@ -9794,7 +9187,6 @@
       api.page.matching,
       api.page.matchChat,
       api.page.community,
-      api.page.celebrityChallenge,
       api.page.profile,
     ]);
     if (!pagesWithBack.has(page) || doc.querySelector(".darlink-module-back")) return;
@@ -9807,7 +9199,7 @@
       doc.head.appendChild(style);
     }
 
-    const discoverBackPages = new Set([api.page.celebrityChallenge, api.page.matchChat]);
+    const discoverBackPages = new Set([api.page.matchChat]);
     const label = discoverBackPages.has(page)
       ? copy("Back to Discover", "返回发现", "返回發現")
       : copy("Back", "返回", "返回");
@@ -10187,7 +9579,7 @@
       .darlink-home-ranking{border-radius:28px;padding:18px}.darlink-ranking-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.darlink-ranking-head h2{margin:0;font-size:22px;font-weight:800}.darlink-ranking-head button{border:1px solid rgba(111,80,146,.18);border-radius:999px;background:rgba(255,255,255,.66);color:#604283;padding:10px 14px;font-weight:900;cursor:pointer}
       .darlink-ranking-list{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.darlink-ranking-empty{grid-column:1/-1;border-radius:20px;padding:22px 18px;text-align:center;color:#604283;background:rgba(255,255,255,.62);border:1px dashed rgba(111,80,146,.18);line-height:1.65;font-weight:750}.darlink-ranking-row{min-height:64px;border:1px solid rgba(111,80,146,.12);border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(239,248,255,.62));display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;color:#111c2d;cursor:pointer}.darlink-ranking-row strong{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#6f5092,#006686);color:white}.darlink-ranking-row span{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;font-weight:900}.darlink-ranking-row em{font-style:normal;color:#4a454f;font-size:12px;font-weight:760}.darlink-ranking-row b{color:#8a486f}
       .darlink-home-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,.72fr);gap:22px;align-items:stretch}.darlink-home-plaza,.darlink-my-twin{border-radius:30px;padding:22px}.darlink-home-plaza{display:flex;flex-direction:column;min-height:100%}.darlink-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}.darlink-section-head h2{margin:4px 0 0;font-size:24px;font-weight:800}.darlink-plaza-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.darlink-plaza-filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.darlink-plaza-filters button,.darlink-plaza-refresh{border:1px solid rgba(111,80,146,.16);border-radius:999px;background:rgba(255,255,255,.62);color:#604283;font-weight:900;cursor:pointer}.darlink-plaza-filters button{padding:9px 12px;font-size:12px}.darlink-plaza-refresh{width:42px;height:42px;display:grid;place-items:center;font-size:18px;box-shadow:0 12px 26px rgba(31,42,68,.08)}.darlink-plaza-filters button.is-active{background:linear-gradient(135deg,#6f5092,#006686);color:white;box-shadow:0 12px 26px rgba(111,80,146,.22)}.darlink-plaza-refresh.is-refreshing{box-shadow:0 0 0 8px rgba(216,180,254,.22),0 16px 34px rgba(111,80,146,.2)}.darlink-plaza-refresh.is-refreshing .darlink-material-svg{animation:darlinkPlazaSpin .72s cubic-bezier(.16,1,.3,1)}@keyframes darlinkPlazaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-      .darlink-home-plaza-scroll{flex:1 1 auto;min-height:560px;height:min(68vh,760px);overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:16px;padding-right:4px;align-content:start;scroll-behavior:smooth}.darlink-home-twin-card{min-height:300px;border:1px solid rgba(255,255,255,.78);border-radius:24px;background:rgba(255,255,255,.72);box-shadow:0 16px 42px rgba(111,80,146,.1);padding:18px;display:flex;flex-direction:column;gap:10px;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.darlink-home-twin-card:hover{transform:translateY(-3px);box-shadow:0 22px 48px rgba(111,80,146,.16)}.darlink-home-twin-card.is-user-twin{border-color:rgba(126,212,253,.72);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(223,244,255,.62))}.darlink-home-twin-card.is-user-twin{cursor:pointer}.darlink-home-twin-card.is-unlocked-icon{border-color:rgba(126,212,253,.72);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(223,244,255,.58))}.darlink-home-twin-card.is-hidden-icon{border-color:rgba(252,170,214,.92);box-shadow:0 0 0 2px rgba(252,170,214,.28),0 22px 54px rgba(138,72,111,.16);background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(239,219,255,.58))}
+      .darlink-home-plaza-scroll{flex:1 1 auto;min-height:560px;height:min(68vh,760px);overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:16px;padding-right:4px;align-content:start;scroll-behavior:smooth}.darlink-home-twin-card{min-height:300px;border:1px solid rgba(255,255,255,.78);border-radius:24px;background:rgba(255,255,255,.72);box-shadow:0 16px 42px rgba(111,80,146,.1);padding:18px;display:flex;flex-direction:column;gap:10px;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.darlink-home-twin-card:hover{transform:translateY(-3px);box-shadow:0 22px 48px rgba(111,80,146,.16)}.darlink-home-twin-card.is-user-twin{border-color:rgba(126,212,253,.72);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(223,244,255,.62))}.darlink-home-twin-card.is-user-twin{cursor:pointer}
       .darlink-home-avatar{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,var(--from),var(--to));display:grid;place-items:center;color:white;font-size:22px;font-weight:950;overflow:hidden;box-shadow:0 16px 34px rgba(111,80,146,.2)}.darlink-home-avatar img{width:100%;height:100%;object-fit:cover}.darlink-home-twin-card h3{margin:0;font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.darlink-home-twin-card p{margin:0;color:#4a454f;line-height:1.56;font-size:13px}.darlink-home-role{color:#604283!important;font-weight:900}.darlink-card-copy{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}.darlink-home-role{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.darlink-home-tags{flex:1 1 auto;min-height:52px;max-height:84px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden}.darlink-plaza-chat-btn{flex:0 0 42px;width:100%;min-height:42px;margin-top:auto!important}.darlink-plaza-empty{grid-column:1/-1;border-radius:24px;padding:42px 24px;text-align:center;color:#604283;background:rgba(255,255,255,.62);border:1px dashed rgba(111,80,146,.22)}.darlink-home-tags span{flex:0 1 calc(50% - 3px);max-width:calc(50% - 3px);border-radius:999px;background:#efdbff;color:#604283;padding:5px 8px;font-size:11px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}.darlink-home-twin-card>button{border:0;border-radius:16px;background:linear-gradient(135deg,#6f5092,#006686);color:white;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;cursor:pointer}
       .darlink-my-twin{position:sticky;top:102px;display:flex;flex-direction:column;gap:16px;height:100%;min-height:100%;align-self:stretch}.darlink-my-twin-orb{width:86px;height:86px;border-radius:28px;background:radial-gradient(circle at 28% 22%,#fff,transparent 34%),linear-gradient(135deg,#6f5092,#7ed4fd);color:white;display:grid;place-items:center;font-size:30px;box-shadow:0 20px 44px rgba(111,80,146,.22)}.darlink-my-twin h2{margin:0;font-size:26px;line-height:1.12;font-weight:800}.darlink-my-twin p{margin:0;color:#4a454f;line-height:1.68}.darlink-my-profile-tags{display:flex;flex-wrap:wrap;gap:7px}.darlink-my-profile-tags span{border-radius:999px;background:linear-gradient(135deg,#efdbff,#dff4ff);color:#604283;padding:7px 10px;font-size:12px;font-weight:900}.darlink-my-profile-cards{display:flex;flex-direction:column;gap:9px}.darlink-my-path-stack{display:flex;flex-direction:column;gap:12px;margin-top:4px;flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding-right:2px}.darlink-my-path-block{border:1px solid rgba(111,80,146,.12);border-radius:18px;background:rgba(255,255,255,.58);padding:12px 14px}.darlink-my-path-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.darlink-my-path-head strong{font-size:13px;color:#111c2d}.darlink-my-path-head span{font-size:11px;font-weight:900;color:#8a486f}.darlink-my-path-block>p{margin:0 0 8px;color:#4a454f;font-size:12px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.darlink-my-profile-cards article{border-radius:18px;background:rgba(255,255,255,.64);border:1px solid rgba(111,80,146,.1);padding:12px}.darlink-my-profile-cards strong{display:block;color:#111c2d}.darlink-my-profile-cards em{font-style:normal;color:#8a486f;font-size:12px;font-weight:850}.darlink-my-twin>.darlink-refine-btn{margin-top:auto;flex:0 0 auto}.darlink-refine-btn{margin-top:4px;border:0;border-radius:999px;background:linear-gradient(135deg,#8a486f,#006686);color:white;min-height:52px;padding:0 18px;font-weight:950;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;box-shadow:0 18px 40px rgba(138,72,111,.22)}
       @media(max-width:1180px){.darlink-home-grid{grid-template-columns:1fr}.darlink-my-twin{position:relative;top:auto}.darlink-home-plaza-scroll{grid-template-columns:repeat(2,minmax(0,1fr))}.darlink-ranking-list{grid-template-columns:1fr}}@media(max-width:700px){.darlink-home-plaza-scroll{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.darlink-home-twin-card{padding:14px!important;min-height:0!important;height:auto!important;gap:6px!important}.darlink-home-twin-card .darlink-home-avatar{flex:0 0 46px!important;width:46px!important;height:46px!important;border-radius:15px!important;font-size:15px!important}.darlink-home-twin-card h3{font-size:15px!important}.darlink-home-tags{min-height:0!important;max-height:50px!important}.darlink-home-tags span{flex:0 1 auto!important;max-width:100%!important}.darlink-plaza-chat-btn{min-height:36px!important;font-size:12px!important}}@media(max-width:700px){.darlink-home-shell{width:calc(100vw - 28px);padding-top:22px}.darlink-section-head,.darlink-ranking-head{align-items:flex-start;flex-direction:column}.darlink-home-plaza-scroll{height:auto;min-height:0;grid-template-columns:1fr}.darlink-ranking-list{grid-template-columns:1fr}.darlink-home-hero h1{font-size:34px}}
@@ -10302,8 +9694,6 @@
         body.darlink-contextual-chat .darlink-chat-header-actions{flex:0 0 auto}
         body.darlink-contextual-chat main>div.flex.items-center.shrink-0:first-of-type{margin-left:44px!important}}
       body.darlink-contextual-chat{background:#f9f9ff!important;color:#111c2d}
-      body.darlink-contextual-chat.darlink-celebrity-chat-lite:before{content:"";position:fixed;inset:0;z-index:-2;background:var(--darlink-chat-bg) center/cover no-repeat;opacity:.1;filter:saturate(1.02) contrast(1.02);pointer-events:none}
-      body.darlink-contextual-chat.darlink-celebrity-chat-lite:after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 15% 50%, rgba(216,180,254,.12), transparent 25%),radial-gradient(circle at 85% 30%, rgba(126,212,253,.12), transparent 25%);pointer-events:none}
       body.darlink-contextual-chat #chat-messages{scroll-behavior:smooth}
       body.darlink-contextual-chat .glass-bubble-ai,body.darlink-contextual-chat .darlink-suggestion-card,body.darlink-contextual-chat .glass-input{background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.76)!important;backdrop-filter:blur(24px);color:#111c2d!important}
       body.darlink-contextual-chat .glass-bubble-ai p,body.darlink-contextual-chat .darlink-suggestion-card p{color:#111c2d!important}
@@ -10323,24 +9713,6 @@
       body.darlink-contextual-chat .darlink-friend-request-btn.is-secondary{background:rgba(255,255,255,.62);color:#604283;border:1px solid rgba(111,80,146,.18)!important;box-shadow:none;cursor:default}
       body.darlink-contextual-chat .darlink-friend-request-btn:disabled{opacity:.72}
       body.darlink-contextual-chat .darlink-friend-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:300;border-radius:999px;padding:12px 18px;background:rgba(17,28,45,.88);color:white;font-weight:850;box-shadow:0 16px 40px rgba(31,42,68,.28)}
-    `;
-  }
-
-  function celebrityChallengeCss() {
-    return `
-      .darlink-celebrity-challenge-body{min-height:100vh;margin:0;overflow:hidden;background:#050814;color:#f8fbff;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
-      .darlink-challenge-scene{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:26px;padding:28px;isolation:isolate}
-      .darlink-liquid-stage{position:relative;overflow:hidden;border-radius:32px;background:radial-gradient(circle at 50% 18%,rgba(126,212,253,.22),transparent 34%),linear-gradient(180deg,#070b18 0%,#081020 58%,#040713 100%);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 100px rgba(0,0,0,.42);perspective:1100px}
-      .darlink-liquid-sky{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(216,180,254,.2),transparent 30%),radial-gradient(circle at 78% 18%,rgba(252,170,214,.16),transparent 26%);filter:saturate(1.15)}
-      .darlink-liquid-water{position:absolute;left:-8%;right:-8%;bottom:-12%;height:44%;transform:rotateX(64deg);transform-origin:center bottom;border-radius:50% 50% 0 0;background:linear-gradient(135deg,rgba(126,212,253,.32),rgba(216,180,254,.22),rgba(255,255,255,.08));box-shadow:inset 0 0 70px rgba(255,255,255,.2),0 -16px 80px rgba(126,212,253,.2);overflow:hidden}
-      .darlink-liquid-water span{position:absolute;inset:12%;border-radius:50%;border:1px solid rgba(255,255,255,.18);animation:darlinkRipple 4.6s ease-in-out infinite}.darlink-liquid-water span:nth-child(2){inset:24%;animation-delay:.8s}.darlink-liquid-water span:nth-child(3){inset:36%;animation-delay:1.5s}@keyframes darlinkRipple{0%,100%{transform:scale(.9);opacity:.35}50%{transform:scale(1.12);opacity:.8}}
-      .darlink-digital-player{position:absolute;left:50%;bottom:30%;transform:translateX(-50%) translateZ(60px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:3}.darlink-player-aura{position:absolute;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(216,180,254,.34),transparent 62%);filter:blur(16px);z-index:-1}.darlink-player-avatar{width:104px;height:148px;border-radius:44px 44px 30px 30px;background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(126,212,253,.2) 45%,rgba(111,80,146,.42));display:grid;place-items:center;color:white;font-size:46px;box-shadow:0 24px 70px rgba(126,212,253,.28),inset 0 1px 0 rgba(255,255,255,.48);backdrop-filter:blur(18px);overflow:hidden}.darlink-player-avatar img{width:100%;height:100%;object-fit:cover;display:block}.darlink-digital-player strong{border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);padding:8px 12px;font-size:12px;color:rgba(248,251,255,.86)}
-      .darlink-rising-question{position:absolute;left:50%;top:11%;z-index:4;width:min(720px,72%);min-height:330px;transform:translateX(-50%);border-radius:30px;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.22);box-shadow:0 28px 90px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.26);backdrop-filter:blur(28px);padding:28px;animation:darlinkRise .42s cubic-bezier(.16,1,.3,1)}@keyframes darlinkRise{from{opacity:0;transform:translateX(-50%) translateY(60px) scale(.96)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
-      .darlink-challenge-panel .darlink-rising-question{position:relative;left:auto;top:auto;width:100%;min-height:300px;transform:none;padding:20px;animation:none}
-      .darlink-rising-question>span,.darlink-challenge-panel>span{color:#7ed4fd;text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:950}.darlink-rising-question h2{font-size:clamp(24px,3vw,40px);line-height:1.12;margin:10px 0 22px;color:#fff}.darlink-challenge-options{display:grid;gap:12px}.darlink-challenge-options button{border:1px solid rgba(255,255,255,.18);border-radius:18px;background:rgba(255,255,255,.1);color:white;padding:14px 16px;text-align:left;font-weight:900;cursor:pointer;transition:.18s ease}.darlink-challenge-options button:hover{transform:translateY(-1px);background:rgba(255,255,255,.16)}.darlink-challenge-options button.is-selected{border-color:#fcaad6}.darlink-challenge-options button.is-answer{background:rgba(16,185,129,.22);border-color:rgba(16,185,129,.72)}.darlink-challenge-feedback{min-height:24px;margin:14px 0 0;color:rgba(248,251,255,.82);font-weight:850}.darlink-rising-question.is-wrong{box-shadow:0 28px 90px rgba(185,28,28,.24),inset 0 1px 0 rgba(255,255,255,.26)}.darlink-rising-question.is-correct{box-shadow:0 28px 90px rgba(16,185,129,.24),inset 0 1px 0 rgba(255,255,255,.26)}
-      .darlink-challenge-panel{border-radius:30px;border:1px solid rgba(255,255,255,.14);background:rgba(8,13,28,.72);box-shadow:0 24px 90px rgba(0,0,0,.28);backdrop-filter:blur(26px);padding:26px;display:flex;flex-direction:column;gap:16px}.darlink-challenge-panel h1{font-size:42px;line-height:1;margin:0}.darlink-challenge-panel p{color:rgba(248,251,255,.72);line-height:1.7;margin:0}.darlink-challenge-progress{display:flex;align-items:center;justify-content:space-between;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:14px}.darlink-challenge-progress strong{font-size:28px}.darlink-challenge-progress em{font-style:normal;color:#fcaad6;font-weight:900}.darlink-challenge-chat[hidden]{display:none!important}.darlink-challenge-exit,.darlink-challenge-chat{margin-top:auto;border:0;border-radius:999px;background:linear-gradient(135deg,#6f5092,#006686);color:white;min-height:50px;padding:0 18px;font-weight:950;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}.darlink-rising-question.is-complete{display:flex;flex-direction:column;justify-content:center}.darlink-rising-question.is-complete p{color:rgba(248,251,255,.78);line-height:1.7}
-      .darlink-yau-guess-scene{grid-template-columns:minmax(0,1fr) minmax(400px,520px);padding:18px 22px 10px;height:100vh;box-sizing:border-box;align-items:stretch}.darlink-yau-guess-scene .darlink-liquid-stage{min-height:0;height:100%}.darlink-yau-guess-panel{min-height:0;max-height:calc(100vh - 20px);justify-content:flex-start;overflow:hidden;gap:8px;padding-bottom:10px}.darlink-yau-guess-panel .darlink-challenge-exit,.darlink-yau-guess-panel .darlink-challenge-chat{margin-top:0;flex:0 0 auto}.darlink-yau-guess-panel .darlink-yau-input-row{margin-top:0;flex:0 0 auto}.darlink-yau-guess-panel .darlink-challenge-exit{margin-bottom:0}.darlink-yau-guess-panel h1{font-size:34px;margin:0 0 4px}.darlink-yau-chat{flex:0 1 auto;min-height:160px;max-height:min(44vh,380px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}.darlink-yau-msg{border-radius:18px;padding:10px 14px;line-height:1.55;font-size:14px;max-width:100%}.darlink-yau-msg.qiu{max-width:100%}.darlink-yau-msg p{margin:0;white-space:pre-wrap;word-break:break-word}.darlink-yau-msg.qiu{align-self:flex-start;background:rgba(255,255,255,.1);color:#f8fbff}.darlink-yau-msg.qiu span{display:inline-block;margin-right:6px;font-weight:900;color:#7ed4fd}.darlink-yau-msg.user{align-self:flex-end;background:linear-gradient(135deg,#6f5092,#006686);color:white}.darlink-yau-typing{display:flex;gap:6px;padding:4px 0}.darlink-yau-typing span{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.55);animation:darlinkYauDot 1s infinite ease-in-out}.darlink-yau-typing span:nth-child(2){animation-delay:.15s}.darlink-yau-typing span:nth-child(3){animation-delay:.3s}@keyframes darlinkYauDot{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}.darlink-yau-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.darlink-yau-input-row textarea{border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.08);color:#f8fbff;padding:10px 12px;font:inherit;resize:none}.darlink-yau-input-row button{border:0;border-radius:14px;width:44px;height:44px;background:linear-gradient(135deg,#6f5092,#006686);color:white;cursor:pointer;display:grid;place-items:center;padding:0;line-height:0}.darlink-yau-input-row button svg,.darlink-yau-input-row button .darlink-material-svg{display:block;width:22px;height:22px;margin:0}
-      .darlink-yau-quiz-overlay{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:24px;background:rgba(4,8,18,.72);backdrop-filter:blur(14px)}.darlink-yau-quiz-modal{width:min(460px,92vw);border-radius:28px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(160deg,rgba(12,18,36,.96),rgba(8,13,28,.92));box-shadow:0 28px 90px rgba(0,0,0,.42);padding:26px;color:#f8fbff}.darlink-yau-quiz-modal>span{color:#7ed4fd;text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:950}.darlink-yau-quiz-modal h2{margin:10px 0 8px;font-size:30px;line-height:1.15}.darlink-yau-quiz-modal p{margin:0 0 16px;color:rgba(248,251,255,.76);line-height:1.6}.darlink-yau-reward-modal,.darlink-yau-fail-modal{text-align:center}.darlink-yau-watch-scene{position:relative;height:160px;margin:8px auto 18px}.darlink-yau-watch-glow{position:absolute;inset:20% 18%;border-radius:50%;background:radial-gradient(circle,rgba(252,170,214,.42),rgba(126,212,253,.18),transparent 70%);animation:darlinkWatchGlow 1.8s ease-in-out infinite}.darlink-yau-watch-ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px dashed rgba(126,212,253,.55);animation:darlinkWatchSpin 3.2s linear infinite}.darlink-yau-watch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:64px;filter:drop-shadow(0 12px 24px rgba(126,212,253,.45));animation:darlinkWatchBounce .9s ease-in-out infinite alternate}@keyframes darlinkWatchGlow{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}@keyframes darlinkWatchSpin{to{transform:rotate(360deg)}}@keyframes darlinkWatchBounce{from{transform:translate(-50%,-52%)}to{transform:translate(-50%,-46%)}}.darlink-yau-fail-modal h2{color:#fcaad6;font-size:26px}@media(max-width:960px){.darlink-celebrity-challenge-body{overflow:auto}.darlink-challenge-scene{height:auto;min-height:100vh;grid-template-columns:1fr;padding:16px;gap:14px}.darlink-liquid-stage{min-height:720px;order:0}.darlink-yau-guess-scene{height:auto;min-height:auto;padding:14px 14px 8px}.darlink-yau-guess-scene .darlink-liquid-stage{min-height:min(52vh,420px);height:auto}.darlink-yau-guess-panel{max-height:none}.darlink-yau-chat{min-height:240px;max-height:min(46vh,360px)}.darlink-challenge-panel{order:1}.darlink-rising-question{width:calc(100% - 32px);top:72px;min-height:320px}.darlink-digital-player{bottom:18%}}
     `;
   }
 
@@ -10849,7 +10221,6 @@
       if (page === api.page.matching) enhanceMatching(doc, api);
       if (page === api.page.matchChat) enhanceContextualChat(doc);
       if (page === api.page.community) enhanceCommunityPage(doc, api);
-      if (page === api.page.celebrityChallenge) enhanceCelebrityChallenge(doc, api);
       if (page === api.page.profile) enhanceProfile(doc, api);
       if (![api.page.login, api.page.onboard1, api.page.onboard2, api.page.onboard3, api.page.home].includes(page)) localizeStatic(doc, page);
       normalizeInteractiveIconButtons(doc);

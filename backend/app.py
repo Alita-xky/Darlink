@@ -104,12 +104,8 @@ async def on_startup():
     _db.ensure_community_post_columns()
     from routes import persona as persona_routes
     from routes.ai import init_http_client
-    import community_store
-    import skill_loader
     persona_routes.sync_personas()
-    community_store.ensure_community_seed_posts()
     await init_http_client()
-    skill_loader.warm_cache()
 
 
 @app.on_event('shutdown')

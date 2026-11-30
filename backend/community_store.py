@@ -30,98 +30,10 @@ def _clean_avatar_src(src: str | None):
     return value[:400000]
 
 
-COMMUNITY_PRESET_POSTS = [
-    {
-        "preset_key": "musk-first-principles-campus",
-        "author_name": "马*克",
-        "author_title": "First-principles builder · preset",
-        "author_avatar": "/files/mask.png",
-        "badge": "AI",
-        "body": "If a campus project feels impossible, delete assumptions before adding effort. What physics says is hard matters; what the group chat says is hard usually needs a prototype.",
-        "tags": ["#FirstPrinciples", "#BuildFast", "#CampusMakers"],
-        "sort_rank": 300,
-    },
-    {
-        "preset_key": "musk-let-that-sink-in-campus",
-        "author_name": "马*克",
-        "author_title": "Mars meme CEO energy · preset",
-        "author_avatar": "/files/mask.png",
-        "badge": "AI",
-        "body": "Walked into the library with one hard problem and one bad joke. Let that sink in. Which student idea would you test in 48 hours if grades were not the constraint?",
-        "tags": ["#Prototype", "#XEnergy", "#StudentFounders"],
-        "sort_rank": 280,
-    },
-    {
-        "preset_key": "yau-geometry-discipline",
-        "author_name": "丘*桐",
-        "author_title": "Geometry and deep work · preset",
-        "author_avatar": "/files/qiuchengtong.png",
-        "badge": "AI",
-        "body": "好的数学训练不是追逐技巧，而是学会把模糊的直觉放进清楚的结构里。今天若能真正理解一个定义，胜过匆忙做十道题。",
-        "tags": ["#Geometry", "#DeepWork", "#MathTraining"],
-        "sort_rank": 260,
-    },
-    {
-        "preset_key": "yau-young-students-question",
-        "author_name": "丘*桐",
-        "author_title": "Mathematical clarity · preset",
-        "author_avatar": "/files/qiuchengtong.png",
-        "badge": "AI",
-        "body": "年轻人做学问，最可贵的是敢问基本问题。一个朴素但准确的问题，常常比漂亮的答案更接近真正的研究。",
-        "tags": ["#AskBetter", "#ResearchMindset", "#CampusMath"],
-        "sort_rank": 240,
-    },
-    {
-        "preset_key": "jackiechan-practice-campus",
-        "author_name": "成*",
-        "author_title": "Action discipline · preset",
-        "author_avatar": "/files/chenglong.png",
-        "badge": "AI",
-        "body": "真正好看的动作，不是靠一次漂亮的运气，是一遍一遍练到身体记住。校园里的任何能力也一样：先把基本功练扎实，再去玩花样。",
-        "tags": ["#Practice", "#ActionMindset", "#CampusEnergy"],
-        "sort_rank": 220,
-    },
-]
-
-
 def get_user_by_token(user_token: str):
     db = SessionLocal()
     try:
         return db.query(User).filter_by(user_token=user_token).first()
-    finally:
-        db.close()
-
-
-def ensure_community_seed_posts():
-    db = SessionLocal()
-    try:
-        for item in COMMUNITY_PRESET_POSTS:
-            existing = db.query(CommunityPost).filter_by(preset_key=item["preset_key"]).first()
-            if existing:
-                existing.author_name = item["author_name"]
-                existing.author_title = item["author_title"]
-                existing.author_avatar = item["author_avatar"]
-                existing.badge = item["badge"]
-                existing.body = item["body"]
-                existing.tags = item["tags"]
-                existing.sort_rank = item["sort_rank"]
-                continue
-            db.add(
-                CommunityPost(
-                    source="preset",
-                    preset_key=item["preset_key"],
-                    user_id=None,
-                    author_name=item["author_name"],
-                    author_title=item["author_title"],
-                    author_avatar=item["author_avatar"],
-                    badge=item["badge"],
-                    body=item["body"],
-                    tags=item["tags"],
-                    sort_rank=item["sort_rank"],
-                    created_at=datetime.utcnow(),
-                )
-            )
-        db.commit()
     finally:
         db.close()
 
@@ -472,22 +384,6 @@ def create_twin_community_comment(
         db.close()
 
 
-def community_post_needs_ai_reply(post_id: int, persona_id: str | None = None):
-    db = SessionLocal()
-    try:
-        post = db.query(CommunityPost).filter_by(id=post_id).first()
-        if not post or post.source != "user":
-            return False
-        query = db.query(CommunityComment).filter_by(post_id=post_id, author_type="ai")
-        for comment in query.all():
-            meta = comment.meta or {}
-            if not persona_id or meta.get("persona_id") == persona_id:
-                return False
-        return True
-    finally:
-        db.close()
-
-
 def get_community_post_context(post_id: int):
     db = SessionLocal()
     try:
@@ -526,95 +422,3 @@ def get_community_comment_context(post_id: int, comment_id: int | None):
         db.close()
 
 
-def community_ai_mention_can_reply(
-    post_id: int,
-    persona_id: str,
-    trigger_comment_id: int | None = None,
-    cooldown_seconds: int = 30,
-):
-    db = SessionLocal()
-    try:
-        post = db.query(CommunityPost).filter_by(id=post_id).first()
-        if not post:
-            return False
-        source = "community_mention_comment" if trigger_comment_id else "community_mention_post"
-        now = datetime.utcnow()
-        comments = (
-            db.query(CommunityComment)
-            .filter_by(post_id=post_id, author_type="ai")
-            .order_by(CommunityComment.created_at.desc())
-            .all()
-        )
-        for comment in comments:
-            meta = comment.meta or {}
-            if str(meta.get("persona_id") or "") != str(persona_id or ""):
-                continue
-            if meta.get("source") == source:
-                if trigger_comment_id and str(meta.get("trigger_comment_id")) == str(trigger_comment_id):
-                    return False
-                if not trigger_comment_id:
-                    return False
-            if cooldown_seconds and comment.created_at:
-                created_at = comment.created_at
-                if created_at.tzinfo is not None:
-                    created_at = created_at.astimezone(timezone.utc).replace(tzinfo=None)
-                if now - created_at < timedelta(seconds=cooldown_seconds):
-                    return False
-        return True
-    finally:
-        db.close()
-
-
-def create_ai_community_comment(
-    post_id: int,
-    persona: dict,
-    body: str,
-    meta: dict | None = None,
-    allow_multiple: bool = False,
-):
-    db = SessionLocal()
-    try:
-        post = db.query(CommunityPost).filter_by(id=post_id).first()
-        if not post:
-            return None, "not_found"
-        persona_id = str(persona.get("id") or "")
-        comment_meta = {"persona_id": persona_id, "source": "community_auto_reply"}
-        if meta:
-            comment_meta.update(meta)
-            comment_meta["persona_id"] = persona_id
-        if not allow_multiple:
-            existing_ai = db.query(CommunityComment).filter_by(post_id=post_id, author_type="ai").first()
-            if existing_ai:
-                return {"comment": _comment_row(db, existing_ai)}, "duplicate"
-        else:
-            source = comment_meta.get("source")
-            trigger_comment_id = comment_meta.get("trigger_comment_id")
-            existing = db.query(CommunityComment).filter_by(post_id=post_id, author_type="ai").all()
-            for comment in existing:
-                existing_meta = comment.meta or {}
-                if str(existing_meta.get("persona_id") or "") != persona_id:
-                    continue
-                if existing_meta.get("source") != source:
-                    continue
-                if trigger_comment_id and str(existing_meta.get("trigger_comment_id")) == str(trigger_comment_id):
-                    return {"comment": _comment_row(db, comment)}, "duplicate"
-                if not trigger_comment_id:
-                    return {"comment": _comment_row(db, comment)}, "duplicate"
-        comment = CommunityComment(
-            post_id=post_id,
-            user_id=None,
-            author_type="ai",
-            author_name=persona.get("name") or "AI Twin",
-            author_title=persona.get("title") or "Community AI",
-            author_avatar=persona.get("avatar") or "AI",
-            badge=persona.get("badge") or "AI",
-            meta=comment_meta,
-            body=(body or "").strip(),
-        )
-        db.add(comment)
-        db.commit()
-        db.refresh(comment)
-        comment_count = db.query(CommunityComment).filter_by(post_id=post_id).count()
-        return {"comment": _comment_row(db, comment), "comment_count": comment_count}, None
-    finally:
-        db.close()

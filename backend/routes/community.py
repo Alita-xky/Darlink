@@ -133,10 +133,6 @@ async def create_post(req: CommunityPostBody, background_tasks: BackgroundTasks)
         image_url=image_url,
         image_alt=image_alt,
     )
-    if community_ai.find_mentioned_community_personas(body):
-        background_tasks.add_task(community_ai.schedule_community_mention_reply, post["id"], body, tags=tags)
-    else:
-        background_tasks.add_task(community_ai.schedule_community_ai_reply, post["id"], body, tags)
     return {"ok": True, "post": post}
 
 
@@ -229,23 +225,4 @@ async def create_comment(post_id: int, req: CommunityCommentBody, background_tas
     result, reason = community_store.create_community_comment(user.id, post_id, body, req.reply_to_comment_id)
     if reason == "not_found":
         return {"ok": False, "reason": "not_found"}
-    trigger_body = body
-    mentioned = community_ai.find_mentioned_community_personas(trigger_body)
-    reply_to = (result.get("comment") or {}).get("reply_to") or {}
-    if not mentioned and reply_to.get("author_type") == "ai":
-        trigger_body = f"@{reply_to.get('author_name') or ''} {body}".strip()
-        mentioned = community_ai.find_mentioned_community_personas(trigger_body)
-    if mentioned:
-        background_tasks.add_task(
-            community_ai.schedule_community_mention_reply,
-            post_id,
-            trigger_body,
-            trigger_comment_id=result["comment"]["id"],
-        )
-        return {
-            "ok": True,
-            **result,
-            "ai_reply_pending": True,
-            "ai_reply_delay_seconds": community_ai.mention_reply_delay_seconds(),
-        }
     return {"ok": True, **result}
