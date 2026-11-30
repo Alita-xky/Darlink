@@ -73,3 +73,35 @@ async def opener(user_id: int, recent: List[Dict], lang: str = "zhHans") -> Opti
         return re.sub(r"\s+", " ", (await _llm("只输出小搭要说的话。", prompt, max_tokens=120))).strip().strip("“”\"")[:80]
     except Exception:
         return None
+
+
+_PEOPLE = __import__("re").compile(r"找谁|认识|搭子|朋友|同学|推荐.{0,6}(人|谁)|聊聊|社交|脱单|对象|队友")
+
+
+def wants_people(text: str) -> bool:
+    return bool(_PEOPLE.search(text or ""))
+
+
+async def people_prompt(user_token: str, limit: int = 6) -> str:
+    """Top plaza matches for this user, so Xiaoda can name real classmates instead of giving generic advice."""
+    try:
+        from routes.matching import get_matches
+
+        res = await get_matches(user_token=user_token, mode="similar", limit=limit, offset=0)
+    except Exception:
+        return ""
+    rows = (res or {}).get("matches") or []
+    if not rows:
+        return ""
+    import crud
+
+    lines = []
+    for m in rows:
+        card = m.get("card") or {}
+        q = ((crud.get_onboarding_profile_by_user_id(m.get("user_id")) or {}).get("onboarding") or {}).get("questionnaire") or {}
+        major = " ".join(x for x in (q.get("majorDirection"), q.get("grade")) if x)
+        tags = "、".join(str(t) for t in (card.get("tags") or [])[:4] if not str(t).isascii())
+        why = "、".join(r.split(":", 1)[1] for r in (m.get("reasons") or []) if r.startswith("shared_tags:")) or "、".join((card.get("tags") or [])[:3])
+        lines.append(f"- {card.get('name', '')}（{m.get('school') or ''} {major}，{card.get('title', '')}；标签：{tags}）" + (f"；和 TA 的共同点：{why}" if why else ""))
+    return ("\n\n平台上和 TA 最合拍的同学（问到该找谁时，按用户这次说的需求挑最相关的一两位具体推荐并说明理由；提醒可以去发现页的分身广场点开 TA 的卡片，"
+            "先和 TA 的分身聊聊；不要编造名单外的人）：\n" + "\n".join(lines))

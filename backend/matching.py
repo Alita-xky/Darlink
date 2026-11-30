@@ -108,16 +108,35 @@ def _collect_interests(meta):
     tags = set()
     tags |= _tokenize(q.get("interests"))
     tags |= _tokenize(ob.get("twinTags"))
+    tags |= _tokenize(q.get("majorDirection"))
+    for card in (ob.get("cards") or [])[:4]:
+        if isinstance(card, dict):
+            tags |= _tokenize(card.get("tags"))
     distilled = meta.get("distilled_traits") or {}
     tags |= _tokenize(distilled.get("interests"))
     return tags
 
 
+def _tags_close(x, y):
+    """Same tag, one inside the other, or the same leading two characters (算法 ~ 算法比赛, 算法竞赛 ~ 算法比赛)."""
+    if x == y:
+        return True
+    if min(len(x), len(y)) >= 2 and (x in y or y in x):
+        return True
+    return len(x) >= 2 and len(y) >= 2 and x[:2] == y[:2] and not x[:2].isascii()
+
+
+def shared_tags(a, b):
+    # shown to users: only real-language tags (distilled English category names stay internal)
+    return sorted({x for x in (a or set()) for y in (b or set()) if not x.isascii() and _tags_close(x, y)}, key=len)[:4]
+
+
 def _jaccard(a, b):
-    """两个标签集合的 Jaccard 相似度；任一为空则返回 None（信号退出）。"""
+    """两个标签集合的软 Jaccard 相似度；任一为空则返回 None（信号退出）。"""
     if not a or not b:
         return None
-    return len(a & b) / len(a | b)
+    matched = sum(1 for x in a if any(_tags_close(x, y) for y in b))
+    return matched / (len(a) + len(b) - matched)
 
 
 def _get_intent(meta):
@@ -193,12 +212,12 @@ def score_pair(me, cand, mode="similar", weights=None):
         raw["emb"] = max(0.0, cosine_sim(mv, cv))
 
     # 2. 兴趣标签 Jaccard
-    shared = _collect_interests(me_meta) & _collect_interests(cand_meta)
+    shared = shared_tags(_collect_interests(me_meta), _collect_interests(cand_meta))
     j = _jaccard(_collect_interests(me_meta), _collect_interests(cand_meta))
     if j is not None:
         raw["interest"] = j
         if shared:
-            reasons.append("shared_interests")
+            reasons.append("shared_tags:" + "、".join(shared))
 
     # 3. 同意图软信号
     mi = _get_intent(me_meta)

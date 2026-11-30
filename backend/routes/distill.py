@@ -10,6 +10,7 @@ class DistillRequest(BaseModel):
     user_token: str
 
 
+@router.post('/api/distill/run')
 @router.post('/distill/run')
 async def run_distillation(req: DistillRequest):
     """对指定用户执行蒸馏，提取用户画像"""

@@ -68,7 +68,7 @@ async def make_card(item: dict) -> Optional[dict]:
         "1. debatable：这个话题是否有不同观点、适合大学生轻松表态（涉及伤亡、灾难、违法犯罪、政治冲突的一律 false）。\n"
         "2. question：一句中立、口语化、有趣的问题（不超过 26 个字），不要带「知乎」字样。\n"
         "3. background：一两句中立背景（不超过 60 个字）。\n"
-        "4. options：2 到 3 个立场选项，每个不超过 10 个字，彼此有明显区别，不要「其他」。\n"
+        "4. options：2 到 3 个立场选项，每个不超过 10 个字，必须代表不同甚至相反的立场（比如支持/反对/看情况），不能两个是同一个意思，不要「其他」。\n"
         '只输出 JSON：{"debatable":true,"question":"...","background":"...","options":["...","..."]}\n\n'
         f"话题：{item.get('title', '')}\n摘要：{item.get('summary', '')[:120]}"
     )

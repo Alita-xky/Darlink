@@ -3060,13 +3060,17 @@
   <section class="earth-section reveal" id="runtime">
     <div class="earth-inner">
       <h2>The network lights up people who fit.</h2>
-      <p class="copy">Darlink matches and lights up people who fit.</p>
+      <p class="copy">Only verified classmates — shared interests and similar takes light up first.</p>
       <div class="earth-stage" id="earthStage">
         <img class="earth-bg night" src="/files/landing/v14-earth-night.webp" loading="lazy" decoding="async" alt="Night Earth surface" />
         <img class="earth-bg day" src="/files/landing/v14-earth-day.webp" loading="lazy" decoding="async" alt="Day Earth surface" />
         <svg class="route-svg" id="routeSvg" viewBox="0 0 1000 660" preserveAspectRatio="none"></svg>
       </div>
     </div>
+  </section>
+
+  <section id="finalCta" style="display:flex;justify-content:center;padding:56px 16px 12px">
+    <a class="prompt prompt-start" href="app.html#login_luminous_identity_english_refined"><strong>Get Started</strong></a>
   </section>
 
   <footer class="landing-footer-strip">
@@ -3107,6 +3111,10 @@
     }
     setTimeout(endIntro, isPublicTunnel ? 6200 : 10600);
     if (introSkip) introSkip.addEventListener('click', endIntro);
+    try {  // the intro plays on the first visit; after that the page opens straight away
+      if (localStorage.getItem('darlink-intro-seen')) endIntro();
+      localStorage.setItem('darlink-intro-seen', '1');
+    } catch (_error) { /* storage blocked: keep the intro */ }
 
     document.querySelectorAll('a.nav-btn.start, a.prompt').forEach((link) => {
       link.addEventListener('click', (event) => {
@@ -3141,7 +3149,9 @@
           '#scenes h2': 'Start from the person you want beside you.',
           '#scenes > .copy': 'Whether you need a study partner, a slower romantic pace, or a social companion for easy campus hangouts, Darlink turns that intent into a first path toward real people.',
           '#runtime h2': 'The network lights up people who fit.',
-          '#runtime > .earth-inner > .copy': 'Darlink matches and lights up people who fit.',
+          '#runtime > .earth-inner > .copy': 'Only verified classmates — shared interests and similar takes light up first.',
+          '#finalCta strong': 'Get Started',
+          '#introSkip': 'Skip intro',
           '#mystery .kicker': 'Community plaza',
           '#mystery h2': 'Digital humans and real posts keep connection moving.',
           '#mystery > .copy': 'The community plaza brings AI characters, interest posts, and real student signals into one place, so a first match can keep turning into shared plans, circles, and conversations.',
@@ -3179,9 +3189,11 @@
           '#scenes h2': '从你想并肩的人开始。',
           '#scenes > .copy': '无论你想找学习搭子、慢一点的恋爱节奏，还是一起娱乐、轻松社交的搭子，Darlink 都会把这句话变成通向真人的第一条路径。',
           '#runtime h2': '匹配网络会点亮合拍的人。',
-          '#runtime > .earth-inner > .copy': 'Darlink 匹配点亮合拍的人。',
+          '#runtime > .earth-inner > .copy': '只有学校邮箱认证的真同学；兴趣相近、观点合拍的人会先亮起来。',
+          '#finalCta strong': '开始使用',
+          '#introSkip': '跳过',
           '#mystery .kicker': '社区广场',
-          '#mystery h2': '数字人和真人帖子让连接继续发生。',
+          '#mystery h2': '分身和真人帖子让连接继续发生。',
           '#mystery > .copy': '社区广场把 AI 人物、兴趣帖子和真实学生信号放在一起，让一次匹配继续发展成计划、圈子和对话。',
           '.download-card h2': '你的气场。你的同伴。你的校园。',
           '.download-card p': '现在开始你的 Darlink 旅程。',
@@ -3196,7 +3208,7 @@
           '.scene-token strong': ['学习意图', '恋爱意图', '社交意图'],
           '.scene-token span': ['找一个能做两轮番茄钟、课后复盘的搭子。', '先按情绪节奏相遇，而不是先看外貌或热度排名。', '找能一起娱乐、小聚、轻松连接的校园搭子，不用尬聊开场。'],
           '.orbit-pills .pill': ['学习适配', '恋爱适配', '社交适配', '行动力', '人格'],
-          '.celeb-header span': ['浏览数字人', 'AI 同伴'],
+          '.celeb-header span': ['浏览分身', 'AI 同伴'],
           '.footer-bottom-v14 span': ['© 2026 Darlink. 保留所有权利。', '隐私政策  |  服务条款', '为中国与香港高校学生打造']
         },
         heroPrompts: [
@@ -3217,9 +3229,11 @@
           '#scenes h2': '從你想並肩的人開始。',
           '#scenes > .copy': '無論你想找學習搭子、慢一點的戀愛節奏，還是一起娛樂、輕鬆社交的搭子，Darlink 都會把這句話變成通向真人的第一條路徑。',
           '#runtime h2': '匹配網絡會點亮合拍的人。',
-          '#runtime > .earth-inner > .copy': 'Darlink 匹配點亮合拍的人。',
+          '#runtime > .earth-inner > .copy': '只有學校郵箱認證的真同學；興趣相近、觀點合拍的人會先亮起來。',
+          '#finalCta strong': '開始使用',
+          '#introSkip': '跳過',
           '#mystery .kicker': '社群廣場',
-          '#mystery h2': '數字人和真人帖子讓連結繼續發生。',
+          '#mystery h2': '分身和真人帖子讓連結繼續發生。',
           '#mystery > .copy': '社群廣場把 AI 人物、興趣帖子和真實學生信號放在一起，讓一次匹配繼續發展成計畫、圈子和對話。',
           '.download-card h2': '你的氣場。你的同伴。你的校園。',
           '.download-card p': '現在開始你的 Darlink 旅程。',
@@ -3234,7 +3248,7 @@
           '.scene-token strong': ['學習意圖', '戀愛意圖', '社交意圖'],
           '.scene-token span': ['找一個能做兩輪番茄鐘、課後複盤的搭子。', '先按情緒節奏相遇，而不是先看外貌或熱度排名。', '找能一起娛樂、小聚、輕鬆連接的校園搭子，不用尬聊開場。'],
           '.orbit-pills .pill': ['學習適配', '戀愛適配', '社交適配', '行動力', '人格'],
-          '.celeb-header span': ['瀏覽數字人', 'AI 同伴'],
+          '.celeb-header span': ['瀏覽分身', 'AI 同伴'],
           '.runtime-stat span': ['每天處理的信號', '安全互動比例', '已連接高校'],
           '.runtime-node h3': ['意圖信號', '理解層', '匹配引擎', '安全與信任', '即時送達'],
           '.runtime-trust strong': ['隱私優先', '透明且可追責', '社群優先'],
@@ -3420,18 +3434,18 @@
       ['request_limit', 'healthy'],
       ['safety_label', 'attached']
     ];
-    const chinaPoints = {
-      beijing: [632, 258],
-      shanghai: [704, 344],
-      hangzhou: [685, 368],
-      wuhan: [616, 375],
-      chengdu: [526, 394],
-      xian: [565, 330],
-      guangzhou: [640, 455],
-      shenzhen: [654, 474],
-      hongkong: [666, 486],
-      taipei: [728, 466],
-      harbin: [704, 208]
+    const chinaPoints = {  // placed on the city lights of the night-earth image (viewBox units)
+      beijing: [629, 176],
+      shanghai: [697, 298],
+      hangzhou: [682, 314],
+      wuhan: [586, 305],
+      chengdu: [465, 306],
+      xian: [513, 246],
+      guangzhou: [566, 428],
+      shenzhen: [578, 434],
+      hongkong: [583, 439],
+      taipei: [710, 397],
+      shenyang: [708, 112]
     };
     const chinaNodeKeys = Object.keys(chinaPoints);
     const chinaRoutes = [
@@ -3445,7 +3459,7 @@
       ['guangzhou', 'shenzhen'],
       ['shenzhen', 'hongkong'],
       ['shanghai', 'taipei'],
-      ['beijing', 'harbin'],
+      ['beijing', 'shenyang'],
       ['xian', 'shanghai']
     ];
     let routeCount = 0;

@@ -240,6 +240,12 @@ def create_self_session(user_token: str):
         user = db.query(User).filter_by(user_token=user_token).first()
         if not user:
             return None
+        existing = (db.query(SessionDB).filter_by(user_id=user.id, skill_name='self_avatar')
+                    .order_by(SessionDB.last_at.desc()).first())
+        if existing:  # one ongoing chat with your own twin: coming back keeps the history
+            existing.last_at = datetime.utcnow()
+            db.commit()
+            return existing.id
         sid = str(uuid.uuid4())
         s = SessionDB(id=sid, user_id=user.id, persona_id=None, skill_name='self_avatar')
         db.add(s)
@@ -1068,6 +1074,57 @@ def send_dm_message(conversation_id: int, sender_id: int, text: str):
         db.commit()
         db.refresh(msg)
         return _dm_message_row(msg), None
+    finally:
+        db.close()
+
+
+def _dm_read_marks(user_id: int) -> dict:
+    db = SessionLocal()
+    try:
+        profile = db.query(UserProfile).filter_by(user_id=user_id).first()
+        return dict(((profile.meta or {}).get("dm_read") or {})) if profile else {}
+    finally:
+        db.close()
+
+
+def mark_dm_read(user_id: int, conversation_id: int, last_id: int) -> None:
+    if not last_id:
+        return
+    db = SessionLocal()
+    try:
+        profile = db.query(UserProfile).filter_by(user_id=user_id).first()
+        if not profile:
+            return
+        meta = dict(profile.meta or {})
+        marks = dict(meta.get("dm_read") or {})
+        if int(marks.get(str(conversation_id), 0)) >= last_id:
+            return
+        marks[str(conversation_id)] = int(last_id)
+        meta["dm_read"] = marks
+        profile.meta = meta
+        db.commit()
+    finally:
+        db.close()
+
+
+def dm_unread_counts(user_id: int) -> dict:
+    marks = _dm_read_marks(user_id)
+    db = SessionLocal()
+    try:
+        convs = (db.query(DmConversation)
+                 .filter((DmConversation.user_low_id == user_id) | (DmConversation.user_high_id == user_id)).all())
+        by_profile, total = {}, 0
+        for conv in convs:
+            other_id = conv.user_high_id if conv.user_low_id == user_id else conv.user_low_id
+            n = (db.query(DmMessage)
+                 .filter(DmMessage.conversation_id == conv.id, DmMessage.sender_id != user_id,
+                         DmMessage.id > int(marks.get(str(conv.id), 0)))
+                 .count())
+            if n:
+                by_profile[f"user-{other_id}"] = n
+                total += n
+        pending = db.query(FriendRequest).filter_by(to_user_id=user_id, status="pending").count()
+        return {"messages": total, "requests": pending, "by_profile": by_profile}
     finally:
         db.close()
 

@@ -158,6 +158,8 @@ async def open_dm(req: DmOpenBody):
     if not conv:
         return {"ok": False, "reason": "open_failed"}
     messages, _ = crud.list_dm_messages(conv.id, user.id, after_id=0, limit=100)
+    if messages:
+        crud.mark_dm_read(user.id, conv.id, max(int(m.get("id") or 0) for m in messages))
     other = crud._public_user_summary(to_user_id)
     return {
         "ok": True,
@@ -166,6 +168,15 @@ async def open_dm(req: DmOpenBody):
         "messages": messages or [],
         "my_user_id": user.id,
     }
+
+
+@router.get("/unread")
+async def unread_counts(user_token: str = Query(...)):
+    """Unread direct messages per friend and pending friend requests, for the red dot."""
+    user, err = _require_user(user_token)
+    if err:
+        return err
+    return {"ok": True, **crud.dm_unread_counts(user.id)}
 
 
 @router.get("/dm/conversations")
@@ -186,6 +197,8 @@ async def dm_messages(conversation_id: int, user_token: str = Query(...), after_
         return {"ok": False, "reason": "not_found"}
     if reason == "forbidden":
         return {"ok": False, "reason": "forbidden"}
+    if messages:
+        crud.mark_dm_read(user.id, conversation_id, max(int(m.get("id") or 0) for m in messages))
     return {"ok": True, "messages": messages or []}
 
 

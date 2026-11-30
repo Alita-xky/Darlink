@@ -61,8 +61,8 @@
       [PAGE.onboard2]: "小搭人物画像对话",
       [PAGE.onboard3]: "小搭社交路径选择",
       [PAGE.home]: "首页",
-      [PAGE.digitalPlaza]: "数字人广场",
-      [PAGE.exploreChat]: "数字人潜力探索",
+      [PAGE.digitalPlaza]: "分身广场",
+      [PAGE.exploreChat]: "分身潜力探索",
       [PAGE.xiaodaChat]: "小搭自由聊天",
       [PAGE.study]: "学习伙伴发现",
       [PAGE.culinary]: "社交搭子发现",
@@ -79,8 +79,8 @@
       [PAGE.onboard2]: "小搭人物畫像對話",
       [PAGE.onboard3]: "小搭社交路徑選擇",
       [PAGE.home]: "首頁",
-      [PAGE.digitalPlaza]: "數字人廣場",
-      [PAGE.exploreChat]: "數字人潛力探索",
+      [PAGE.digitalPlaza]: "分身廣場",
+      [PAGE.exploreChat]: "分身潛力探索",
       [PAGE.xiaodaChat]: "小搭自由聊天",
       [PAGE.study]: "學習搭子發現",
       [PAGE.culinary]: "社交搭子發現",
@@ -565,7 +565,7 @@
       <main class="darlink-home-shell darlink-home-booting" aria-busy="true">
         <div class="darlink-home-boot-card">
           <div class="darlink-home-boot-spinner" aria-hidden="true"></div>
-          <p>${uiLabel("Loading your digital human plaza...", "正在加载数字人广场...", "正在載入數字人廣場...")}</p>
+          <p>${uiLabel("Loading your digital human plaza...", "正在加载分身广场...", "正在載入分身廣場...")}</p>
         </div>
       </main>
     `;
@@ -641,12 +641,12 @@
   function readTwinDisplayName() {
     try {
       const raw = localStorage.getItem("darlink-profile-cards");
-      if (!raw) return uiLabel("Digital Twin", "数字人", "數字人");
+      if (!raw) return uiLabel("Digital Twin", "分身", "分身");
       const profile = JSON.parse(raw);
       const name = (profile?.twinName || profile?.nickname || "").trim();
-      return name || uiLabel("Digital Twin", "数字人", "數字人");
+      return name || uiLabel("Digital Twin", "分身", "分身");
     } catch (_error) {
-      return uiLabel("Digital Twin", "数字人", "數字人");
+      return uiLabel("Digital Twin", "分身", "分身");
     }
   }
 
@@ -798,7 +798,7 @@
         meter.setAttribute("role", "progressbar");
         meter.setAttribute(
           "aria-label",
-          uiLabel("Digital twin similarity", "数字人相似度", "數字人相似度")
+          uiLabel("Digital twin similarity", "分身相似度", "分身相似度")
         );
         meter.innerHTML = `
           <div class="darlink-twin-similarity-meta">
@@ -838,8 +838,8 @@
         const safeName = twinName.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
         const subtitle = uiLabel(
           "Chat with your own digital human — the more you talk, the more it becomes you.",
-          "和你自己的数字人对话，越聊越像你。",
-          "和你自己的數字人對話，越聊越像你。"
+          "和你自己的分身对话，越聊越像你。",
+          "和你自己的分身對話，越聊越像你。"
         );
         inner.innerHTML = `<strong>${safeName}</strong><p>${subtitle}</p>`;
         header.appendChild(inner);
@@ -1650,10 +1650,10 @@
       if (
         hasAny(label, [
           "strengthen my digital human",
-          "加强完善我的数字人",
-          "加強完善我的數字人",
-          "完善我的数字人",
-          "完善我的數字人",
+          "加强完善我的分身",
+          "加強完善我的分身",
+          "完善我的分身",
+          "完善我的分身",
         ])
       ) {
         return PAGE.exploreChat;
@@ -1925,8 +1925,8 @@
     if (!items.length) {
       return `<div class="darlink-ranking-empty">${uiLabel(
         "Start chatting with digital humans in the plaza to fill the board.",
-        "在广场里和数字人开始聊天后，才会计入人气榜。",
-        "在廣場裡和數字人開始聊天後，才會計入人氣榜。"
+        "在广场里和分身开始聊天后，才会计入人气榜。",
+        "在廣場裡和分身開始聊天後，才會計入人氣榜。"
       )}</div>`;
     }
     const rankLabels = [
@@ -1939,10 +1939,10 @@
         ? `data-darlink-celebrity-id="${escapeHtmlLite(item.id)}"`
         : `data-darlink-chat-id="${escapeHtmlLite(item.id)}" data-darlink-chat-type="${escapeHtmlLite(item.type || "user_twin")}"`;
       const rankLabel = rankLabels[index] || String(index + 1);
-      const metaText = sanitizePlazaLeaderboardMeta(item.meta) || uiLabel("Campus digital human", "校园数字人", "校園數字人");
+      const metaText = sanitizePlazaLeaderboardMeta(item.meta) || uiLabel("Campus digital human", "校园分身", "校園分身");
       return `<button type="button" class="darlink-ranking-row" ${attrs}>
         <strong title="${escapeHtmlLite(rankLabel)}">${index + 1}</strong>
-        <span>${escapeHtmlLite(item.name || uiLabel("Digital human", "数字人", "數字人"))}<em>${escapeHtmlLite(rankLabel)} · ${escapeHtmlLite(metaText)}</em></span>
+        <span>${escapeHtmlLite(item.name || uiLabel("Digital human", "分身", "分身"))}<em>${escapeHtmlLite(rankLabel)} · ${escapeHtmlLite(metaText)}</em></span>
       </button>`;
     }).join("");
   }
@@ -2028,7 +2028,7 @@
             id: profileId,
             type: "user_twin",
             name,
-            meta: uiLabel("Campus digital human", "校园数字人", "校園數字人"),
+            meta: uiLabel("Campus digital human", "校园分身", "校園分身"),
           });
         },
         true

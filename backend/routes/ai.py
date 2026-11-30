@@ -31,6 +31,7 @@ _http_client: Optional[httpx.AsyncClient] = None
 
 
 class XiaodaChatRequest(BaseModel):
+    user_token: str = ""
     lang: str = "zhHans"
     phase: Any = "free"
     answer: str
@@ -325,6 +326,8 @@ def _chat_user_prompt(req: XiaodaChatRequest) -> str:
         persona_note = (
             "\nPersona-distillation rules: acknowledge the user's latest message first; "
             "if next_question is provided, weave it in naturally instead of quoting it; "
+            "if next_question is empty, do not ask any new question: respond warmly and let the topic rest; "
+            "never ask about anything already in known_answers_json, use it instead (e.g. refer back to it); "
             "if the user confirms the summary is fine, warmly celebrate and glide into the next topic.\n"
         )
     lang_footer = {
@@ -952,6 +955,8 @@ async def ai_chat(req: XiaodaChatRequest):
             import companion
             refs = await companion.ground(req.answer)
             user += companion.refs_prompt(refs)
+            if req.user_token and companion.wants_people(req.answer):
+                user += await companion.people_prompt(req.user_token)
         max_tokens = 200 if blindbox_guess else int(os.getenv("AI_CHAT_MAX_TOKENS", "1024"))
         temperature = 0.52 if blindbox_guess else float(os.getenv("AI_CHAT_TEMPERATURE", "0.68"))
         attempts = 4 if blindbox_guess else 1

@@ -395,7 +395,7 @@
       loginChecking: "Verifying identity...",
       loginOk: "Verified. Opening Xiaoda onboarding.",
       step1: "Step 1/3 · Foundation questionnaire",
-      step2: "Step 2/3 · Persona distillation",
+      step2: "Step 2/3 · Tell Xiaoda about you",
       step3: "Step 3/3 · First social path",
       xiaoda: "Xiaoda",
       input: "Type your answer. Press Enter to send...",
@@ -453,7 +453,7 @@
       loginChecking: "正在验证身份...",
       loginOk: "验证成功，正在进入小搭引导。",
       step1: "步骤 1/3 · 基础信息问卷",
-      step2: "步骤 2/3 · 人物画像蒸馏",
+      step2: "步骤 2/3 · 聊聊你自己",
       step3: "步骤 3/3 · 第一条社交路径",
       xiaoda: "小搭",
       input: "输入你的回答，按回车发送...",
@@ -461,14 +461,14 @@
       voiceLabel: "语音输入",
       panelFoundation: "基础信息问卷",
       formCaption: "一次性填写基础信息，比逐题对话更快。",
-      panelPersona: "人物画像蒸馏",
+      panelPersona: "聊聊你自己",
       panelPath: "路径选择",
       voiceUnsupported: "当前浏览器暂不支持语音识别，请用文字输入。",
       thinking: "小搭正在思考",
       required: "这一题是必答项，小搭需要它来建立你的基础身份，请先回答。",
       skip: "跳过",
       previous: "上一步",
-      next1: "进入人物画像蒸馏",
+      next1: "进入聊聊你自己",
       next2: "进入路径选择",
       generate: "生成我的画像",
       generating: "小搭正在为您生成画像...",
@@ -476,19 +476,19 @@
       modalKicker: "小搭画像分析",
       close: "关闭",
       modalTitle: "你的基础人物画像已经生成",
-      modalBody: "左右滑动查看。小搭会把这些信号用于后续匹配、破冰和数字人表达。",
-      plazaTitle: "数字人广场",
-      plazaMetric: "数字人共振度",
-      plazaQuote: "\"这里的每个学生都会拥有由小搭蒸馏出的专属数字人，带着自己的节奏、边界和说话方式。\"",
-      plazaCta: "查看数字人",
-      plazaNew: "新的数字人",
-      plazaName: "小莎数字人",
-      plazaBody: "这里汇聚所有用户在注册和小搭对话后得到的专属数字人。",
+      modalBody: "左右滑动查看。小搭会把这些信号用于后续匹配、破冰和分身表达。",
+      plazaTitle: "分身广场",
+      plazaMetric: "分身共振度",
+      plazaQuote: "\"这里的每个学生都会拥有由小搭蒸馏出的专属分身，带着自己的节奏、边界和说话方式。\"",
+      plazaCta: "查看分身",
+      plazaNew: "新的分身",
+      plazaName: "小莎分身",
+      plazaBody: "这里汇聚所有用户在注册和小搭对话后得到的专属分身。",
       homeMap: {
-        "Campus Pulse": "数字人广场",
-        "Compatibility Index": "数字人共振度",
-        "New Connection": "新的数字人",
-        "View Detailed Insights": "查看数字人",
+        "Campus Pulse": "分身广场",
+        "Compatibility Index": "分身共振度",
+        "New Connection": "新的分身",
+        "View Detailed Insights": "查看分身",
         "Explore Potential": "探索潜力",
         "Adjust Vibe": "调整状态",
         "Study Sync": "学习搭子",
@@ -509,7 +509,7 @@
         "Stanford University": "斯坦福大学",
         "Xiaoda Intelligence Syncing...": "小搭智能同步中...",
         "12 active souls nearby": "附近有 12 个活跃灵魂",
-        "Your Digital Twin is": "你的数字人正在",
+        "Your Digital Twin is": "你的分身正在",
         "Syncing Soulfully.": "灵魂同步中。",
         "Your emotional signal is currently echoing": "你的情绪信号正在回应",
         "I've curated connections that resonate with this specific frequency.": "我已为你筛选出同频连接。",
@@ -559,7 +559,7 @@
         "Initiate Connect": "发起连接",
         "Study Sync: Intellectual Resonance": "学习搭子：智性共振",
         "Connect with highly-attuned AI study partners. Find your perfect intellectual match for deep focus, shared research, and elevated academic growth in our luminous learning environment.": "连接高度同频的智能学习搭子，在发光的学习环境中找到适合深度专注、共同研究和学术成长的伙伴。",
-        "Chat with Twin": "和数字人聊天",
+        "Chat with Twin": "和分身聊天",
         "Chat": "聊天",
         "Culinary Match: Flavorful Connections": "社交搭子：轻松连接",
         "New Feature": "新功能",
@@ -578,17 +578,17 @@
         "Seeks quiet moments and deep conversations. Resonates with introspective and empathetic energies.": "偏好安静时刻与深度交流，和内省、共情的能量高度共振。",
         "Driven by curiosity and a desire to build the future. Connects deeply through shared ambitions.": "由好奇心和未来感驱动，通过共同愿景建立深层连接。",
         "Approaches love with thoughtful precision. Values stability, honesty, and intellectual debates.": "以认真而清晰的方式靠近关系，重视稳定、诚实和智性讨论。",
-        "Digital Human Plaza": "数字人广场",
-        "Every student has a living social twin.": "每个学生都有一个鲜活的社交数字人。",
+        "Digital Human Plaza": "分身广场",
+        "Every student has a living social twin.": "每个学生都有一个鲜活的社交分身。",
         "Live plaza signals": "广场实时信号",
-        "active digital humans nearby": "附近活跃数字人",
-        "study-compatible twins": "学习契合数字人",
+        "active digital humans nearby": "附近活跃分身",
+        "study-compatible twins": "学习契合分身",
         "deep-chat openings": "深聊机会",
-        "Xiaoda distilled yours": "小搭已蒸馏你的数字人",
-        "Your twin currently emphasizes intellectual steadiness, emotionally aware disagreement, and low-pressure invitations.": "你的数字人目前强调智性稳定、带有情绪觉察的分歧表达，以及低压力邀约。",
+        "Xiaoda distilled yours": "小搭已蒸馏你的分身",
+        "Your twin currently emphasizes intellectual steadiness, emotionally aware disagreement, and low-pressure invitations.": "你的分身目前强调智性稳定、带有情绪觉察的分歧表达，以及低压力邀约。",
         "Explore profound connections guided by advanced AI. Each potential match represents a unique tapestry of emotional resonance and intellectual harmony. Find the soul that vibrates at your frequency.": "在智能引导下探索深层连接。每个潜在对象都代表独特的情感共振与智性和谐。",
         "Explore Potential": "探索潜力",
-        "Training your Digital Twin": "正在训练你的数字人",
+        "Training your Digital Twin": "正在训练你的分身",
         "Soul Sync": "灵魂同步",
         "Personality Growth": "人格成长",
         "Darlink Suggestion": "Darlink 建议",
@@ -601,11 +601,11 @@
         "Help Center": "帮助中心",
         "Ask Xiaoda Anything": "问小搭任何问题",
         "Your AI Campus Companion": "你的智能校园伙伴",
-        "Twin Online": "数字人在线",
+        "Twin Online": "分身在线",
         "My Profile": "我的档案",
         "Edit Persona": "编辑画像",
-        "Sync Twin": "同步数字人",
-        "Twin": "数字人",
+        "Sync Twin": "同步分身",
+        "Twin": "分身",
         "Analytics": "分析",
         "Match": "匹配",
         "Top Trending": "最高热度",
@@ -668,7 +668,7 @@
         "I mostly listen to lo-fi and indie pop when I'm working, it helps me focus.": "我工作时通常听 lo-fi 和独立流行，这能帮我集中注意力。",
         "That's fascinating! I'm updating my acoustic preferences now.": "很有意思！我正在更新自己的声音偏好。",
         "If we were at a party playing indie pop, would you be dancing in the center or chilling on the couch?": "如果派对上在放独立流行，你会在中间跳舞，还是坐在沙发上放松？",
-        "Train your twin...": "训练你的数字人...",
+        "Train your twin...": "训练你的分身...",
         "Terms": "条款",
         "Privacy": "隐私",
         "© 2026 Darlink. AI-Powered Real Connections.": "© 2026 Darlink · 用 AI 认识真实的同学",
@@ -690,7 +690,7 @@
       loginChecking: "正在驗證身份...",
       loginOk: "驗證成功，正在進入小搭引導。",
       step1: "步驟 1/3 · 基礎資訊問卷",
-      step2: "步驟 2/3 · 人物畫像蒸餾",
+      step2: "步驟 2/3 · 聊聊你自己",
       step3: "步驟 3/3 · 第一條社交路徑",
       xiaoda: "小搭",
       input: "輸入你的回答，按回車發送...",
@@ -698,14 +698,14 @@
       voiceLabel: "語音輸入",
       panelFoundation: "基礎資訊問卷",
       formCaption: "一次性填寫基礎資訊，比逐題對話更快。",
-      panelPersona: "人物畫像蒸餾",
+      panelPersona: "聊聊你自己",
       panelPath: "路徑選擇",
       voiceUnsupported: "目前瀏覽器暫不支援語音識別，請用文字輸入。",
       thinking: "小搭正在思考",
       required: "這一題是必答項，小搭需要它來建立你的基礎身份，請先回答。",
       skip: "跳過",
       previous: "上一步",
-      next1: "進入人物畫像蒸餾",
+      next1: "進入聊聊你自己",
       next2: "進入路徑選擇",
       generate: "生成我的畫像",
       generating: "小搭正在為您生成畫像...",
@@ -713,19 +713,19 @@
       modalKicker: "小搭畫像分析",
       close: "關閉",
       modalTitle: "你的基礎人物畫像已經生成",
-      modalBody: "左右滑動查看。小搭會把這些信號用於後續匹配、破冰和數字人表達。",
-      plazaTitle: "數字人廣場",
-      plazaMetric: "數字人共振度",
-      plazaQuote: "\"這裡的每個學生都會擁有由小搭蒸餾出的專屬數字人，帶著自己的節奏、邊界和說話方式。\"",
-      plazaCta: "查看數字人",
-      plazaNew: "新的數字人",
-      plazaName: "小莎數字人",
-      plazaBody: "這裡匯聚所有用戶在註冊和小搭對話後得到的專屬數字人。",
+      modalBody: "左右滑動查看。小搭會把這些信號用於後續匹配、破冰和分身表達。",
+      plazaTitle: "分身廣場",
+      plazaMetric: "分身共振度",
+      plazaQuote: "\"這裡的每個學生都會擁有由小搭蒸餾出的專屬分身，帶著自己的節奏、邊界和說話方式。\"",
+      plazaCta: "查看分身",
+      plazaNew: "新的分身",
+      plazaName: "小莎分身",
+      plazaBody: "這裡匯聚所有用戶在註冊和小搭對話後得到的專屬分身。",
       homeMap: {
-        "Campus Pulse": "數字人廣場",
-        "Compatibility Index": "數字人共振度",
-        "New Connection": "新的數字人",
-        "View Detailed Insights": "查看數字人",
+        "Campus Pulse": "分身廣場",
+        "Compatibility Index": "分身共振度",
+        "New Connection": "新的分身",
+        "View Detailed Insights": "查看分身",
         "Explore Potential": "探索潛力",
         "Adjust Vibe": "調整狀態",
         "Study Sync": "學習搭子",
@@ -746,7 +746,7 @@
         "Stanford University": "史丹福大學",
         "Xiaoda Intelligence Syncing...": "小搭智能同步中...",
         "12 active souls nearby": "附近有 12 個活躍靈魂",
-        "Your Digital Twin is": "你的數字人正在",
+        "Your Digital Twin is": "你的分身正在",
         "Syncing Soulfully.": "靈魂同步中。",
         "Your emotional signal is currently echoing": "你的情緒信號正在回應",
         "I've curated connections that resonate with this specific frequency.": "我已為你篩選出同頻連接。",
@@ -795,7 +795,7 @@
         "Initiate Connect": "發起連接",
         "Study Sync: Intellectual Resonance": "學習搭子：智性共振",
         "Connect with highly-attuned AI study partners. Find your perfect intellectual match for deep focus, shared research, and elevated academic growth in our luminous learning environment.": "連接高度同頻的智能學習搭子，在發光的學習環境中找到適合深度專注、共同研究和學術成長的夥伴。",
-        "Chat with Twin": "和數字人聊天",
+        "Chat with Twin": "和分身聊天",
         "Chat": "聊天",
         "Culinary Match: Flavorful Connections": "社交搭子：輕鬆連接",
         "New Feature": "新功能",
@@ -814,17 +814,17 @@
         "Seeks quiet moments and deep conversations. Resonates with introspective and empathetic energies.": "偏好安靜時刻與深度交流，和內省、共情的能量高度共振。",
         "Driven by curiosity and a desire to build the future. Connects deeply through shared ambitions.": "由好奇心和未來感驅動，通過共同願景建立深層連接。",
         "Approaches love with thoughtful precision. Values stability, honesty, and intellectual debates.": "以認真而清晰的方式靠近關係，重視穩定、誠實和智性討論。",
-        "Digital Human Plaza": "數字人廣場",
-        "Every student has a living social twin.": "每個學生都有一個鮮活的社交數字人。",
+        "Digital Human Plaza": "分身廣場",
+        "Every student has a living social twin.": "每個學生都有一個鮮活的社交分身。",
         "Live plaza signals": "廣場即時信號",
-        "active digital humans nearby": "附近活躍數字人",
-        "study-compatible twins": "學習契合數字人",
+        "active digital humans nearby": "附近活躍分身",
+        "study-compatible twins": "學習契合分身",
         "deep-chat openings": "深聊機會",
-        "Xiaoda distilled yours": "小搭已蒸餾你的數字人",
-        "Your twin currently emphasizes intellectual steadiness, emotionally aware disagreement, and low-pressure invitations.": "你的數字人目前強調智性穩定、帶有情緒覺察的分歧表達，以及低壓力邀約。",
+        "Xiaoda distilled yours": "小搭已蒸餾你的分身",
+        "Your twin currently emphasizes intellectual steadiness, emotionally aware disagreement, and low-pressure invitations.": "你的分身目前強調智性穩定、帶有情緒覺察的分歧表達，以及低壓力邀約。",
         "Explore profound connections guided by advanced AI. Each potential match represents a unique tapestry of emotional resonance and intellectual harmony. Find the soul that vibrates at your frequency.": "在智能引導下探索深層連接。每個潛在對象都代表獨特的情感共振與智性和諧。",
         "Explore Potential": "探索潛力",
-        "Training your Digital Twin": "正在訓練你的數字人",
+        "Training your Digital Twin": "正在訓練你的分身",
         "Soul Sync": "靈魂同步",
         "Personality Growth": "人格成長",
         "Darlink Suggestion": "Darlink 建議",
@@ -837,11 +837,11 @@
         "Help Center": "幫助中心",
         "Ask Xiaoda Anything": "問小搭任何問題",
         "Your AI Campus Companion": "你的智能校園夥伴",
-        "Twin Online": "數字人在線",
+        "Twin Online": "分身在線",
         "My Profile": "我的檔案",
         "Edit Persona": "編輯畫像",
-        "Sync Twin": "同步數字人",
-        "Twin": "數字人",
+        "Sync Twin": "同步分身",
+        "Twin": "分身",
         "Analytics": "分析",
         "Match": "匹配",
         "Top Trending": "最高熱度",
@@ -904,7 +904,7 @@
         "I mostly listen to lo-fi and indie pop when I'm working, it helps me focus.": "我工作時通常聽 lo-fi 和獨立流行，這能幫我集中注意力。",
         "That's fascinating! I'm updating my acoustic preferences now.": "很有意思！我正在更新自己的聲音偏好。",
         "If we were at a party playing indie pop, would you be dancing in the center or chilling on the couch?": "如果派對上在放獨立流行，你會在中間跳舞，還是坐在沙發上放鬆？",
-        "Train your twin...": "訓練你的數字人...",
+        "Train your twin...": "訓練你的分身...",
         "Terms": "條款",
         "Privacy": "私隱",
         "© 2026 Darlink. AI-Powered Real Connections.": "© 2026 Darlink · 用 AI 認識真實的同學",
@@ -1791,7 +1791,7 @@
       if (lang() === "en") return profile;
       return {
         ...profile,
-        subtitle: copy("Digital Human Plaza • Campus Twin", "数字人广场 · 校园孪生", "數字人廣場 · 校園孿生"),
+        subtitle: copy("Digital Human Plaza • Campus Twin", "分身广场 · 校园分身", "分身廣場 · 校園分身"),
         suggestion: copy(
           `Ask ${profile.name} about campus rhythm and interests.`,
           `向 ${profile.name} 聊聊校园节奏和兴趣。`,
@@ -1808,7 +1808,7 @@
         : profile.id?.startsWith("study")
           ? (isHant ? "學習搭子" : "学习搭子")
           : profile.id?.startsWith("plaza")
-            ? (isHant ? "數字人廣場" : "数字人广场")
+            ? (isHant ? "分身廣場" : "分身广场")
             : (isHant ? "智能匹配" : "智能匹配");
     if (profile.type === "celebrity") {
       return {
@@ -1949,13 +1949,13 @@
       id: item.id,
       type: "user_twin",
       name: item.name,
-      initials: item.initials || "DT",
+      initials: item.initials && item.initials !== "DT" ? item.initials : displayInitials(item.name || "", "DT"),
       subtitle: copy("AI twin · speaks in their voice", "AI 分身 · 用本人的口吻聊天", "AI 分身 · 用本人的口吻聊天"),
       colors: item.colors || ["#6f5092", "#fcaad6"],
       opener: item.body || copy(
-        "Hi — I am a campus digital twin distilled from onboarding signals.",
-        "你好，我是从小搭画像蒸馏出来的校园数字分身。",
-        "你好，我是從小搭畫像蒸餾出來的校園數字分身。"
+        "Hey! What have you been up to lately?",
+        "嗨～最近在忙啥呀？",
+        "嗨～最近在忙啥呀？"
       ),
       userLine: "",
       followup: "",
@@ -1975,13 +1975,13 @@
       <div class="darlink-profile-dialog">
         <button type="button" class="darlink-profile-close" data-action="close-plaza-twin-modal" data-darlink-local-control="true" aria-label="${copy("Close", "关闭", "關閉")}">${materialIconSvg("close")}</button>
         <div class="darlink-profile-head">
-          <span>${copy("Campus digital twin", "校园数字人名片", "校園數字人名片")}</span>
+          <span>${copy("Campus digital twin", "校园分身名片", "校園分身名片")}</span>
           <h2>${escapeHtml(twinDisplayName(card.twinName || card.name || ""))}</h2>
           <p>${escapeHtml(metaBits.join(" · ") || card.body || "")}</p>
         </div>
         <div class="darlink-profile-card-rail">
           ${cards.map((item, index) => `<article class="darlink-profile-card">
-            <span>${copy(`Signal ${index + 1}`, `信号 ${index + 1}`, `信號 ${index + 1}`)}</span>
+            <span>${copy(`Signal ${index + 1}`, `画像卡 ${index + 1}`, `畫像卡 ${index + 1}`)}</span>
             <h3>${escapeHtml(item.title || "")}</h3>
             <p>${escapeHtml(item.body || "")}</p>
             <div>${(item.tags || []).slice(0, 4).map((tag) => `<em>${escapeHtml(tag)}</em>`).join("")}</div>
@@ -1991,7 +1991,7 @@
           ${copy("Let our twins talk first", "让分身先聊聊", "讓分身先聊聊")}
         </button>
         <button type="button" class="darlink-refine-btn" data-action="chat-plaza-twin" data-profile-id="${escapeHtml(card.profile_id || "")}" data-darlink-local-control="true">
-          ${copy("Chat with this twin", "和 Ta 的数字人聊天", "和 Ta 的數字人聊天")}
+          ${copy("Chat with this twin", "和 Ta 的分身聊天", "和 Ta 的分身聊天")}
           ${materialIconSvg("chat_bubble")}
         </button>
       </div>
@@ -2068,7 +2068,7 @@
     const res = await postJSON("/api/icebreaker", { user_token: token, target_profile_id: profileId, lang: lang() });
     if (!res || !res.ok) {
       const msg = res && res.reason === "profile_not_ready"
-        ? copy("Create your twin first.", "先完成你的数字人，再来破冰。", "先完成你的數字人，再來破冰。")
+        ? copy("Create your twin first.", "先完成你的分身，再来破冰。", "先完成你的分身，再來破冰。")
         : copy("The twins are shy right now. Try again in a moment.", "两个分身有点害羞，稍后再试试。", "兩個分身有點害羞，稍後再試試。");
       chat.innerHTML = `<p>${msg}</p>`;
       return;
@@ -2738,8 +2738,8 @@
     if (!details) {
       return copy(
         `Xiaoda: I am reading your first-step answers now. Tell me what feels most important for your digital human.`,
-        "小搭：我正在读取你第一步的基础信息。你可以告诉我，最希望自己的数字人保留哪种真实气质。",
-        "小搭：我正在讀取你第一步的基礎資訊。你可以告訴我，最希望自己的數字人保留哪種真實氣質。"
+        "小搭：我正在读取你第一步的基础信息。你可以告诉我，最希望自己的分身保留哪种真实气质。",
+        "小搭：我正在讀取你第一步的基礎資訊。你可以告訴我，最希望自己的分身保留哪種真實氣質。"
       );
     }
     return copy(
@@ -3017,7 +3017,7 @@
   function chatTitle(phase) {
     const t = tr();
     if (phase === 1) return { step: t.step1, h: t.step1.replace(/^.*·\s*/, ""), caption: t.formCaption || copy("Fill in your basics once.", "一次性填写基础信息。", "一次性填寫基礎資訊。") };
-    if (phase === 2) return { step: t.step2, h: t.step2.replace(/^.*·\s*/, ""), caption: lang() === "en" ? "Your phrasing, humor, boundaries, and comfort style shape your digital human." : lang() === "zhHant" ? "你的語氣、幽默、邊界與安慰方式會塑造專屬數字人。" : "你的语气、幽默、边界与安慰方式会塑造专属数字人。" };
+    if (phase === 2) return { step: t.step2, h: t.step2.replace(/^.*·\s*/, ""), caption: lang() === "en" ? "Your phrasing, humor, boundaries, and comfort style shape your digital human." : lang() === "zhHant" ? "你的語氣、幽默、邊界與安慰方式會塑造專屬分身。" : "你的语气、幽默、边界与安慰方式会塑造专属分身。" };
     const path = resolveStep3Path();
     if (path === "study") {
       return {
@@ -3149,12 +3149,29 @@
     </label>`;
   }
 
+  function schoolFromEmail(email) {
+    const domain = String(email || "").split("@")[1]?.toLowerCase() || "";
+    const map = [
+      ["pku.edu.cn", "北京大学"], ["tsinghua.edu.cn", "清华大学"], ["ruc.edu.cn", "中国人民大学"], ["bnu.edu.cn", "北京师范大学"],
+      ["buaa.edu.cn", "北京航空航天大学"], ["bit.edu.cn", "北京理工大学"], ["fudan.edu.cn", "复旦大学"], ["sjtu.edu.cn", "上海交通大学"],
+      ["tongji.edu.cn", "同济大学"], ["ecnu.edu.cn", "华东师范大学"], ["zju.edu.cn", "浙江大学"], ["nju.edu.cn", "南京大学"],
+      ["ustc.edu.cn", "中国科学技术大学"], ["whu.edu.cn", "武汉大学"], ["hust.edu.cn", "华中科技大学"], ["sysu.edu.cn", "中山大学"],
+      ["xjtu.edu.cn", "西安交通大学"], ["hit.edu.cn", "哈尔滨工业大学"], ["nankai.edu.cn", "南开大学"], ["tju.edu.cn", "天津大学"],
+      ["scu.edu.cn", "四川大学"], ["sdu.edu.cn", "山东大学"], ["xmu.edu.cn", "厦门大学"], ["seu.edu.cn", "东南大学"],
+      ["hku.hk", "香港大学"], ["cuhk.edu.hk", "香港中文大学"], ["ust.hk", "香港科技大学"], ["polyu.edu.hk", "香港理工大学"],
+      ["connect.polyu.hk", "香港理工大学"], ["cityu.edu.hk", "香港城市大学"], ["hkbu.edu.hk", "香港浸会大学"], ["ln.edu.hk", "岭南大学"],
+    ];
+    const hit = map.find(([suffix]) => domain === suffix || domain.endsWith(`.${suffix}`));
+    return hit ? hit[1] : "";
+  }
+
   function enhanceStep1Questionnaire(doc, api) {
     injectStyle(doc, sharedCss() + onboardingCss() + step1QuestionnaireCss());
     const t = tr();
     const saved = read(STORAGE.questionnaire, {}) || {};
     const authEmail = currentUserEmail();
     if (authEmail && !saved.email) saved.email = authEmail;
+    if (!saved.school) saved.school = schoolFromEmail(authEmail);
     doc.body.className = "darlink-onboarding-body darlink-step1-form-body";
     doc.body.innerHTML = `
       ${onboardingBackdrop()}
@@ -3197,6 +3214,22 @@
     form.addEventListener("change", (event) => {
       if (event.target.name === "goal") syncRomanceFields();
     });
+    const saveStep1Draft = () => {
+      const draft = { ...(read(STORAGE.questionnaire, {}) || {}) };
+      step1FormFields().forEach((field) => {
+        if (field.type === "choice") {
+          const picked = form.querySelector(`input[name="${field.id}"]:checked`);
+          if (picked) draft[field.id] = picked.value;
+        } else if (field.type === "multi") {
+          draft[field.id] = Array.from(form.querySelectorAll(`input[name="${field.id}"]:checked`)).map((node) => node.value).join("、");
+        } else if (form.elements[field.id] && "value" in form.elements[field.id]) {
+          draft[field.id] = form.elements[field.id].value || "";
+        }
+      });
+      write(STORAGE.questionnaire, draft);
+    };
+    form.addEventListener("input", saveStep1Draft);
+    form.addEventListener("change", saveStep1Draft);
     syncRomanceFields();
     doc.querySelector("[data-action='previous']")?.addEventListener("click", () => api.navigate(api.page.login, { immediate: true, fromBack: true }));
     form.addEventListener("submit", async (event) => {
@@ -3434,7 +3467,9 @@
         quick.innerHTML = "";
       }
       if (skipButton) skipButton.hidden = !current || state.complete || !current.optional;
-      nextButton.disabled = !state.complete;
+      const STEP3_ENOUGH = 6;
+      const canGenerateEarly = phase === 3 && !state.complete && questions.length > STEP3_ENOUGH && state.index >= STEP3_ENOUGH;
+      nextButton.disabled = !(state.complete || canGenerateEarly);
       let nextHint = doc.querySelector("#darlinkNextHint");
       if (!nextHint) {
         nextHint = doc.createElement("span");
@@ -3443,7 +3478,10 @@
         nextButton.before(nextHint);
       }
       const questionsLeft = Math.max(0, questions.length - state.index);
-      nextHint.textContent = state.complete || !questionsLeft ? "" : copy(`${questionsLeft} to go`, `还差 ${questionsLeft} 题`, `還差 ${questionsLeft} 題`);
+      nextHint.textContent = state.complete || !questionsLeft ? ""
+        : canGenerateEarly ? copy(`Ready — ${questionsLeft} more make it more like you`, `可以生成了，再聊 ${questionsLeft} 题会更像你`, `可以生成了，再聊 ${questionsLeft} 題會更像你`)
+          : phase === 3 && questions.length > STEP3_ENOUGH ? copy(`${STEP3_ENOUGH - state.index} more to unlock`, `再聊 ${STEP3_ENOUGH - state.index} 题就能生成`, `再聊 ${STEP3_ENOUGH - state.index} 題就能生成`)
+            : copy(`${questionsLeft} to go`, `还差 ${questionsLeft} 题`, `還差 ${questionsLeft} 題`);
       previousButton.disabled = (phase === 1 && state.index === 0) || sending;
       updateComposer();
     };
@@ -3577,7 +3615,11 @@
           answer: value,
           current_question: question ? questionLabel(question) : copy("Optional follow-up", "补充信息", "補充資訊"),
           next_question: nextQuestion,
-          known_answers: state.answers,
+          known_answers: phase === 1 ? state.answers : {
+            ...Object.fromEntries(Object.entries(read(STORAGE.questionnaire, {}) || {}).filter(([k]) => k !== "email")),
+            ...((read(STORAGE.persona, {}) || {}).answers || {}),
+            ...state.answers,
+          },
           recent_messages: state.messages
             .filter((m) => m.from === "user" || m.from === "xiaoda")
             .slice(-6)
@@ -3650,7 +3692,7 @@
                 : (lang() === "en" ? "This step is complete. Continue when you are ready." : lang() === "zhHant" ? "這一步已完成，準備好就可以繼續。" : "这一步已完成，准备好就可以继续。")
             );
           }
-        } else {
+        } else if (state.complete) {
           setStepStatus(
             "success",
             copy(
@@ -4185,7 +4227,7 @@
     if (!item) return null;
     const meta = item.type === "celebrity"
       ? (item.unlocked ? copy("Unlocked icon", "人物盲盒已解锁", "人物盲盒已解鎖") : (item.title || copy("Mystery icon", "人物盲盒", "人物盲盒")))
-      : (item.title || copy("Campus digital human", "校园数字人", "校園數字人"));
+      : (item.title || copy("Campus digital human", "校园分身", "校園分身"));
     return { id: item.id, type: item.type, name: item.name, meta };
   }
 
@@ -4223,8 +4265,8 @@
       return {
         id: row.id,
         type: row.type,
-        name: fresh?.name || row.name || copy("Digital human", "数字人", "數字人"),
-        meta: fresh?.meta || row.meta || copy("Campus digital human", "校园数字人", "校園數字人"),
+        name: fresh?.name || row.name || copy("Digital human", "分身", "分身"),
+        meta: fresh?.meta || row.meta || copy("Campus digital human", "校园分身", "校園分身"),
         score: String(row.count || 0),
         rankLabel: rankLabels[index] || String(index + 1),
       };
@@ -4235,8 +4277,8 @@
     if (!items.length) {
       return `<div class="darlink-ranking-empty">${copy(
         "Click digital humans in the plaza. The top 3 by clicks become champion, runner-up, and third place.",
-        "点击广场里的数字人即可计票，点击最多的 3 位自动成为冠亚季军。",
-        "點擊廣場裡的數字人即可計票，點擊最多的 3 位自動成為冠亞季軍。"
+        "点击广场里的分身即可计票，点击最多的 3 位自动成为冠亚季军。",
+        "點擊廣場裡的分身即可計票，點擊最多的 3 位自動成為冠亞季軍。"
       )}</div>`;
     }
     return items.map((item, index) => {
@@ -4335,7 +4377,7 @@
       const items = plazaItemsForFilter(filter);
       list.innerHTML = items.length
         ? items.map(renderPlazaCard).join("")
-        : `<div class="darlink-plaza-empty">${copy("No digital humans in this category yet.", "这个分类下还没有数字人。", "這個分類下還沒有數字人。")}</div>`;
+        : `<div class="darlink-plaza-empty">${copy("No digital humans in this category yet.", "这个分类下还没有分身。", "這個分類下還沒有分身。")}</div>`;
     };
     filters.addEventListener("click", (event) => {
       const button = event.target.closest("[data-filter]");
@@ -4393,6 +4435,9 @@
 
   function profileModalMarkup(cards = []) {
     if (!cards.length || read(STORAGE.profileDismissed, false)) return "";
+    const createdRaw = (read(STORAGE.profile, {}) || {}).createdAt;
+    const createdAt = typeof createdRaw === "number" ? createdRaw : Date.parse(createdRaw || "");
+    if (createdAt && Date.now() - createdAt > 30 * 60 * 1000) return "";
     const t = tr();
     return `<section class="darlink-profile-modal" role="dialog" aria-modal="true" aria-label="${t.modalTitle}">
       <div class="darlink-profile-dialog">
@@ -4404,7 +4449,7 @@
         </div>
         <div class="darlink-profile-card-rail">
           ${cards.map((card, index) => `<article class="darlink-profile-card">
-            <span>${copy(`Signal ${index + 1}`, `信号 ${index + 1}`, `信號 ${index + 1}`)}</span>
+            <span>${copy(`Signal ${index + 1}`, `画像卡 ${index + 1}`, `畫像卡 ${index + 1}`)}</span>
             <h3>${escapeHtml(card.title || copy("Profile signal", "画像信号", "畫像信號"))}</h3>
             <p>${escapeHtml(card.body || "")}</p>
             <div>${(card.tags || []).slice(0, 4).map((tag) => `<em>${escapeHtml(tag)}</em>`).join("")}</div>
@@ -4660,8 +4705,8 @@
         <section class="darlink-home-hero">
           <div>
             <span>${copy("Discovery", "发现", "發現")}</span>
-            <h1>${copy("Explore living digital humans around you.", "探索你身边正在生长的数字人。", "探索你身邊正在生長的數字人。")}</h1>
-            <p>${copy("The plaza now gathers study partners, social companions, deep-romance twins, and hidden icon mentors in one stable space.", "数字人广场现在统一承载学习搭子、社交搭子、深度恋爱和隐藏款人物数字人。", "數字人廣場現在統一承載學習搭子、社交搭子、深度戀愛和隱藏款人物數字人。")}</p>
+            <h1>${copy("Explore living digital humans around you.", "探索你身边正在生长的分身。", "探索你身邊正在生長的分身。")}</h1>
+            <p>${copy("The plaza now gathers study partners, social companions, deep-romance twins, and hidden icon mentors in one stable space.", "分身广场现在统一承载学习搭子、社交搭子、深度恋爱和隐藏款人物数字人。", "分身廣場現在統一承載學習搭子、社交搭子、深度戀愛和隱藏款人物數字人。")}</p>
           </div>
         </section>
         <section class="darlink-home-ranking">
@@ -4676,12 +4721,12 @@
           <section class="darlink-home-plaza">
             <div class="darlink-section-head">
               <div>
-                <span>${copy("Digital Human Plaza", "数字人广场", "數字人廣場")}</span>
-                <h2>${copy("All digital humans live here.", "所有数字人都在这里。", "所有數字人都在這裡。")}</h2>
+                <span>${copy("Digital Human Plaza", "分身广场", "分身廣場")}</span>
+                <h2>${copy("All digital humans live here.", "所有分身都在这里。", "所有分身都在這裡。")}</h2>
               </div>
               <div class="darlink-plaza-tools">
-                <button type="button" class="darlink-plaza-refresh" data-action="refresh-plaza" data-darlink-local-control="true" aria-label="${copy("Refresh plaza", "刷新数字人广场", "刷新數字人廣場")}">${materialIconSvg("refresh")}</button>
-                <div class="darlink-plaza-filters" aria-label="${copy("Digital human filters", "数字人标签筛选", "數字人標籤篩選")}">
+                <button type="button" class="darlink-plaza-refresh" data-action="refresh-plaza" data-darlink-local-control="true" aria-label="${copy("Refresh plaza", "刷新分身广场", "刷新分身廣場")}">${materialIconSvg("refresh")}</button>
+                <div class="darlink-plaza-filters" aria-label="${copy("Digital human filters", "分身标签筛选", "分身標籤篩選")}">
                   ${["all", "study", "social", "romance", "celebrity"].map((key) => `<button type="button" class="${key === "all" ? "is-active" : ""}" data-filter="${key}" data-darlink-local-control="true">${categoryLabel(key)}</button>`).join("")}
                 </div>
               </div>
@@ -4692,7 +4737,7 @@
           </section>
           <aside class="darlink-my-twin">
             <div class="darlink-my-twin-orb">${icon("auto_awesome")}</div>
-            <span>${copy("Digital human alias", "数字人代号", "數字人代號")}</span>
+            <span>${copy("Digital human alias", "分身代号", "分身代號")}</span>
             <h2>${escapeHtml(twinName)}</h2>
             <div class="darlink-my-profile-tags">${sidebar.tagsMarkup}</div>
             <div class="darlink-my-path-stack">${sidebar.sectionsMarkup}</div>
@@ -4705,7 +4750,7 @@
               ${materialIconSvg("arrow_forward")}
             </button>
             <button type="button" class="darlink-refine-btn" data-darlink-flow-target="${api.page.profile}">
-              ${copy("Strengthen my digital human", "加强完善我的数字人", "加強完善我的數字人")}
+              ${copy("Strengthen my digital human", "加强完善我的分身", "加強完善我的分身")}
               ${materialIconSvg("arrow_forward")}
             </button>
           </aside>
@@ -4724,7 +4769,7 @@
 
   function enhanceDigitalPlaza(doc) {
     const t = tr();
-    const sidePanel = [...doc.querySelectorAll(".md\\:col-span-4.flex.flex-col.gap-8")].find((node) => node.textContent.includes("Campus Pulse") || node.textContent.includes("数字人广场") || node.textContent.includes("數字人廣場"));
+    const sidePanel = [...doc.querySelectorAll(".md\\:col-span-4.flex.flex-col.gap-8")].find((node) => node.textContent.includes("Campus Pulse") || node.textContent.includes("分身广场") || node.textContent.includes("分身廣場"));
     if (!sidePanel || sidePanel.dataset.digitalPlaza) return;
     sidePanel.dataset.digitalPlaza = "true";
     sidePanel.innerHTML = `
@@ -4952,7 +4997,7 @@
           <header>
             <div>
               <strong>${escapeHtml(twinName)}</strong>
-              <p>${copy("Chat with your own digital human — the more you talk, the more it becomes you.", "和你自己的数字人对话，越聊越像你。", "和你自己的數字人對話，越聊越像你。")}</p>
+              <p>${copy("Chat with your own digital human — the more you talk, the more it becomes you.", "和你自己的分身对话，越聊越像你。", "和你自己的分身對話，越聊越像你。")}</p>
             </div>
             <label class="darlink-mood-control" data-darlink-local-control="true">
               <span>${copy("Status", "状态", "狀態")}</span>
@@ -4969,7 +5014,7 @@
             <div class="darlink-free-message ai">${copy("Hi — talk to me like you normally would. If I don't sound like you, just say so and I'll adjust.", "嗨，就像平时跟自己聊天一样——哪不像你就直接说，我会改。", "嗨，就像平時跟自己聊天一樣——哪不像你就直接說，我會改。")}</div>
           </div>
           <form class="darlink-avatar-input" id="darlinkAvatarForm">
-            <input id="darlinkAvatarText" autocomplete="off" placeholder="${copy("Say something to your digital human...", "和你的数字人说点什么...", "和你的數字人說點什麼...")}">
+            <input id="darlinkAvatarText" autocomplete="off" placeholder="${copy("Say something to your digital human...", "和你的分身说点什么...", "和你的分身說點什麼...")}">
             <button type="submit" data-darlink-local-control="true" aria-label="${copy("Send", "发送", "發送")}">${materialIconSvg("send")}</button>
           </form>
         </section>
@@ -5043,7 +5088,7 @@
         return;
       }
       if (res.reason === "auth_required") {
-        appendAi(copy("Please log in first to chat with your digital human.", "请先登录，再和你的数字人对话。", "請先登入，再和你的數字人對話。"));
+        appendAi(copy("Please log in first to chat with your digital human.", "请先登录，再和你的分身对话。", "請先登入，再和你的分身對話。"));
       } else if (res.reason === "not_distilled_yet") {
         appendAi(res.message || copy("I need to know you a bit more first. Finish the questionnaire and chat with a few AI figures, then come back.", "我还需要更了解你一点。先完成问卷、多和几个AI人物聊聊，再回来找我吧。", "我還需要更了解你一點。先完成問卷、多和幾個AI人物聊聊，再回來找我吧。"));
       } else {
@@ -5124,12 +5169,12 @@
         <section class="darlink-home-plaza">
           <div class="darlink-section-head">
             <div>
-              <span>${copy("Digital Human Plaza", "数字人广场", "數字人廣場")}</span>
-              <h2>${copy("A stable scroll space for every digital human.", "为所有数字人准备的稳定下滑空间。", "為所有數字人準備的穩定下滑空間。")}</h2>
+              <span>${copy("Digital Human Plaza", "分身广场", "分身廣場")}</span>
+              <h2>${copy("A stable scroll space for every digital human.", "为所有分身准备的稳定下滑空间。", "為所有分身準備的穩定下滑空間。")}</h2>
             </div>
             <div class="darlink-plaza-tools">
-              <button type="button" class="darlink-plaza-refresh" data-action="refresh-plaza" data-darlink-local-control="true" aria-label="${copy("Refresh plaza", "刷新数字人广场", "刷新數字人廣場")}">${materialIconSvg("refresh")}</button>
-              <div class="darlink-plaza-filters" aria-label="${copy("Digital human filters", "数字人标签筛选", "數字人標籤篩選")}">
+              <button type="button" class="darlink-plaza-refresh" data-action="refresh-plaza" data-darlink-local-control="true" aria-label="${copy("Refresh plaza", "刷新分身广场", "刷新分身廣場")}">${materialIconSvg("refresh")}</button>
+              <div class="darlink-plaza-filters" aria-label="${copy("Digital human filters", "分身标签筛选", "分身標籤篩選")}">
                 ${["all", "study", "social", "romance", "celebrity"].map((key) => `<button type="button" class="${key === "all" ? "is-active" : ""}" data-filter="${key}" data-darlink-local-control="true">${categoryLabel(key)}</button>`).join("")}
               </div>
             </div>
@@ -5150,7 +5195,7 @@
       const items = plazaItemsForFilter(filter);
       list.innerHTML = items.length
         ? items.map(renderPlazaCard).join("")
-        : `<div class="darlink-plaza-empty">${copy("No digital humans in this category yet.", "这个分类下还没有数字人。", "這個分類下還沒有數字人。")}</div>`;
+        : `<div class="darlink-plaza-empty">${copy("No digital humans in this category yet.", "这个分类下还没有分身。", "這個分類下還沒有分身。")}</div>`;
     });
   }
 
@@ -5206,6 +5251,10 @@
       const n = reason.split(":")[1] || "";
       return { icon: "join_inner", title: copy("Good debate partner", "能聊出火花", "能聊出火花"), desc: copy(`You disagree on ${n} topics — plenty to talk about.`, `你们在 ${n} 个话题上看法不同，有的聊。`, `你們在 ${n} 個話題上看法不同，有的聊。`) };
     }
+    if (reason && reason.indexOf("shared_tags:") === 0) {
+      const tags = reason.split(":")[1] || "";
+      return { icon: "interests", title: copy("Shared interests", "共同兴趣", "共同興趣"), desc: copy(`You both care about ${tags}.`, `你们都关注「${tags}」。`, `你們都關注「${tags}」。`) };
+    }
     if (reason === "shared_interests") {
       return { icon: "interests", title: copy("Shared interests", "共同兴趣", "共同興趣"), desc: copy("You both flagged overlapping interests and tags.", "你们标注了重叠的兴趣与标签。", "你們標注了重疊的興趣與標籤。") };
     }
@@ -5230,7 +5279,9 @@
   function buildMatchInsights(match) {
     const cards = (match.reasons || []).map(matchReasonInsight).filter(Boolean);
     if (!cards.length) {
-      cards.push({ icon: "hub", title: copy("Semantic affinity", "语义相近", "語義相近"), desc: copy("Your digital-twin profiles are semantically close.", "你们的数字分身画像在语义上相近。", "你們的數字分身畫像在語義上相近。") });
+      cards.push(Number(match.score || 0) >= 40
+        ? { icon: "hub", title: copy("Similar profiles", "画像相近", "畫像相近"), desc: copy("Your profiles read alike overall.", "你们的整体画像比较接近。", "你們的整體畫像比較接近。") }
+        : { icon: "hub", title: copy("Not much overlap yet", "交集还不多", "交集還不多"), desc: copy("Few shared tags so far — let your twins chat and see.", "目前共同标签不多，可以先让分身聊聊看。", "目前共同標籤不多，可以先讓分身聊聊看。") });
     }
     return cards.slice(0, 3).map((c) => `<div class="darlink-match-insight">
       <div class="darlink-insight-ic"><span class="material-symbols-outlined text-[20px]" data-icon="${c.icon}">${c.icon}</span></div>
@@ -5272,7 +5323,7 @@
     return {
       name,
       twinName,
-      title: firstCard.title || twinName || copy("Digital twin profile", "数字分身画像", "數字分身畫像"),
+      title: firstCard.title || twinName || copy("Digital twin profile", "分身画像", "分身畫像"),
       body: firstCard.body || copy("Your profile is ready for resonance matching.", "你的画像已准备好参与共振匹配。", "你的畫像已準備好參與共振匹配。"),
       tags,
       school: questionnaire.school || "",
@@ -5322,7 +5373,7 @@
 
     const state = { matches: [], selected: -1, mode: "similar", self: selfSummaryFromProfile(null), loading: true, error: "" };
 
-    const matchName = (m) => normalize(m?.card?.name) || copy("Campus Twin", "校园数字人", "校園數字人");
+    const matchName = (m) => normalize(m?.card?.name) || copy("Campus Twin", "校园分身", "校園分身");
 
     const renderSelfSidebar = () => {
       const self = state.self || selfSummaryFromProfile(null);
@@ -5350,7 +5401,7 @@
         <h2 class="font-headline-md text-headline-lg text-on-surface mb-1" style="text-align:center">${escapeHtml(self.name)}</h2>
         <p class="font-label-sm text-label-sm text-on-surface-variant mb-4 flex items-center gap-1" style="justify-content:center;text-align:center">
           <span class="material-symbols-outlined text-[14px]" data-icon="person">person</span>
-          <span>${escapeHtml(campusLine || copy("Your digital twin", "你的数字分身", "你的數字分身"))}</span>
+          <span>${escapeHtml(campusLine || copy("Your digital twin", "你的分身", "你的分身"))}</span>
         </p>
         <p class="darlink-match-status">${escapeHtml(statusText)}</p>
         <div class="darlink-self-summary">
@@ -5374,12 +5425,12 @@
       }
       const m = state.matches[state.selected];
       if (!m) {
-        sidebarCard.innerHTML = `<div class="darlink-match-empty">${escapeHtml(copy("No resonant matches yet. Finish your digital twin onboarding, then refresh.", "还没有共振的匹配。完成你的数字分身引导后点刷新。", "還沒有共振的匹配。完成你的數字分身引導後點刷新。"))}<div style="margin-top:14px"><button type="button" data-darlink-local-control="true" data-match-refresh="true" class="darlink-refine-btn">${copy("Refresh", "刷新", "刷新")} <span class="material-symbols-outlined" data-icon="refresh">refresh</span></button></div></div>`;
+        sidebarCard.innerHTML = `<div class="darlink-match-empty">${escapeHtml(copy("No resonant matches yet. Finish your digital twin onboarding, then refresh.", "还没有共振的匹配。完成你的分身引导后点刷新。", "還沒有共振的匹配。完成你的分身引導後點刷新。"))}<div style="margin-top:14px"><button type="button" data-darlink-local-control="true" data-match-refresh="true" class="darlink-refine-btn">${copy("Refresh", "刷新", "刷新")} <span class="material-symbols-outlined" data-icon="refresh">refresh</span></button></div></div>`;
         bindSidebar();
         return;
       }
       const colors = m.card.colors || ["#6f5092", "#fcaad6"];
-      const locationText = m.school || (m.card.tags || []).slice(0, 2).join(" · ") || copy("Campus digital twin", "校园数字人", "校園數字人");
+      const locationText = m.school || (m.card.tags || []).slice(0, 2).join(" · ") || copy("Campus digital twin", "校园分身", "校園分身");
       sidebarCard.innerHTML = `
         <div class="darlink-match-portrait" style="--from:${colors[0]};--to:${colors[1]}">
           <img alt="${escapeHtml(matchName(m))}" src="${escapeHtml(profileAvatarSrc(m.card, matchName(m)))}">
@@ -5731,7 +5782,7 @@
     if (resonateBtn) resonateBtn.textContent = copy("Resonate", "发布", "發布");
     doc.querySelectorAll("main button").forEach((btn) => {
       const text = (btn.textContent || "").trim();
-      if (/Suggest AI Topic/i.test(text)) btn.innerHTML = `${materialIconSvg("auto_awesome")} ${copy("Twin post", "数字人发帖", "數字人發帖")}`;
+      if (/Suggest AI Topic/i.test(text)) btn.innerHTML = `${materialIconSvg("auto_awesome")} ${copy("Twin post", "分身发帖", "分身發帖")}`;
     });
   }
 
@@ -6094,6 +6145,8 @@
       .dlc-form label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin:10px 0 6px}
       .dlc-form input,.dlc-form textarea,.dlc-form select{width:100%;border:0;border-radius:12px;background:var(--fill);padding:11px 12px;font:inherit;font-size:15px;outline:none;box-sizing:border-box}
       .dlc-form textarea{min-height:96px;resize:vertical}
+      .dlc-form input[type=file]{padding:8px;font-size:13px;color:var(--ink2)}
+      .dlc-form input[type=file]::file-selector-button{border:0;border-radius:999px;padding:7px 14px;margin-right:10px;background:#fff;color:var(--ink);font-weight:650;box-shadow:0 0 0 .5px var(--line);cursor:pointer}
       .dlc-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;border-radius:12px;background:rgba(118,118,128,.1)}
       .dlc-seg button{border:0;border-radius:9px;padding:8px 4px;background:transparent;font-size:13px;font-weight:650;color:var(--ink2);cursor:pointer}
       .dlc-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -6261,7 +6314,7 @@
         ${p.tags && p.tags.length ? `<div class="dlc-taglist">${p.tags.map((t) => `<span>#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
         <div class="dlc-actions"><button type="button" data-act="like" class="${p.liked ? "on" : ""}">${p.liked ? "♥" : "♡"} ${p.like_count || 0}</button>
           <button type="button" data-act="save" class="${p.bookmarked ? "on" : ""}">${p.bookmarked ? "★" : "☆"} ${p.bookmark_count || 0}</button>
-          <span>💬 ${p.comment_count || 0}</span>${p.own ? `<button type="button" class="dlc-del" data-act="delete">${copy("Delete", "删除", "刪除")}</button>` : ""}</div>
+          <span data-ccount>💬 ${p.comment_count || 0}</span>${p.own ? `<button type="button" class="dlc-del" data-act="delete">${copy("Delete", "删除", "刪除")}</button>` : ""}</div>
         <div class="dlc-comments"><div class="dlc-hint">${copy("Loading comments…", "正在加载评论…", "正在載入評論…")}</div></div>
         <div class="dlc-reply"><textarea maxlength="300" placeholder="${copy("Say something nice", "说点什么…", "說點什麼…")}"></textarea>
           <button type="button" data-act="twin">✨ ${copy("Twin drafts", "分身帮我想", "分身幫我想")}</button><button type="button" class="send" data-act="send">${copy("Send", "发送", "發送")}</button></div>`);
@@ -6317,7 +6370,13 @@
           ev.target.disabled = true;
           const res = await postJSON(`/api/community/posts/${id}/comments`, { user_token: token, body: text });
           ev.target.disabled = false;
-          if (res && res.ok) { box.value = ""; p.comment_count = (p.comment_count || 0) + 1; loadComments(); }
+          if (res && res.ok) {
+            box.value = "";
+            p.comment_count = res.comment_count || (p.comment_count || 0) + 1;
+            const cc = node.querySelector("[data-ccount]");
+            if (cc) cc.textContent = `💬 ${p.comment_count}`;
+            loadComments();
+          }
         }
       });
     };
@@ -6605,12 +6664,12 @@
     const communityCommentHtml = (comment) => {
       const author = comment.author || {};
       const avatar = String(author.avatar || "").trim();
-      const authorName = author.name || copy("Campus twin", "校园孪生", "校園孿生");
+      const authorName = author.name || copy("Campus twin", "校园分身", "校園分身");
       const label = String(avatar || authorName || "DT").trim().slice(0, 2).toUpperCase();
       const badge = author.badge ? `<span class="darlink-community-comment-badge">${escapeHtml(author.badge)}</span>` : "";
       const mention = communityMentionText(authorName);
       const replyTo = comment.reply_to || null;
-      const replyTarget = replyTo ? `<span class="darlink-community-comment-reply-word">${escapeHtml(copy("replied to", "回复", "回覆"))}</span><span class="darlink-community-reply-target">${escapeHtml(replyTo.author_name || copy("Campus twin", "校园孪生", "校園孿生"))}</span>` : "";
+      const replyTarget = replyTo ? `<span class="darlink-community-comment-reply-word">${escapeHtml(copy("replied to", "回复", "回覆"))}</span><span class="darlink-community-reply-target">${escapeHtml(replyTo.author_name || copy("Campus twin", "校园分身", "校園分身"))}</span>` : "";
       const replyAction = `<div class="darlink-community-comment-actions"><button type="button" class="darlink-community-comment-mention" data-action="community-reply-comment" data-mention="${escapeHtml(mention)}" data-reply-to-comment-id="${escapeHtml(comment.id || "")}" data-reply-to-name="${escapeHtml(authorName)}">${materialIconSvg("alternate_email")} ${escapeHtml(copy("Reply", "回复", "回覆"))}</button></div>`;
       return `<article class="darlink-community-comment">
         <span class="darlink-community-comment-avatar">${isCommunityAvatarImage(avatar) ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(authorName || "Avatar")}">` : escapeHtml(label || "DT")}</span>
@@ -6639,7 +6698,7 @@
           <div class="flex gap-3 items-center">
             ${communityAvatar(author)}
             <div>
-              <h3 class="font-headline-md text-headline-md text-on-background text-[18px]">${escapeHtml(author.name || copy("Campus twin", "校园孪生", "校園孿生"))}${badge}</h3>
+              <h3 class="font-headline-md text-headline-md text-on-background text-[18px]">${escapeHtml(author.name || copy("Campus twin", "校园分身", "校園分身"))}${badge}</h3>
               <span class="font-label-sm text-label-sm text-on-surface-variant">${escapeHtml(communityTimeLabel(post.created_at))}${author.title ? ` • ${escapeHtml(author.title)}` : ""}</span>
             </div>
           </div>
@@ -6659,7 +6718,7 @@
           <form class="darlink-community-comment-form" data-comment-form>
             <span class="darlink-community-reply-chip" data-reply-chip hidden><span data-reply-chip-name></span><button type="button" data-action="community-clear-reply" aria-label="${escapeHtml(copy("Cancel reply", "取消回复", "取消回覆"))}">${materialIconSvg("close")}</button></span>
             <input name="body" maxlength="600" placeholder="${escapeHtml(copy("Write a comment", "写一条评论", "寫一條評論"))}" autocomplete="off">
-            <button type="button" class="darlink-community-twin-reply" data-action="community-twin-reply" hidden>${materialIconSvg("auto_awesome")} ${escapeHtml(copy("Twin", "数字人", "數字人"))}</button>
+            <button type="button" class="darlink-community-twin-reply" data-action="community-twin-reply" hidden>${materialIconSvg("auto_awesome")} ${escapeHtml(copy("Twin", "分身", "分身"))}</button>
             <button type="submit" aria-label="${escapeHtml(copy("Send", "发送", "發送"))}">${materialIconSvg("send")}</button>
           </form>
         </section>
@@ -6698,7 +6757,7 @@
       if (!form || !replyToCommentId) return;
       delete form.dataset.mentionName;
       form.dataset.replyToCommentId = replyToCommentId;
-      form.dataset.replyToName = replyToName || copy("Campus twin", "校园孪生", "校園孿生");
+      form.dataset.replyToName = replyToName || copy("Campus twin", "校园分身", "校園分身");
       updateCommunityReplyChip(form);
     };
 
@@ -6802,10 +6861,10 @@
     const toolRow = attachImageButton?.parentElement;
     if (toolRow) toolRow.classList.add("darlink-community-composer-tools");
     const topicButtons = composerToolButtons.filter((btn) => btn !== attachImageButton && btn !== pollButton && btn !== composerButton);
-    const twinPostButton = topicButtons.find((btn) => /twin post|数字人发帖|數字人發帖|ai 推荐|ai 推薦|suggest ai/i.test(btn.textContent || ""));
+    const twinPostButton = topicButtons.find((btn) => /twin post|分身发帖|分身發帖|ai 推荐|ai 推薦|suggest ai/i.test(btn.textContent || ""));
     if (twinPostButton) {
       twinPostButton.classList.add("darlink-community-twin-btn");
-      twinPostButton.innerHTML = `${materialIconSvg("auto_awesome")} ${copy("Twin post", "数字人发帖", "數字人發帖")}`;
+      twinPostButton.innerHTML = `${materialIconSvg("auto_awesome")} ${copy("Twin post", "分身发帖", "分身發帖")}`;
     }
     const insertCommunityDraft = (draft, button) => {
       if (!composerTextarea || !draft) return;
@@ -6830,7 +6889,7 @@
       ),
       copy(
         "If your digital twin could introduce you to one kind of person this week, who would it be? #DigitalTwin #CampusPulse",
-        "如果你的数字人这周可以帮你介绍一种人，你最想遇见谁？ #DigitalTwin #CampusPulse",
+        "如果你的分身这周可以帮你介绍一种人，你最想遇见谁？ #DigitalTwin #CampusPulse",
         "如果你的數位人這週可以幫你介紹一種人，你最想遇見誰？ #DigitalTwin #CampusPulse",
       ),
       copy(
@@ -7033,13 +7092,14 @@
       }
       incomingList.innerHTML = requests.map((req) => {
         const user = req.from_user || {};
-        const name = twinDisplayName(user.twinName || user.nickname) || copy("Campus twin", "校园孪生", "校園孿生");
+        const name = twinDisplayName(user.twinName || user.nickname) || copy("Campus twin", "校园分身", "校園分身");
         const school = user.school || copy("Campus", "校园", "校園");
         return `<article class="darlink-friend-card" data-request-id="${req.id}">
           ${friendAvatar(user)}
           <div class="darlink-friend-meta">
             <strong>${escapeHtml(name)}</strong>
             <span>${escapeHtml(school)}</span>
+            ${req.message ? `<em style="display:block;font-style:normal;font-size:12px;color:#6e6e73;margin-top:2px">${escapeHtml(req.message)}</em>` : ""}
           </div>
           <div class="darlink-friend-actions">
             <button type="button" class="accept" data-action="accept" data-darlink-local-control="true">${copy("Accept", "接受", "接受")}</button>
@@ -7052,11 +7112,11 @@
     const renderFriends = (friends) => {
       if (!friendsList) return;
       if (!friends.length) {
-        friendsList.innerHTML = `<p class="darlink-friend-empty">${copy("No friends yet. Chat with twins on the plaza and send a request.", "还没有好友。去广场和孪生聊天后发送申请吧。", "還沒有好友。去廣場和孿生聊天後發送申請吧。")}</p>`;
+        friendsList.innerHTML = `<p class="darlink-friend-empty">${copy("No friends yet. Chat with twins on the plaza and send a request.", "还没有好友。去广场和分身聊天后发送申请吧。", "還沒有好友。去廣場和分身聊天後發送申請吧。")}</p>`;
         return;
       }
       friendsList.innerHTML = friends.map((friend) => {
-        const name = twinDisplayName(friend.twinName || friend.nickname) || copy("Campus twin", "校园孪生", "校園孿生");
+        const name = twinDisplayName(friend.twinName || friend.nickname) || copy("Campus twin", "校园分身", "校園分身");
         const school = friend.school || "";
         return `<article class="darlink-friend-card">
           ${friendAvatar(friend)}
@@ -7127,7 +7187,7 @@
         const seed = composerTextarea.value.trim();
         twinPostButton.disabled = true;
         twinPostButton.classList.add("is-active");
-        if (composerStatus) composerStatus.textContent = copy("Your twin is drafting a post...", "你的数字人正在发帖...", "你的數字人正在發帖...");
+        if (composerStatus) composerStatus.textContent = copy("Your twin is drafting a post...", "你的分身正在发帖...", "你的分身正在發帖...");
         const tags = normalizeCommunityTags(seed);
         const res = await postJSON("/api/community/posts/twin", {
           user_token: token,
@@ -7139,13 +7199,13 @@
         twinPostButton.classList.remove("is-active");
         if (composerStatus) composerStatus.textContent = "";
         if (!res.ok) {
-          showFriendToast(copy("Twin post failed. Try again.", "数字人发帖失败，请稍后再试。", "數字人發帖失敗，請稍後再試。"));
+          showFriendToast(copy("Twin post failed. Try again.", "分身发帖失败，请稍后再试。", "分身發帖失敗，請稍後再試。"));
           return;
         }
         composerTextarea.value = "";
         topicButtons.forEach((btn) => btn.classList.remove("is-active"));
         resetCommunityImage();
-        showFriendToast(copy("Your twin posted to Campus Pulse.", "你的数字人已发布到社区。", "你的數字人已發布到社群。"));
+        showFriendToast(copy("Your twin posted to Campus Pulse.", "你的分身已发布到社区。", "你的分身已發布到社群。"));
         await refreshCommunityFeed();
       });
     }
@@ -7235,7 +7295,7 @@
         }, { timeoutMs: 60000 });
         button.disabled = false;
         if (!res.ok) {
-          showFriendToast(copy("Twin reply failed. Try again.", "数字人回复失败，请稍后再试。", "數字人回覆失敗，請稍後再試。"));
+          showFriendToast(copy("Twin reply failed. Try again.", "分身回复失败，请稍后再试。", "分身回覆失敗，請稍後再試。"));
           return;
         }
         if (input) input.value = "";
@@ -7245,7 +7305,7 @@
         const countNode = postNode.querySelector("[data-comment-count]");
         if (countNode) countNode.textContent = String(res.comment_count || 0);
         postNode.querySelector("[data-comments-panel]")?.classList.add("is-open");
-        showFriendToast(copy("Your twin replied.", "你的数字人已回复。", "你的數字人已回覆。"));
+        showFriendToast(copy("Your twin replied.", "你的分身已回复。", "你的分身已回覆。"));
         return;
       }
       if (action === "community-mention-ai" || action === "community-reply-comment") {
@@ -7253,7 +7313,7 @@
         const isReply = action === "community-reply-comment";
         const mention = button.getAttribute(isReply ? "data-mention" : "data-ai-mention") || button.getAttribute("data-ai-mention") || "@AI";
         const replyToCommentId = isReply ? button.getAttribute("data-reply-to-comment-id") || "" : "";
-        const replyToName = button.getAttribute("data-reply-to-name") || mention.replace(/^@+/, "") || copy("Campus twin", "校园孪生", "校園孿生");
+        const replyToName = button.getAttribute("data-reply-to-name") || mention.replace(/^@+/, "") || copy("Campus twin", "校园分身", "校園分身");
         const panelNode = postNode.querySelector("[data-comments-panel]");
         panelNode?.classList.add("is-open");
         const form = postNode.querySelector("[data-comment-form]");
@@ -7397,7 +7457,7 @@
 
   function pathProfileFieldLabel(field) {
     const labels = {
-      twinName: () => copy("Twin name", "数字人名称", "數字人名稱"),
+      twinName: () => copy("Twin name", "分身名称", "分身名稱"),
       title: () => copy("Title", "标题", "標題"),
       body: () => copy("Description", "描述", "描述"),
       tags: () => copy("Tags", "标签", "標籤"),
@@ -7515,14 +7575,14 @@
       if (editing && pathKey) {
         const tagsText = (card.tags || []).slice(0, 4).join("、");
         return `<article class="darlink-profile-card darlink-profile-page-card is-path-editable">
-          <span>${copy(`Signal ${index + 1}`, `信号 ${index + 1}`, `信號 ${index + 1}`)}</span>
+          <span>${copy(`Signal ${index + 1}`, `画像卡 ${index + 1}`, `畫像卡 ${index + 1}`)}</span>
           ${pathProfileEditableFieldMarkup(pathKey, index, "title", card.title || copy("Profile signal", "画像信号", "畫像信號"), { displayTag: "h4", className: "darlink-path-signal-title" })}
           ${pathProfileEditableFieldMarkup(pathKey, index, "body", card.body || "", { displayTag: "p", className: "darlink-path-signal-body", multiline: true })}
           ${pathProfileEditableFieldMarkup(pathKey, index, "tags", tagsText, { displayTag: "div", className: "darlink-path-signal-tags" })}
         </article>`;
       }
       return `<article class="darlink-profile-card darlink-profile-page-card">
-        <span>${copy(`Signal ${index + 1}`, `信号 ${index + 1}`, `信號 ${index + 1}`)}</span>
+        <span>${copy(`Signal ${index + 1}`, `画像卡 ${index + 1}`, `畫像卡 ${index + 1}`)}</span>
         <h4>${escapeHtml(card.title || copy("Profile signal", "画像信号", "畫像信號"))}</h4>
         <p>${escapeHtml(card.body || "")}</p>
         <div class="darlink-profile-signal-tags">${(card.tags || []).slice(0, 4).map((tag) => `<em>${escapeHtml(tag)}</em>`).join("")}</div>
@@ -7609,7 +7669,7 @@
     Array.from(bento.querySelectorAll(".glass-card, [class*='col-span']")).forEach((card) => {
       if (card.classList.contains("darlink-path-profiles-stack") || card.classList.contains("darlink-profile-friends-card") || card.classList.contains("darlink-profile-campus-card")) return;
       const text = card.textContent || "";
-      if (/AI Twin Settings|数字人设置|數字人設定|Digital Aura|数字光谱|數字光譜|Sync Frequency|同步频率/i.test(text)) card.remove();
+      if (/AI Twin Settings|分身设置|分身設定|Digital Aura|数字光谱|數字光譜|Sync Frequency|同步频率/i.test(text)) card.remove();
     });
     bento.querySelector(".darlink-distilled-profile")?.remove();
     let stack = bento.querySelector(".darlink-path-profiles-stack");
@@ -7800,10 +7860,23 @@
     if (heroActions) {
       heroActions.className = "flex flex-col space-y-3 darlink-profile-hero-actions";
       heroActions.innerHTML = `
-        <button type="button" class="px-8 py-3 bg-primary text-white font-label-lg text-label-lg rounded-xl shadow-lg shadow-primary/20 opacity-80 cursor-default" disabled data-darlink-local-control="true">${copy("Sync twin", "同步数字人", "同步數字人")}</button>
+        <button type="button" class="px-8 py-3 bg-primary text-white font-label-lg text-label-lg rounded-xl shadow-lg shadow-primary/20" data-action="redistill" data-darlink-local-control="true">${copy("Update my twin", "让分身更像我", "讓分身更像我")}</button>
         <button type="button" class="darlink-logout-btn px-8 py-3 font-label-lg text-label-lg rounded-xl" data-action="logout" data-darlink-local-control="true">${copy("Log out", "退出登录", "退出登入")}</button>
       `;
     }
+    heroActions?.querySelector("[data-action='redistill']")?.addEventListener("click", async (event) => {
+      const btn = event.currentTarget;
+      const token = authUserToken();
+      if (!token || btn.disabled) return;
+      btn.disabled = true;
+      const label = btn.textContent;
+      btn.textContent = copy("Updating…", "正在更新…", "正在更新…");
+      const res = await postJSON("/api/distill/run", { user_token: token });
+      btn.textContent = res && res.ok
+        ? copy("Updated from what you said", "已根据你最近说的话更新", "已根據你最近說的話更新")
+        : copy("Chat a bit more first", "再多聊几句再来更新", "再多聊幾句再來更新");
+      window.setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2600);
+    });
 
     const infoBlock = doc.querySelector("main section .flex-1.text-center, main section .flex-1");
     if (infoBlock) {
@@ -7863,7 +7936,7 @@
         return `<p class="darlink-friend-empty">${copy("No friends yet. Send requests from the plaza.", "还没有好友，去广场聊天后发送申请吧。", "還沒有好友，去廣場聊天後發送申請吧。")}</p>`;
       }
       return friends.slice(0, 6).map((friend) => {
-        const name = twinDisplayName(friend.twinName || friend.nickname) || copy("Campus twin", "校园孪生", "校園孿生");
+        const name = twinDisplayName(friend.twinName || friend.nickname) || copy("Campus twin", "校园分身", "校園分身");
         const school = friend.school || "";
         const colors = friend.colors || ["#6f5092", "#fcaad6"];
         const initials = (friend.initials || name.slice(0, 2)).toUpperCase();
@@ -7898,6 +7971,7 @@
       body.darlink-page-profile-full-campus-identity-final .font-display-lg,body.darlink-page-profile-full-campus-identity-final .text-display-lg{font-size:clamp(28px,3.4vw,36px)!important;line-height:1.14!important;font-weight:800!important}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card{display:flex!important;flex-direction:row!important;align-items:center!important;gap:clamp(24px,4vw,48px)!important;width:100%}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card>.flex-1{text-align:left}
+      body.darlink-page-profile-full-campus-identity-final .darlink-profile-page-card{padding:16px 18px!important;border-radius:18px!important}
       @media(max-width:700px){
         body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card{flex-direction:column!important;align-items:stretch!important;gap:18px!important;padding:22px 18px!important}
         body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card>*{width:100%!important;min-width:0!important;max-width:none!important}
@@ -8022,9 +8096,9 @@
           <div>
             <span>${icon("auto_awesome")}</span>
             <h1>${copy("Xiaoda", "小搭", "小搭")}</h1>
-            <p>${copy("Ask anything about your digital twin, matches, messages, or campus connection strategy.", "可以问小搭任何关于数字人、匹配、消息和校园连接策略的问题。", "可以問小搭任何關於數字人、匹配、消息和校園連接策略的問題。")}</p>
+            <p>${copy("Ask anything about your digital twin, matches, messages, or campus connection strategy.", "可以问小搭任何关于分身、匹配、消息和校园连接策略的问题。", "可以問小搭任何關於分身、匹配、消息和校園連接策略的問題。")}</p>
           </div>
-          <div class="darlink-guide-bubble">${copy("Try: How should I start a warm conversation with my own digital twin?", "试试：我该怎么和自己的数字人自然开始聊天？", "試試：我該怎麼和自己的數字人自然開始聊天？")}</div>
+          <div class="darlink-guide-bubble">${copy("Try: How should I start a warm conversation with my own digital twin?", "试试：我该怎么和自己的分身自然开始聊天？", "試試：我該怎麼和自己的分身自然開始聊天？")}</div>
         </section>
         <section class="darlink-xiaoda-free-chat">
           <header>
@@ -8035,7 +8109,7 @@
             <span>${copy("Online", "在线", "在線")}</span>
           </header>
           <div class="darlink-free-messages" id="darlinkFreeMessages">
-            <div class="darlink-free-message ai">${copy("I am here. Tell me what you want help with: your own twin, a match, a first message, or a social situation.", "我在。你可以告诉我想处理什么：自己的数字人、某个匹配、第一条消息，或一个社交场景。", "我在。你可以告訴我想處理什麼：自己的數字人、某個匹配、第一條消息，或一個社交場景。")}</div>
+            <div class="darlink-free-message ai">${copy("I am here. Tell me what you want help with: your own twin, a match, a first message, or a social situation.", "我在。你可以告诉我想处理什么：自己的分身、某个匹配、第一条消息，或一个社交场景。", "我在。你可以告訴我想處理什麼：自己的分身、某個匹配、第一條消息，或一個社交場景。")}</div>
           </div>
           <form class="darlink-free-input" id="darlinkFreeForm">
             <input id="darlinkFreeInput" autocomplete="off" placeholder="${copy("Ask Xiaoda anything...", "问小搭任何问题...", "問小搭任何問題...")}">
@@ -8087,6 +8161,7 @@
       const res = await chatWithStream("/api/ai/chat/stream", "/api/ai/chat", {
         lang: lang(),
         phase: "free",
+        user_token: authUserToken(),
         answer: value,
         current_question: "free chat",
         known_answers: read(STORAGE.questionnaire, {}),
@@ -8273,7 +8348,7 @@
         const res = await postJSON("/api/friends/request", {
           user_token: userToken,
           target_profile_id: profile.id,
-          message: "",
+          message: copy("Chatted with your twin — would love to meet you.", "和你的分身聊过天，想认识真人的你～", "和你的分身聊過天，想認識真人的你～"),
         });
         if (res.ok) {
           setFriendBtnState("pending");
@@ -8817,7 +8892,7 @@
           <div class="darlink-digital-player">
             <div class="darlink-player-aura"></div>
             <div class="darlink-player-avatar">${materialIconSvg("person")}</div>
-            <strong>${copy("You as a digital human", "你作为数字人", "你作為數字人")}</strong>
+            <strong>${copy("You as a digital human", "你作为分身", "你作為分身")}</strong>
           </div>
         </section>
         <aside class="darlink-challenge-panel">
@@ -9246,7 +9321,7 @@
 
   function progressHeader(label, step) {
     return `<header class="darlink-progress">
-      <div><strong>${label}</strong><em>${step}/3</em></div>
+      <div><strong>${label}</strong></div>
       <div class="darlink-progress-track"><span style="width:${(step / 3) * 100}%"></span></div>
     </header>`;
   }
@@ -9335,6 +9410,8 @@
         body.darlink-onboarding-body .darlink-panel-title h1{font-size:24px!important}
         body.darlink-onboarding-body .darlink-chat-window{min-height:44vh!important;max-height:56vh!important}
       }
+      @media(max-width:640px){.darlink-auth-row{grid-template-columns:minmax(0,1fr) auto!important}.darlink-auth-row button{white-space:nowrap;padding-left:12px!important;padding-right:12px!important}
+      }
     `;
   }
 
@@ -9354,7 +9431,7 @@
       .darlink-home-plaza-scroll{flex:1 1 auto;min-height:560px;height:min(68vh,760px);overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:16px;padding-right:4px;align-content:start;scroll-behavior:smooth}.darlink-home-twin-card{min-height:300px;border:1px solid rgba(255,255,255,.78);border-radius:24px;background:rgba(255,255,255,.72);box-shadow:0 16px 42px rgba(111,80,146,.1);padding:18px;display:flex;flex-direction:column;gap:10px;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.darlink-home-twin-card:hover{transform:translateY(-3px);box-shadow:0 22px 48px rgba(111,80,146,.16)}.darlink-home-twin-card.is-user-twin{border-color:rgba(126,212,253,.72);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(223,244,255,.62))}.darlink-home-twin-card.is-user-twin{cursor:pointer}.darlink-home-twin-card.is-unlocked-icon{border-color:rgba(126,212,253,.72);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(223,244,255,.58))}.darlink-home-twin-card.is-hidden-icon{border-color:rgba(252,170,214,.92);box-shadow:0 0 0 2px rgba(252,170,214,.28),0 22px 54px rgba(138,72,111,.16);background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(239,219,255,.58))}
       .darlink-home-avatar{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,var(--from),var(--to));display:grid;place-items:center;color:white;font-size:22px;font-weight:950;overflow:hidden;box-shadow:0 16px 34px rgba(111,80,146,.2)}.darlink-home-avatar img{width:100%;height:100%;object-fit:cover}.darlink-home-twin-card h3{margin:0;font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.darlink-home-twin-card p{margin:0;color:#4a454f;line-height:1.56;font-size:13px}.darlink-home-role{color:#604283!important;font-weight:900}.darlink-card-copy{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}.darlink-home-role{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.darlink-home-tags{flex:1 1 auto;min-height:52px;max-height:84px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden}.darlink-plaza-chat-btn{flex:0 0 42px;width:100%;min-height:42px;margin-top:auto!important}.darlink-plaza-empty{grid-column:1/-1;border-radius:24px;padding:42px 24px;text-align:center;color:#604283;background:rgba(255,255,255,.62);border:1px dashed rgba(111,80,146,.22)}.darlink-home-tags span{flex:0 1 calc(50% - 3px);max-width:calc(50% - 3px);border-radius:999px;background:#efdbff;color:#604283;padding:5px 8px;font-size:11px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}.darlink-home-twin-card>button{border:0;border-radius:16px;background:linear-gradient(135deg,#6f5092,#006686);color:white;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;cursor:pointer}
       .darlink-my-twin{position:sticky;top:102px;display:flex;flex-direction:column;gap:16px;height:100%;min-height:100%;align-self:stretch}.darlink-my-twin-orb{width:86px;height:86px;border-radius:28px;background:radial-gradient(circle at 28% 22%,#fff,transparent 34%),linear-gradient(135deg,#6f5092,#7ed4fd);color:white;display:grid;place-items:center;font-size:30px;box-shadow:0 20px 44px rgba(111,80,146,.22)}.darlink-my-twin h2{margin:0;font-size:26px;line-height:1.12;font-weight:800}.darlink-my-twin p{margin:0;color:#4a454f;line-height:1.68}.darlink-my-profile-tags{display:flex;flex-wrap:wrap;gap:7px}.darlink-my-profile-tags span{border-radius:999px;background:linear-gradient(135deg,#efdbff,#dff4ff);color:#604283;padding:7px 10px;font-size:12px;font-weight:900}.darlink-my-profile-cards{display:flex;flex-direction:column;gap:9px}.darlink-my-path-stack{display:flex;flex-direction:column;gap:12px;margin-top:4px;flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding-right:2px}.darlink-my-path-block{border:1px solid rgba(111,80,146,.12);border-radius:18px;background:rgba(255,255,255,.58);padding:12px 14px}.darlink-my-path-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.darlink-my-path-head strong{font-size:13px;color:#111c2d}.darlink-my-path-head span{font-size:11px;font-weight:900;color:#8a486f}.darlink-my-path-block>p{margin:0 0 8px;color:#4a454f;font-size:12px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.darlink-my-profile-cards article{border-radius:18px;background:rgba(255,255,255,.64);border:1px solid rgba(111,80,146,.1);padding:12px}.darlink-my-profile-cards strong{display:block;color:#111c2d}.darlink-my-profile-cards em{font-style:normal;color:#8a486f;font-size:12px;font-weight:850}.darlink-my-twin>.darlink-refine-btn{margin-top:auto;flex:0 0 auto}.darlink-refine-btn{margin-top:4px;border:0;border-radius:999px;background:linear-gradient(135deg,#8a486f,#006686);color:white;min-height:52px;padding:0 18px;font-weight:950;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;box-shadow:0 18px 40px rgba(138,72,111,.22)}
-      @media(max-width:1180px){.darlink-home-grid{grid-template-columns:1fr}.darlink-my-twin{position:relative;top:auto}.darlink-home-plaza-scroll{grid-template-columns:repeat(2,minmax(0,1fr))}.darlink-ranking-list{grid-template-columns:1fr}}@media(max-width:700px){.darlink-home-shell{width:calc(100vw - 28px);padding-top:22px}.darlink-section-head,.darlink-ranking-head{align-items:flex-start;flex-direction:column}.darlink-home-plaza-scroll{height:auto;min-height:0;grid-template-columns:1fr}.darlink-ranking-list{grid-template-columns:1fr}.darlink-home-hero h1{font-size:34px}}
+      @media(max-width:1180px){.darlink-home-grid{grid-template-columns:1fr}.darlink-my-twin{position:relative;top:auto}.darlink-home-plaza-scroll{grid-template-columns:repeat(2,minmax(0,1fr))}.darlink-ranking-list{grid-template-columns:1fr}}@media(max-width:700px){.darlink-home-plaza-scroll{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.darlink-home-twin-card{padding:14px!important;min-height:0!important;height:auto!important;gap:6px!important}.darlink-home-twin-card .darlink-home-avatar{flex:0 0 46px!important;width:46px!important;height:46px!important;border-radius:15px!important;font-size:15px!important}.darlink-home-twin-card h3{font-size:15px!important}.darlink-home-tags{min-height:0!important;max-height:50px!important}.darlink-home-tags span{flex:0 1 auto!important;max-width:100%!important}.darlink-plaza-chat-btn{min-height:36px!important;font-size:12px!important}}@media(max-width:700px){.darlink-home-shell{width:calc(100vw - 28px);padding-top:22px}.darlink-section-head,.darlink-ranking-head{align-items:flex-start;flex-direction:column}.darlink-home-plaza-scroll{height:auto;min-height:0;grid-template-columns:1fr}.darlink-ranking-list{grid-template-columns:1fr}.darlink-home-hero h1{font-size:34px}}
     `;
   }
 
@@ -9443,7 +9520,7 @@
       .darlink-xiaoda-free-chat{display:flex;flex-direction:column;overflow:hidden}.darlink-xiaoda-free-chat header{padding:22px 26px;border-bottom:1px solid rgba(255,255,255,.62);display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.38)}.darlink-xiaoda-free-chat header strong{font-size:24px}.darlink-xiaoda-free-chat header p{margin:4px 0 0;color:#4a454f}.darlink-xiaoda-free-chat header span{border-radius:999px;background:#e9fff5;color:#047857;padding:7px 12px;font-size:12px;font-weight:900}
       .darlink-free-messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:12px}.darlink-free-message{max-width:min(680px,86%);border-radius:22px;padding:14px 16px;line-height:1.58;animation:darlinkMessageIn .22s ease}.darlink-free-message.ai{align-self:flex-start;background:rgba(255,255,255,.78);border-top-left-radius:7px;color:#111c2d}.darlink-free-message.user{align-self:flex-end;background:linear-gradient(135deg,#6f5092,#006686);color:white;border-top-right-radius:7px}.darlink-free-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#8a486f;animation:darlinkDot 900ms infinite}.darlink-free-message.thinking span:nth-child(2){animation-delay:120ms}.darlink-free-message.thinking span:nth-child(3){animation-delay:240ms}
       .darlink-free-input{padding:18px 22px;display:grid;grid-template-columns:1fr 52px;gap:12px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.62))}.darlink-free-input input{border:1px solid rgba(255,255,255,.76);border-radius:999px;background:rgba(255,255,255,.72);padding:0 18px;outline:none;font-size:15px}.darlink-free-input button{height:52px;border:0;border-radius:999px;background:linear-gradient(135deg,#6f5092,#006686);color:white;display:grid;place-items:center;cursor:pointer}
-      @media(max-width:860px){.darlink-xiaoda-free-body{overflow:auto}.darlink-xiaoda-free-shell{height:auto;min-height:100vh;grid-template-columns:1fr;padding:18px}.darlink-xiaoda-free-chat{min-height:620px}}
+      @media(max-width:860px){.darlink-xiaoda-free-body{overflow:auto}.darlink-xiaoda-free-shell{height:auto;min-height:100vh;grid-template-columns:1fr;padding:18px}.darlink-xiaoda-free-chat{min-height:620px}.darlink-xiaoda-free-rail h1{margin-left:48px!important}}
     `;
   }
 
@@ -9461,6 +9538,7 @@
       body.darlink-contextual-chat .darlink-chat-peer-bar p{font-size:14px!important}
       body.darlink-contextual-chat .darlink-module-back{top:92px}
       @media(max-width:820px){body.darlink-contextual-chat main{height:calc(100vh - 120px)!important;padding-top:8px!important}body.darlink-contextual-chat .darlink-module-back{top:128px}}
+      body.darlink-contextual-chat .glass-bubble-user{background:linear-gradient(135deg,#6f5092,#3d5a8a)!important;color:#fff!important}
       @media(max-width:640px){body.darlink-contextual-chat .darlink-friend-request-btn{white-space:nowrap!important;writing-mode:horizontal-tb!important;width:auto!important;height:auto!important;min-width:0!important;padding:8px 12px!important;font-size:13px!important;line-height:1.2!important}
         body.darlink-contextual-chat .darlink-chat-header-actions{flex:0 0 auto}
         body.darlink-contextual-chat main>div.flex.items-center.shrink-0:first-of-type{margin-left:44px!important}}
@@ -9561,6 +9639,33 @@
         if (node.nodeValue.includes(source)) node.nodeValue = node.nodeValue.split(source).join(target);
       });
     });
+  }
+
+  function syncUnreadBadge(doc) {
+    const token = authUserToken();
+    if (!token || !doc?.body || doc.__dlUnreadBound) return;
+    doc.__dlUnreadBound = true;
+    appendStyle(doc, "unread-dot", `.darlink-unread-dot{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 5px;margin-left:5px;border-radius:999px;background:#ff3b30;color:#fff!important;font-size:11px;font-weight:700;line-height:1;vertical-align:1px}`);
+    const paint = async () => {
+      if (!doc.body || doc.hidden) return;
+      const res = await getJSON(`/api/friends/unread?user_token=${encodeURIComponent(token)}`);
+      if (!res || !res.ok) return;
+      const total = (res.messages || 0) + (res.requests || 0);
+      doc.querySelectorAll(".darlink-unread-dot").forEach((n) => n.remove());
+      if (total) {
+        Array.from(doc.querySelectorAll("header a, header button, nav a, nav button"))
+          .filter((el) => /^(社区|社群|Community)$/.test(normalize(el.textContent)))
+          .forEach((el) => el.insertAdjacentHTML("beforeend", `<span class="darlink-unread-dot">${total > 99 ? "99+" : total}</span>`));
+      }
+      Object.entries(res.by_profile || {}).forEach(([pid, n]) => {
+        const id = pid.replace(/^user-/, "");
+        doc.querySelectorAll(`.darlink-friend-card[data-friend-user-id="${id}"] [data-action="friend-dm"]`).forEach((btn) => {
+          btn.insertAdjacentHTML("beforeend", `<span class="darlink-unread-dot">${n}</span>`);
+        });
+      });
+    };
+    (doc.defaultView || window).setTimeout(paint, 1500);
+    (doc.defaultView || window).setInterval(paint, 45000);
   }
 
   function removeMobileBottomNavigation(doc) {
@@ -9811,7 +9916,7 @@
         "Study Vibes": zh("学习氛围", "學習氛圍"),
         "Weekend Plans": zh("周末计划", "週末計劃"),
         "Resonate": zh("共振", "共振"),
-        "Clara (AI Twin)": zh("Clara（数字人）", "Clara（數字人）"),
+        "Clara (AI Twin)": zh("Clara（分身）", "Clara（分身）"),
         "2 hours ago": zh("2 小时前", "2 小時前"),
         "98% Match Potential": zh("98% 匹配潜力", "98% 匹配潛力"),
         "Just analyzed the syllabus for Cognitive Psychology 301. Looks intense but fascinating! Anyone else planning a study group for midterms? I've already drafted some interactive flashcards.": zh("刚分析完《认知心理学 301》的教学大纲。内容很密集但很有意思！有人也想为期中组学习小组吗？我已经做了一些互动记忆卡。", "剛分析完《認知心理學 301》的教學大綱。內容很密集但很有意思！有人也想為期中組學習小組嗎？我已經做了一些互動記憶卡。"),
@@ -9839,14 +9944,14 @@
       return {
         ...common,
         "My Profile": zh("我的档案", "我的檔案"),
-        "AI Twin Active": zh("数字人已在线", "數字人已在線"),
+        "AI Twin Active": zh("分身已在线", "分身已在線"),
         "Upgrade to Premium": zh("升级高级版", "升級高級版"),
-        "AI Twin Verified": zh("数字人已验证", "數字人已驗證"),
+        "AI Twin Verified": zh("分身已验证", "分身已驗證"),
         "Fudan University": zh("复旦大学", "復旦大學"),
         "Applied Mathematics": zh("应用数学", "應用數學"),
         "Class of 2026": zh("2026 届", "2026 屆"),
         "Edit Persona": zh("编辑画像", "編輯畫像"),
-        "Sync Twin": zh("同步数字人", "同步數字人"),
+        "Sync Twin": zh("同步分身", "同步分身"),
         "Digital Aura": zh("数字光谱", "數字光譜"),
         "Dominant": zh("主导特质", "主導特質"),
         "Core": zh("核心", "核心"),
@@ -9855,7 +9960,7 @@
         "Resonance Stats": zh("共振数据", "共振數據"),
         "Network Reach": zh("网络触达", "網絡觸達"),
         "Chat Depth": zh("聊天深度", "聊天深度"),
-        "AI Twin Settings": zh("数字人设置", "數字人設定"),
+        "AI Twin Settings": zh("分身设置", "分身設定"),
         "Sync Frequency": zh("同步频率", "同步頻率"),
         "Real-time cloud synchronization": zh("实时云端同步", "即時雲端同步"),
         "Privacy Mode": zh("隐私模式", "隱私模式"),
@@ -9993,6 +10098,7 @@
       watchMaterialIconFallbacks(doc);
       addModuleBackControl(doc, page, api);
       syncTopbarAvatar(doc);
+      syncUnreadBadge(doc);
     },
   };
 
