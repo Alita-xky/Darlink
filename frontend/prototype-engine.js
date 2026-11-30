@@ -4152,7 +4152,8 @@
       : escapeHtml(String(item.name || "同").slice(0, 1));
     const tp = item.tongpin && item.tongpin.shared >= 3 ? item.tongpin : null;
     const shared = item.shared_tags || [];
-    const badge = tp ? `<span class="dpc-tp${tp.pct >= 70 ? " hi" : ""}">${copy(`${tp.pct}% in sync`, `同频 ${tp.pct}%`, `同頻 ${tp.pct}%`)}</span>` : "";
+    const badge = item.explore ? `<span class="dpc-tp ex">${copy("Random encounter", "随机遇见", "隨機遇見")}</span>`
+      : tp ? `<span class="dpc-tp${tp.pct >= 70 ? " hi" : ""}">${copy(`${tp.pct}% in sync`, `同频 ${tp.pct}%`, `同頻 ${tp.pct}%`)}</span>` : "";
     const hook = shared.length ? copy(`You both like ${shared.join(", ")}`, `你们都喜欢 ${shared.join("、")}`, `你們都喜歡 ${shared.join("、")}`)
       : tp ? copy(`Same answer on ${tp.agree} of ${tp.shared} questions`, `${tp.shared} 道题里 ${tp.agree} 道答案一样`, `${tp.shared} 道題裡 ${tp.agree} 道答案一樣`) : "";
     const on = (t) => shared.some((x) => String(t).includes(x) || x.includes(String(t)));
@@ -4194,6 +4195,7 @@
       void button.offsetWidth;
       button.classList.add("is-refreshing");
       await fetchPlazaFeed(true);
+      plazaOrderSeed = Date.now();  // a refresh draws a new order
       render(activeFilter());
       window.setTimeout(() => button.classList.remove("is-refreshing"), 780);
     });
@@ -4510,20 +4512,12 @@
             <p>${copy("Every twin here belongs to a real student. Chat with the twin first; if it clicks, meet the person.", "每个分身背后都是一位真实的同学。先和 TA 的分身聊几句，聊得来再认识真人。", "每個分身背後都是一位真實的同學。先和 TA 的分身聊幾句，聊得來再認識真人。")}</p>
           </div>
         </section>
-        <section class="darlink-home-ranking">
-          <div class="darlink-ranking-head">
-            <h2>${copy("Popularity board", "人气榜", "人氣榜")}</h2>
-          </div>
-          <div class="darlink-ranking-list">
-            ${renderPopularityRankingMarkup()}
-          </div>
-        </section>
         <section class="darlink-home-grid">
           <section class="darlink-home-plaza">
             <div class="darlink-section-head">
               <div>
                 <span>${copy("Digital Human Plaza", "分身广场", "分身廣場")}</span>
-                <h2>${copy("Closest to you first", "和你最同频的排在前面", "和你最同頻的排在前面")}</h2>
+                <h2>${copy("Closest first, plus a few surprises", "同频的优先，也留一些随机遇见", "同頻的優先，也留一些隨機遇見")}</h2>
               </div>
               <div class="darlink-plaza-tools">
                 <button type="button" class="darlink-plaza-refresh" data-action="refresh-plaza" data-darlink-local-control="true" aria-label="${copy("Refresh plaza", "刷新分身广场", "刷新分身廣場")}">${materialIconSvg("refresh")}</button>
@@ -4542,16 +4536,8 @@
             <h2>${escapeHtml(twinName)}</h2>
             <div class="darlink-my-profile-tags">${sidebar.tagsMarkup}</div>
             <div class="darlink-my-path-stack">${sidebar.sectionsMarkup}</div>
-            <button type="button" class="darlink-refine-btn" data-darlink-flow-target="${api.page.exploreChat}" style="margin-bottom:8px">
-              ${copy("Chat with my own twin · daily stance", "和自己的分身聊聊 · 今日表态", "和自己的分身聊聊 · 今日表態")}
-              ${materialIconSvg("arrow_forward")}
-            </button>
-            <button type="button" class="darlink-refine-btn" data-darlink-flow-target="${api.page.xiaodaChat}" style="margin-bottom:8px;background:#fff;color:#5b3d8a;box-shadow:inset 0 0 0 1px rgba(91,61,138,.25)">
-              ${copy("Ask Xiaoda anything", "问问小搭（学习、生活、找人）", "問問小搭（學習、生活、找人）")}
-              ${materialIconSvg("arrow_forward")}
-            </button>
-            <button type="button" class="darlink-refine-btn" data-darlink-flow-target="${api.page.profile}">
-              ${copy("Strengthen my digital human", "加强完善我的分身", "加強完善我的分身")}
+            <button type="button" class="darlink-refine-btn" data-darlink-flow-target="${api.page.xiaodaChat}">
+              ${copy("Chat with Xiaoda · your twin learns from it", "和小搭聊聊 · 越聊分身越像你", "和小搭聊聊 · 越聊分身越像你")}
               ${materialIconSvg("arrow_forward")}
             </button>
           </aside>
@@ -4560,8 +4546,6 @@
       ${profileModalMarkup(profileCards)}
     `;
 
-    bindPopularityRanking(doc);
-    renderPopularityRanking(doc);
 
     bindLangSwitch(doc.querySelector(".darlink-standard-topbar"));
     bindPlazaControls(doc, api);
@@ -5948,7 +5932,7 @@
       .dlc-form textarea{min-height:96px;resize:vertical}
       .dlc-form input[type=file]{padding:8px;font-size:13px;color:var(--ink2)}
       .dlc-form input[type=file]::file-selector-button{border:0;border-radius:999px;padding:7px 14px;margin-right:10px;background:#fff;color:var(--ink);font-weight:650;box-shadow:0 0 0 .5px var(--line);cursor:pointer}
-      .dlc-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;border-radius:12px;background:rgba(118,118,128,.1)}
+      .dlc-seg{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px;border-radius:12px;background:rgba(118,118,128,.1)}
       .dlc-seg button{border:0;border-radius:9px;padding:8px 4px;background:transparent;font-size:13px;font-weight:650;color:var(--ink2);cursor:pointer}
       .dlc-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
       .dlc-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -5957,6 +5941,18 @@
       .dlc-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
       .dlc-twin{border:0;border-radius:12px;padding:10px 12px;background:rgba(91,61,138,.1);color:var(--accent);font-size:14px;font-weight:650;cursor:pointer;margin-top:12px;width:100%}
       .dlc-hint{font-size:12px;color:var(--ink2);margin-top:6px}
+      .dlc-who{display:flex;flex-direction:column;gap:8px;padding:18px 14px 16px;background:linear-gradient(150deg,#fff0f3,#f3ecff)}
+      .dlc-who b{font-size:13px;font-weight:800;color:#ff2442;letter-spacing:.02em}
+      .dlc-who span{font-size:16px;font-weight:700;line-height:1.4;color:#1d1d1f}
+      .dlc-who em{display:flex;gap:6px;font-style:normal}
+      .dlc-who em i{font-style:normal;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#fff;font-size:13px;font-weight:800;color:#5b3d8a;box-shadow:0 0 0 .5px rgba(0,0,0,.06)}
+      .dlc-kind.who{background:rgba(255,36,66,.85)}
+      .dlc-whoopt{display:block;width:100%;border:2px solid transparent;border-radius:14px;padding:12px 14px;margin:0 0 8px;background:#fff;text-align:left;font-size:15px;line-height:1.5;color:#1d1d1f;cursor:pointer}
+      button.dlc-whoopt:hover{border-color:rgba(255,36,66,.35)}
+      .dlc-whoopt b{display:block;font-size:12px;color:#6e6e73;margin-bottom:3px}
+      .dlc-whoopt.real{border-color:#34c759;background:#eefbf2;cursor:default}.dlc-whoopt.twin{border-color:#a78bfa;background:#f5f0ff;cursor:default}
+      .dlc-whoopt.mine b:after{content:" · 你选的";color:#ff2442}
+      .dlc-whoverdict{font-size:17px;font-weight:800;margin:0 0 10px}
       @media(max-width:640px){.dlc-grid{column-gap:8px}.dlc-card{margin-bottom:8px}.dlc-badge{padding:1px 4px;font-size:10px}.dlc-body{padding:8px 9px 9px}
         .dlc-bar{flex-wrap:wrap}.dlc-tabs{flex:1 1 100%;order:2}.dlc-new{order:1;margin-left:auto}.dlc-reply{flex-wrap:wrap}.dlc-reply textarea{flex:1 1 100%}.dlc-reply button{flex:1}
         .dlc-panel{border-radius:20px 20px 0 0;max-height:94vh;align-self:flex-end}.dlc-sheet{padding:0}}
@@ -5971,9 +5967,10 @@
     if (oldFeed) oldFeed.style.display = "none";
     const win = doc.defaultView || window;
     const GRADS = [["#ffe3ea", "#fff1dc"], ["#dfeeff", "#ece6ff"], ["#dcf6ea", "#e6f6ff"], ["#fff3cc", "#ffe0d6"], ["#efe5ff", "#ffe3f1"], ["#e5f0ff", "#e9fff6"]];
-    const KIND = { note: copy("Note", "笔记", "筆記"), buddy: copy("Find buddies", "找搭子", "找搭子"), poll: copy("Poll", "投票", "投票"), link: copy("Link", "分享链接", "分享連結") };
+    const KIND = { note: copy("Note", "笔记", "筆記"), buddy: copy("Find buddies", "找搭子", "找搭子"), poll: copy("Poll", "投票", "投票"), who: copy("Who's real", "谁是本人", "誰是本人"), link: copy("Link", "分享链接", "分享連結") };
+    const WHO_QS = ["暗恋的人突然发来「在吗」，你回什么？", "室友凌晨两点还在打游戏，你怎么说？", "用一句话介绍你自己", "期末周凌晨三点，你在干嘛？", "你妈问「有对象了吗」，你怎么答？", "朋友找你借 500 块，你怎么回？"];
     const TABS = [["recommend", copy("For you", "推荐", "推薦")], ["latest", copy("Latest", "最新", "最新")], ["school", copy("My school", "同校", "同校")],
-      ["buddy", copy("Buddies", "找搭子", "找搭子")], ["poll", copy("Polls", "投票", "投票")], ["saved", copy("Saved", "收藏", "收藏")]];
+      ["buddy", copy("Buddies", "找搭子", "找搭子")], ["poll", copy("Polls", "投票", "投票")], ["who", copy("Who's real", "谁是本人", "誰是本人")], ["saved", copy("Saved", "收藏", "收藏")]];
     const SUGGESTED_TAGS = ["学习氛围", "周末计划", "吃喝", "求助", "宿舍日常", "运动", "考研", "实习"];
     const ACTIVITIES = ["约自习", "约饭", "约运动", "约看展", "约旅行", "约游戏", "其他"];
     let tab = "recommend";
@@ -6002,22 +5999,24 @@
     const kindBadge = (p) => {
       if (p.post_type === "buddy") return `<span class="dlc-kind buddy">${escapeHtml(p.extra.activity || KIND.buddy)} · ${p.extra.left > 0 ? copy(`${p.extra.left} spots`, `还差 ${p.extra.left} 人`, `還差 ${p.extra.left} 人`) : copy("Full", "已满", "已滿")}</span>`;
       if (p.post_type === "poll") return `<span class="dlc-kind poll">${copy("Poll", "投票", "投票")} · ${p.extra.total || 0} ${copy("voted", "人参与", "人參與")}</span>`;
+      if (p.post_type === "who") return `<span class="dlc-kind who">${copy("Who's real", "谁是本人", "誰是本人")} · ${p.extra.total || 0} ${copy("guessed", "人猜过", "人猜過")}</span>`;
       if (p.post_type === "link") return `<span class="dlc-kind">${escapeHtml(p.extra.domain || "link")}</span>`;
       return "";
     };
+    const whoCover = (p) => `<div class="dlc-who"><b>${copy("Who wrote it?", "谁是本人？", "誰是本人？")}</b><span>${escapeHtml((p.extra && p.extra.question) || p.title || "")}</span><em><i>A</i><i>B</i></em></div>`;
     const cardHtml = (p) => {
       const g = GRADS[p.id % GRADS.length];
       const title = headline(p);
       const lines = String(p.body || "").split("\n").map((x) => x.trim()).filter(Boolean);
       const excerpt = (p.title ? lines : lines.slice(1)).join(" ").replace(title, "").trim();
-      const cover = p.cover && p.cover.kind === "image"
+      const cover = p.post_type === "who" ? whoCover(p) : p.cover && p.cover.kind === "image"
         ? `<img src="${escapeHtml(p.cover.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
         : excerpt.length >= 12
           ? `<div class="dlc-quote" style="--g1:${g[0]};--g2:${g[1]}"><q style="-webkit-line-clamp:${3 + (p.id % 4)}">${escapeHtml(excerpt.slice(0, 140))}</q></div>`
           : `<div class="dlc-text" style="--g1:${g[0]};--g2:${g[1]};min-height:${120 + (p.id % 4) * 26}px">${escapeHtml(title.slice(0, 28))}</div>`;
       return `<article class="dlc-card" data-id="${p.id}">
         <div class="dlc-cover">${cover}${kindBadge(p)}</div>
-        <div class="dlc-body"><h3>${escapeHtml(title)}</h3>
+        <div class="dlc-body"><h3>${p.post_type === "who" ? copy("Guess which one I wrote", "猜猜哪条是我写的", "猜猜哪條是我寫的") : escapeHtml(title)}</h3>
           <div class="dlc-foot">${avatar(p.author)}<span class="dlc-name">${escapeHtml((p.author && p.author.name) || "")}</span>
             ${p.same_school ? `<span class="dlc-badge">${copy("Same school", "同校", "同校")}</span>` : ""}
             <button type="button" class="dlc-like${p.liked ? " on" : ""}" data-like="${p.id}">${p.liked ? "♥" : "♡"} ${p.like_count || 0}</button></div></div>
@@ -6083,6 +6082,16 @@
 
     const extraBlock = (p) => {
       const x = p.extra || {};
+      if (p.post_type === "who") {
+        if (!x.revealed) {
+          return `<div class="dlc-box" data-who><div class="dlc-hint" style="margin:0 0 8px">${copy("One of these is the person, one is their AI twin. Guess to reveal.", "一条是 TA 本人写的，一条是 TA 的 AI 分身写的。猜完才揭晓。", "一條是 TA 本人寫的，一條是 TA 的 AI 分身寫的。猜完才揭曉。")}</div>
+            ${["A", "B"].map((k, i) => `<button type="button" class="dlc-whoopt" data-guess="${i}"><b>${k}</b>${escapeHtml(x[k] || "")}</button>`).join("")}</div>`;
+        }
+        const verdict = x.own ? (x.total ? copy(`Your twin fooled ${x.fooled_pct}% of ${x.total} people`, `你的分身骗过了 ${x.fooled_pct}% 的人（${x.total} 人猜过）`, `你的分身騙過了 ${x.fooled_pct}% 的人（${x.total} 人猜過）`) : copy("Nobody has guessed yet.", "还没有人来猜。", "還沒有人來猜。"))
+          : x.right ? copy("You got it!", "猜对了！", "猜對了！") : copy("Fooled by the twin…", "被分身骗了……", "被分身騙了……");
+        return `<div class="dlc-box"><div class="dlc-whoverdict">${verdict}</div>
+          ${["A", "B"].map((k, i) => `<div class="dlc-whoopt ${x.real_is === k ? "real" : "twin"}${x.mine === i ? " mine" : ""}"><b>${k} · ${x.real_is === k ? copy("the person", "本人", "本人") : copy("AI twin", "AI 分身", "AI 分身")} · ${(x.pcts || [0, 0])[i]}%</b>${escapeHtml(x[k] || "")}</div>`).join("")}</div>`;
+      }
       if (p.post_type === "poll") {
         return `<div class="dlc-box" data-poll>${(x.options || []).map((o, i) => `<button type="button" class="dlc-opt${x.mine === i ? " mine" : ""}" data-opt="${i}">
           <i style="width:${x.mine != null ? (x.pcts[i] || 0) : 0}%"></i><span>${escapeHtml(o)}</span><b>${x.mine != null ? `${x.pcts[i] || 0}%` : ""}</b></button>`).join("")}
@@ -6110,7 +6119,7 @@
           <button type="button" class="dlc-x" aria-label="${copy("Close", "关闭", "關閉")}">×</button></div>
         ${p.title ? `<h2>${escapeHtml(p.title)}</h2>` : `<div style="height:10px"></div>`}
         ${p.image_url ? `<img class="dlc-img" src="${escapeHtml(p.image_url)}" alt="">` : ""}
-        <p class="dlc-text-body">${escapeHtml(p.body || "")}</p>
+        ${p.post_type === "who" ? "" : `<p class="dlc-text-body">${escapeHtml(p.body || "")}</p>`}
         ${extraBlock(p)}
         ${p.tags && p.tags.length ? `<div class="dlc-taglist">${p.tags.map((t) => `<span>#${escapeHtml(t)}</span>`).join("")}</div>` : ""}
         <div class="dlc-actions"><button type="button" data-act="like" class="${p.liked ? "on" : ""}">${p.liked ? "♥" : "♡"} ${p.like_count || 0}</button>
@@ -6133,6 +6142,12 @@
         if (requireLogin && !requireLogin()) return;
         const res = await postJSON(`/api/community/v2/posts/${id}/vote`, { user_token: token, option: Number(b.dataset.opt) });
         if (res && res.ok) { p.extra = res.extra; node.querySelector("[data-poll]").outerHTML = extraBlock(p); openDetail(id); }
+      });
+      node.querySelector("[data-who]")?.addEventListener("click", async (ev) => {
+        const b = ev.target.closest("[data-guess]"); if (!b) return;
+        if (requireLogin && !requireLogin()) return;
+        const res = await postJSON(`/api/community/v2/posts/${id}/vote`, { user_token: token, option: Number(b.dataset.guess) });
+        if (res && res.ok) { p.extra = res.extra; openDetail(id); }
       });
       node.querySelector("[data-join]")?.addEventListener("click", async (ev) => {
         if (requireLogin && !requireLogin()) return;
@@ -6219,9 +6234,21 @@
         </div>`);
       const fields = node.querySelector("[data-fields]");
       const renderFields = () => {
+        const twinBtn = node.querySelector("[data-act=twin]");
+        if (twinBtn) twinBtn.hidden = kind === "who";
         const common = `<label>${copy("Title", "标题", "標題")}</label><input data-f="title" maxlength="40" placeholder="${copy("A catchy title", "起个好标题，更多人会点开", "起個好標題，更多人會點開")}">
           <label>${kind === "buddy" ? copy("What's the plan", "想约什么、希望什么样的人", "想約什麼、希望什麼樣的人") : copy("Content", "正文", "正文")}</label><textarea data-f="body" maxlength="1200"></textarea>`;
-        if (kind === "note") {
+        if (kind === "who") {
+          fields.innerHTML = `<label>${copy("Question", "出一道题", "出一道題")}</label><input data-f="title" maxlength="40" placeholder="${copy("e.g. Your crush texts “you there?” — what do you reply?", "比如：暗恋的人发来「在吗」，你回什么？", "比如：暗戀的人發來「在嗎」，你回什麼？")}">
+            <div class="dlc-chips" data-qs style="margin-top:8px">${WHO_QS.map((q) => `<button type="button" data-q="${escapeHtml(q)}">${escapeHtml(q)}</button>`).join("")}</div>
+            <label>${copy("Your answer (type it like a chat message)", "你的回答（像平时发微信一样）", "你的回答（像平時發微信一樣）")}</label><textarea data-f="body" maxlength="120" style="min-height:72px"></textarea>
+            <div class="dlc-hint">${copy("After you post, your twin answers too without seeing yours. Friends guess which one you wrote.", "发布后，你的分身会在看不到你答案的情况下也答一条，大家来猜哪条是你写的。", "發布後，你的分身會在看不到你答案的情況下也答一條，大家來猜哪條是你寫的。")}</div>`;
+          fields.querySelector("[data-qs]").addEventListener("click", (ev) => {
+            const b = ev.target.closest("[data-q]"); if (!b) return;
+            fields.querySelector("[data-f=title]").value = b.dataset.q;
+            fields.querySelector("[data-f=body]").focus();
+          });
+        } else if (kind === "note") {
           fields.innerHTML = common + `<label>${copy("Image (optional)", "图片（可选）", "圖片（可選）")}</label><input data-f="image" type="file" accept="image/*">`;
         } else if (kind === "buddy") {
           fields.innerHTML = `<label>${copy("Activity", "约什么", "約什麼")}</label><div class="dlc-chips" data-act-chips>${ACTIVITIES.map((a, i) => `<button type="button" data-a="${a}" class="${i === 0 ? "on" : ""}">${a}</button>`).join("")}</div>`
@@ -6304,14 +6331,22 @@
           if (!link) { toast && toast(copy("Add a link first.", "先贴一个链接。", "先貼一個連結。")); return; }
           Object.assign(extra, { url: link.url, title: link.title || val("[data-f=title]") || link.domain, summary: link.summary, thumbnail: link.thumbnail });
         }
+        if (kind === "who") {
+          extra.answer = val("[data-f=body]");
+          if (!val("[data-f=title]") || !extra.answer) { toast && toast(copy("Write the question and your answer.", "写好题目和你的回答。", "寫好題目和你的回答。")); return; }
+        }
         if (kind === "poll" && extra.options.length < 2) { toast && toast(copy("Add at least two options.", "至少两个选项。", "至少兩個選項。")); return; }
         const body = val("[data-f=body]");
         const title = val("[data-f=title]");
         if (!body && !title) { toast && toast(copy("Write something first.", "先写点内容吧。", "先寫點內容吧。")); return; }
-        ev.target.disabled = true;
-        const res = await postJSON("/api/community/v2/posts", { user_token: token, kind, title, body: body || title, tags: Array.from(chosenTags), image_url: image, extra, visibility: vis });
-        ev.target.disabled = false;
-        if (!res || !res.ok) { toast && toast(res && res.reason === "too_many" ? copy("Slow down a little.", "发得有点快，休息一下再发。", "發得有點快，休息一下再發。") : copy("Post failed.", "发布失败，稍后再试。", "發布失敗，稍後再試。")); return; }
+        const publishBtn = ev.target;
+        const publishLabel = publishBtn.textContent;
+        publishBtn.disabled = true;
+        if (kind === "who") publishBtn.textContent = copy("Your twin is imitating you…", "分身正在模仿你……", "分身正在模仿你……");
+        const res = await postJSON("/api/community/v2/posts", { user_token: token, kind, title, body: body || title, tags: Array.from(chosenTags), image_url: image, extra, visibility: vis }, { timeoutMs: 60000 });
+        publishBtn.disabled = false;
+        publishBtn.textContent = publishLabel;
+        if (!res || !res.ok) { toast && toast(res && res.reason === "too_many" ? copy("Slow down a little.", "发得有点快，休息一下再发。", "發得有點快，休息一下再發。") : res && res.reason === "twin_busy" ? copy("Your twin is busy, try again.", "分身有点忙，再发一次试试。", "分身有點忙，再發一次試試。") : copy("Post failed.", "发布失败，稍后再试。", "發布失敗，稍後再試。")); return; }
         node.remove();
         toast && toast(vis === "friends" ? copy("Posted — only your friends can see it.", "已发到好友圈，只有好友能看到。", "已發到好友圈，只有好友能看到。") : copy("Posted!", "发布成功！", "發布成功！"));
         if (vis !== "friends") {
@@ -6524,6 +6559,7 @@
       else if (p.post_type === "link" && x.url) media = `<a class="dlm-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${x.thumbnail ? `<img src="${escapeHtml(x.thumbnail)}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${escapeHtml(x.title || x.url)}</b><small>${escapeHtml(x.domain || "")}</small></div></a>`;
       else if (p.post_type === "poll") media = pollHtml(p);
       else if (p.post_type === "buddy") media = buddyHtml(p);
+      else if (p.post_type === "who") media = `<div class="dlm-box dlm-buddy"><b>${copy("Who's real?", "谁是本人？", "誰是本人？")}</b><span>${p.extra && p.extra.revealed ? copy("revealed", "已揭晓", "已揭曉") : copy("guess which one TA wrote", "猜猜哪条是 TA 写的", "猜猜哪條是 TA 寫的")}</span><button type="button" data-whoopen>${p.extra && p.extra.revealed ? copy("See", "看结果", "看結果") : copy("Guess", "去猜猜", "去猜猜")}</button></div>`;
       const body = String(p.body || "").trim();
       const long = body.length > 140 || body.split("\n").length > 6;
       return `<article class="dlm-item" data-id="${p.id}">
@@ -6635,6 +6671,7 @@
       if (!p) return;
       if (e.target.closest(".dlm-full")) { item.querySelector(".dlm-b")?.classList.toggle("open"); e.target.textContent = item.querySelector(".dlm-b.open") ? copy("Less", "收起", "收起") : copy("More", "全文", "全文"); return; }
       if (e.target.closest(".dlm-img")) { win.open(p.image_url, "_blank", "noopener"); return; }
+      if (e.target.closest("[data-whoopen]")) { cv2.openPost(p); return; }
       const opt = e.target.closest("[data-opt]");
       if (opt) {
         if (requireLogin && !requireLogin()) return;
@@ -6707,7 +6744,16 @@
   // ---------- 同频: daily questions, twin guesses, matches; buddy nudges; plaza cards; community search ----------
   function tongpinCss() {
     return `
-      .dtp-row{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin:20px 0 0}
+      .dtp-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 0;align-items:stretch}
+      .dtp-slot{display:flex;min-width:0}.dtp-slot>.dtp-card{flex:1}
+      .dtp-row>.dtd{margin:0!important;min-width:0;align-items:flex-start}
+      .dtp-buddybar{display:flex;align-items:center;gap:10px;margin:14px 0 0;border-radius:18px;padding:12px 14px;background:linear-gradient(120deg,#fff0f3,#f5f0ff);color:#1d1d1f;box-shadow:0 0 0 .5px rgba(0,0,0,.05)}
+      .dtp-buddybar[hidden]{display:none}
+      .dtp-buddybar i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#ff2442;border-radius:999px;padding:3px 8px}
+      .dtp-buddybar span{flex:1;min-width:0;font-size:14px;line-height:1.45}
+      .dtp-buddybar button{flex:0 0 auto;border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:650;cursor:pointer;background:#fff;color:#1d1d1f}
+      .dtp-buddybar button.main{background:#ff2442;color:#fff}
+      .dpc-tp.ex{background:#f2f2f7;color:#6e6e73}
       .dtp-row.single{grid-template-columns:1fr}
       .dtp-card{position:relative;border-radius:24px;padding:20px 22px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 12px 32px rgba(31,42,68,.07);display:flex;flex-direction:column;gap:6px;overflow:hidden;color:#1d1d1f}
       .dtp-today{background:linear-gradient(135deg,#1d1d1f,#3b2a5c 60%,#6a2c4f);color:#fff}
@@ -6761,7 +6807,7 @@
       .dtp-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
       .dtp-stats span{padding:6px 10px;border-radius:999px;background:#f2f2f7;font-size:12px;font-weight:650;color:#3a3a3c}
       .dtp-wait{padding:30px 0;text-align:center;color:#8e8e93;font-size:14px}
-      @media(max-width:760px){.dtp-row{grid-template-columns:1fr;gap:12px;margin-top:14px}.dtp-card{padding:18px}.dtp-card h3{font-size:18px}
+      @media(max-width:760px){.dtp-row{grid-template-columns:1fr;gap:12px;margin-top:14px}.dtp-buddybar{flex-wrap:wrap}.dtp-buddybar span{flex:1 1 100%}.dtp-card{padding:18px}.dtp-card h3{font-size:18px}
         .dtp-sheet{padding:0;align-items:flex-end}.dtp-panel{border-radius:24px 24px 0 0;max-height:94vh;padding:20px 18px 24px}.dtp-q{font-size:22px}}
       /* plaza cards */
       .darlink-home-twin-card.dpc{min-height:0!important;height:auto!important;padding:16px!important;gap:0!important;border-radius:22px!important;background:#fff!important;border:0!important;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 10px 26px rgba(31,42,68,.06)!important;cursor:pointer;display:flex!important;flex-direction:column!important}
@@ -6923,7 +6969,16 @@
     const row = doc.createElement("section");
     row.className = "dtp-row";
     row.setAttribute("data-darlink-local-control", "true");
+    row.innerHTML = `<div class="dtp-slot"></div>`;
     hero.after(row);
+    const slot = row.querySelector(".dtp-slot");
+    const daily = doc.querySelector(".dtd");  // 分身日报 sits on the right of 今日同频
+    if (daily) row.appendChild(daily); else row.classList.add("single");
+    const bar = doc.createElement("div");
+    bar.className = "dtp-buddybar";
+    bar.hidden = true;
+    bar.setAttribute("data-darlink-local-control", "true");
+    row.after(bar);
     const paint = async () => {
       const [st, nd] = await Promise.all([getJSON(`/api/tongpin/status?user_token=${encodeURIComponent(token)}`), getJSON(`/api/nudges/buddy?user_token=${encodeURIComponent(token)}`)]);
       const s = st && st.ok ? st : { done: 0, total: 3, streak: 0, hits: 0, guesses: 0 };
@@ -6932,46 +6987,62 @@
         const m = await getJSON(`/api/tongpin/match?user_token=${encodeURIComponent(token)}`);
         best = m && m.ok && m.match ? m.match.best : null;
       }
-      const nudges = nd && nd.ok ? nd.items || [] : [];
       const title = s.done >= s.total
         ? (best ? copy(`Today's match: ${best.name} · ${best.pct}%`, `今日同频之人：${best.name} · ${best.pct}%`, `今日同頻之人：${best.name} · ${best.pct}%`) : copy("Done for today", "今天的题答完了", "今天的題答完了"))
         : copy("3 quick questions to find who thinks like you", "3 道题，找到今天和你最同频的人", "3 道題，找到今天和你最同頻的人");
       const sub = [s.streak ? copy(`${s.streak}-day streak`, `已连续 ${s.streak} 天`, `已連續 ${s.streak} 天`) : copy("Everyone answers the same questions", "所有人答同样的题", "所有人答同樣的題"),
         s.guesses ? copy(`twin guessed you ${s.hits}/${s.guesses}`, `分身猜中你 ${s.hits}/${s.guesses}`, `分身猜中你 ${s.hits}/${s.guesses}`) : copy("your twin guesses first", "你的分身会先猜你的答案", "你的分身會先猜你的答案")].join(" · ");
+      slot.innerHTML = `<article class="dtp-card dtp-today"><span class="dtp-kicker">${copy("TODAY'S WAVELENGTH", "今日同频", "今日同頻")}</span><h3>${escapeHtml(title)}</h3><p>${escapeHtml(sub)}</p>
+        <div class="dtp-dots">${Array.from({ length: s.total }, (_, i) => `<i class="${i < s.done ? "on" : ""}"></i>`).join("")}</div>
+        <button type="button" class="dtp-go" data-act="play">${s.done === 0 ? copy("Start", "开始", "開始") : s.done < s.total ? copy("Continue", "继续", "繼續") : copy("See result", "看结果", "看結果")}</button></article>`;
+      const nudges = nd && nd.ok ? nd.items || [] : [];
       const n = nudges[0];
-      row.classList.toggle("single", !n);
-      row.innerHTML = `<article class="dtp-card dtp-today"><span class="dtp-kicker">${copy("TODAY'S WAVELENGTH", "今日同频", "今日同頻")}</span><h3>${escapeHtml(title)}</h3><p>${escapeHtml(sub)}</p>
-          <div class="dtp-dots">${Array.from({ length: s.total }, (_, i) => `<i class="${i < s.done ? "on" : ""}"></i>`).join("")}</div>
-          <button type="button" class="dtp-go" data-act="play">${s.done === 0 ? copy("Start", "开始", "開始") : s.done < s.total ? copy("Continue", "继续", "繼續") : copy("See result", "看结果", "看結果")}</button></article>
-        ${n ? `<article class="dtp-card dtp-buddy" data-post="${n.post_id}"><span class="dtp-kicker">${copy("XIAODA FOUND A BUDDY", "小搭帮你找到搭子", "小搭幫你找到搭子")}</span>
-          <h3>${escapeHtml(n.activity || "")} · ${escapeHtml(n.title)}</h3>
-          <p>${escapeHtml([n.when, n.where].filter(Boolean).join(" · "))}${n.when || n.where ? "<br>" : ""}${escapeHtml(n.reason)} · ${copy(`${n.left} spot(s) left`, `还差 ${n.left} 人`, `還差 ${n.left} 人`)}</p>
-          <div class="dtp-acts"><button type="button" class="main" data-act="open">${copy("Take a look", "去看看", "去看看")}</button><button type="button" data-act="dismiss">${copy("Not for me", "不感兴趣", "不感興趣")}</button></div></article>` : ""}`;
+      bar.hidden = !n;
+      bar.innerHTML = n ? `<i>${copy("Buddy", "搭子", "搭子")}</i><span>${copy("Xiaoda found a match: ", "小搭帮你找到一个搭子：", "小搭幫你找到一個搭子：")}<b>${escapeHtml(n.activity || "")} · ${escapeHtml(n.title)}</b>${n.when ? ` · ${escapeHtml(n.when)}` : ""} · ${escapeHtml(n.reason)} · ${copy(`${n.left} left`, `还差 ${n.left} 人`, `還差 ${n.left} 人`)}</span>
+        <button type="button" class="main" data-act="open" data-post="${n.post_id}">${copy("Take a look", "去看看", "去看看")}</button><button type="button" data-act="dismiss" data-post="${n.post_id}">${copy("Not for me", "不感兴趣", "不感興趣")}</button>` : "";
       if (n && n.new) postJSON("/api/nudges/seen", { user_token: token, post_ids: nudges.map((x) => x.post_id) });
     };
-    row.addEventListener("click", async (e) => {
-      const act = e.target.closest("[data-act]")?.dataset.act;
-      if (act === "play") openTongpinSheet(doc, api, paint);
-      const card = e.target.closest("[data-post]");
-      if (act === "open" && card) {
-        try { localStorage.setItem("darlink-open-post", card.dataset.post); localStorage.setItem("darlink-community-mode", "discover"); } catch (_e) { /* ignore */ }
+    row.addEventListener("click", (e) => {
+      if (e.target.closest('[data-act="play"]')) openTongpinSheet(doc, api, paint);
+    });
+    bar.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-act]");
+      if (!b) return;
+      if (b.dataset.act === "open") {
+        try { localStorage.setItem("darlink-open-post", b.dataset.post); localStorage.setItem("darlink-community-mode", "discover"); } catch (_e) { /* ignore */ }
         api.navigate(api.page.community || "community_campus_pulse_feed");
       }
-      if (act === "dismiss" && card) {
-        await postJSON("/api/nudges/seen", { user_token: token, post_ids: [Number(card.dataset.post)], dismiss: true });
+      if (b.dataset.act === "dismiss") {
+        await postJSON("/api/nudges/seen", { user_token: token, post_ids: [Number(b.dataset.post)], dismiss: true });
         paint();
       }
     });
     await paint();
   }
 
-  function plazaCloseness(item) {
-    const tp = item.tongpin && item.tongpin.shared >= 3 ? item.tongpin.pct : 0;
-    return tp + 15 * ((item.shared_tags || []).length);
+  let plazaOrderSeed = Date.now();
+  function plazaRandom(seed) {  // mulberry32: same order until the plaza is refreshed
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
 
   function sortPlazaByCloseness(items) {
-    const twins = items.filter((x) => x.type === "user_twin").sort((a, b) => plazaCloseness(b) - plazaCloseness(a));
+    // Monte Carlo ordering: each person's agreement rate is drawn from Beta(agree+1, disagree+1), so people with few
+    // shared answers get a wide spread and sometimes rank high; about one card in five is a pure random encounter.
+    const rnd = plazaRandom(plazaOrderSeed);
+    const beta = (a, b) => { const u = Array.from({ length: a + b - 1 }, rnd).sort((x, y) => x - y); return u[a - 1]; };
+    const twins = items.filter((x) => x.type === "user_twin").map((x) => {
+      const t = x.tongpin || { agree: 0, shared: 0 };
+      const sampled = beta(Math.min(t.agree, 40) + 1, Math.min(t.shared - t.agree, 40) + 1);
+      const explore = rnd() < 0.2;
+      const score = explore ? rnd() : 0.75 * sampled + 0.1 * Math.min((x.shared_tags || []).length, 3) + 0.05 * rnd();
+      return { ...x, explore, _score: score };
+    }).sort((p, q) => q._score - p._score);
     let k = 0;
     return items.map((x) => (x.type === "user_twin" ? twins[k++] : x));
   }

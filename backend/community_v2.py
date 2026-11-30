@@ -18,7 +18,7 @@ from db import SessionLocal
 from models import (CommunityBookmark, CommunityBuddyJoin, CommunityComment, CommunityLike, CommunityPollVote,
                     CommunityPost, StanceTopic, User, UserProfile, UserStance)
 
-TYPES = {"note", "buddy", "poll", "link"}
+TYPES = {"note", "buddy", "poll", "link", "who"}
 ACTIVITIES = ["约自习", "约饭", "约运动", "约看展", "约旅行", "约游戏", "其他"]
 _ESC = re.compile(r"\s+")
 
@@ -77,6 +77,25 @@ def _extra_for_view(db, post, viewer_id):
                 "joined_names": names, "i_joined": bool(viewer_id and viewer_id in ids)}
     if kind == "link":
         return {k: extra.get(k, "") for k in ("url", "title", "summary", "thumbnail", "domain")}
+    if kind == "who":
+        rows = db.query(CommunityPollVote.option_index, CommunityPollVote.user_id).filter_by(post_id=post.id).all()
+        counts = [0, 0]
+        mine = None
+        for idx, uid in rows:
+            if idx in (0, 1):
+                counts[idx] += 1
+            if viewer_id and uid == viewer_id:
+                mine = idx
+        total = sum(counts)
+        own = bool(viewer_id and viewer_id == post.user_id)
+        out = {"question": extra.get("question") or "", "A": extra.get("A") or "", "B": extra.get("B") or "",
+               "total": total, "mine": mine, "own": own, "revealed": own or mine is not None}
+        if out["revealed"]:  # the answer is only shown to people who guessed (and to the author)
+            real = 0 if extra.get("real_is") == "A" else 1
+            out.update(real_is="A" if real == 0 else "B", pcts=[round(100 * c / total) if total else 0 for c in counts],
+                       fooled_pct=round(100 * counts[1 - real] / total) if total else 0,
+                       right=(mine == real) if mine is not None else None)
+        return out
     return {}
 
 
@@ -141,6 +160,8 @@ def feed(token: str = "", tab: str = "recommend", tag: str = "", limit: int = 40
                 continue
             if tab == "poll" and kind != "poll":
                 continue
+            if tab == "who" and kind != "who":
+                continue
             row = _row(db, post, viewer, liked, bookmarked, viewer_school)
             if tab == "school" and not row["same_school"]:
                 continue
@@ -149,7 +170,7 @@ def feed(token: str = "", tab: str = "recommend", tag: str = "", limit: int = 40
             age = max(0.0, (now - post.created_at).total_seconds() / 3600) if post.created_at else 999
             row["_score"] = _score(row, age) if post.source != "preset" else 0.01
             rows.append(row)
-        if tab in ("recommend", "school", "buddy", "poll"):
+        if tab in ("recommend", "school", "buddy", "poll", "who"):
             rows.sort(key=lambda r: -r["_score"])
         for r in rows:
             r.pop("_score", None)
@@ -177,6 +198,11 @@ def validate_extra(kind, extra):
     if kind == "poll":
         options = [_clean(o, 20) for o in (extra.get("options") or []) if _clean(o, 20)][:4]
         return {"options": options} if len(options) >= 2 else None
+    if kind == "who":
+        a, b = _clean(extra.get("A"), 140), _clean(extra.get("B"), 140)
+        if not (a and b and extra.get("real_is") in ("A", "B")):
+            return None
+        return {"question": _clean(extra.get("question"), 60), "A": a, "B": b, "real_is": extra["real_is"]}
     if kind == "link":
         url = str(extra.get("url") or "").strip()
         if not re.match(r"^https?://", url):
@@ -226,12 +252,15 @@ def vote(user_id, post_id, option):
     db = SessionLocal()
     try:
         post = db.query(CommunityPost).filter_by(id=post_id).first()
-        if not post or (post.post_type or "note") != "poll":
+        kind = (post.post_type or "note") if post else ""
+        if kind not in ("poll", "who"):
             return None
-        options = (post.extra or {}).get("options") or []
+        options = (post.extra or {}).get("options") or [] if kind == "poll" else ["A", "B"]
         if not (0 <= option < len(options)):
             return None
         row = db.query(CommunityPollVote).filter_by(post_id=post_id, user_id=user_id).first()
+        if kind == "who" and (row or post.user_id == user_id):  # one guess, and not on your own post
+            return _extra_for_view(db, post, user_id)
         if row:
             row.option_index = option
         else:
@@ -534,5 +563,22 @@ def moments(token: str = "", limit: int = 40):
         me = cs._public_user_summary(db, viewer.id)
         return {"ok": True, "items": items, "friends": friend_rows,
                 "me": {"name": name_of(viewer.id), "avatar": me.get("avatar") if me.get("name") != "Campus Twin" else "", "school": viewer_school}}
+    finally:
+        db.close()
+
+
+def who_examples(user_id: int, limit: int = 4) -> list:
+    """The author's own earlier answers in 谁是本人 posts: style references for the twin."""
+    db = SessionLocal()
+    try:
+        rows = (db.query(CommunityPost.extra).filter(CommunityPost.user_id == user_id, CommunityPost.post_type == "who")
+                .order_by(CommunityPost.created_at.desc()).limit(limit).all())
+        out = []
+        for (x,) in rows:
+            x = x or {}
+            real = x.get(x.get("real_is") or "")
+            if real:
+                out.append(real)
+        return list(reversed(out))
     finally:
         db.close()

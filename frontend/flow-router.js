@@ -1436,13 +1436,6 @@
     window.setInterval(syncFriendDmButtons, 8000);
   }
 
-  function patchHomeMyTwinRefineButton(doc) {
-    if (!doc?.body?.classList?.contains("darlink-page-home-luminous-dashboard-refined-v4")) return;
-    const btn = doc.querySelector(".darlink-my-twin .darlink-refine-btn");
-    if (!btn) return;
-    if (btn.dataset.darlinkFlowTarget === PAGE.exploreChat) return;
-    btn.dataset.darlinkFlowTarget = PAGE.exploreChat;
-  }
 
   function injectProfileUiHotfix(doc) {
     if (!doc || !doc.head) return;
@@ -1544,7 +1537,6 @@
       patchAuthFormHotfix(doc);
       patchProfileAvatarHotfix(doc);
       patchFriendDmHotfix(doc);
-      patchHomeMyTwinRefineButton(doc);
       if (doc.body?.classList?.contains("darlink-page-profile-full-campus-identity-final")) {
         window.setTimeout(() => decorateProfileSignalTags(doc), 700);
       }

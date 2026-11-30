@@ -17,7 +17,7 @@ def _user(token: str):
 
 @router.get("/feed")
 async def feed(user_token: str = "", tab: str = "recommend", tag: str = ""):
-    return v2.feed(user_token, tab if tab in {"recommend", "latest", "school", "buddy", "poll", "saved"} else "recommend", tag[:16])
+    return v2.feed(user_token, tab if tab in {"recommend", "latest", "school", "buddy", "poll", "who", "saved"} else "recommend", tag[:16])
 
 
 class PostBody(BaseModel):
@@ -37,6 +37,19 @@ async def create(req: PostBody):
     if not user:
         return {"ok": False, "reason": "auth_required"}
     from routes.community import _clean_image_url
+    if req.kind == "who":  # the twin answers the same question without seeing the real answer
+        import random
+        import who
+        question = v2._clean(req.title or (req.extra or {}).get("question"), 40)
+        real = who._norm((req.extra or {}).get("answer") or "")
+        if not question or not real:
+            return {"ok": False, "reason": "empty"}
+        twin = await who._twin_answer(user.id, question, len(real), v2.who_examples(user.id))
+        if not twin:
+            return {"ok": False, "reason": "twin_busy"}
+        real_is = random.choice("AB")
+        req.extra = {"question": question, "real_is": real_is, "A": real if real_is == "A" else twin, "B": twin if real_is == "A" else real}
+        req.title, req.body, req.image_url = question, question, ""
     post, reason = v2.create(user.id, req.kind, req.title, req.body, req.tags, _clean_image_url(req.image_url), req.extra,
                              "friends" if req.visibility == "friends" else "public")
     if post:
