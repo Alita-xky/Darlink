@@ -12,12 +12,12 @@
       theme: {
         extend: {
           colors: {
-            primary: "#6f5092",
-            secondary: "#006686",
-            tertiary: "#8a486f",
-            surface: "#fdfbff",
-            "on-surface": "#111c2d",
-            "on-surface-variant": "#4a454f"
+            primary: "#1772f6",
+            secondary: "#0084ff",
+            tertiary: "#056de8",
+            surface: "#f6f6f6",
+            "on-surface": "#121212",
+            "on-surface-variant": "#444444"
           },
           fontFamily: {
             sans: ["Plus Jakarta Sans", "system-ui", "sans-serif"]
@@ -32,10 +32,10 @@
       margin: 0;
       min-height: 100vh;
       font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-      color: #111c2d;
+      color: #121212;
       background:
-        radial-gradient(circle at 16% 8%, rgba(216,180,254,.36), transparent 28rem),
-        radial-gradient(circle at 92% 18%, rgba(126,212,253,.28), transparent 30rem),
+        radial-gradient(circle at 16% 8%, rgba(196,220,255,.36), transparent 28rem),
+        radial-gradient(circle at 92% 18%, rgba(108,182,255,.28), transparent 30rem),
         linear-gradient(135deg, #fcfbff 0%, #f7f0ff 44%, #edf8ff 100%);
       overflow-x: hidden;
     }
@@ -50,15 +50,15 @@
     }
     .plaza-card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 30px 80px rgba(111,80,146,.16);
+      box-shadow: 0 30px 80px rgba(23,114,246,.16);
     }
     .avatar-orb {
       background: linear-gradient(135deg, var(--from), var(--to));
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 16px 40px rgba(111,80,146,.2);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 16px 40px rgba(23,114,246,.2);
     }
     .signal-line {
       height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(111,80,146,.3), rgba(0,102,134,.42), transparent);
+      background: linear-gradient(90deg, transparent, rgba(23,114,246,.3), rgba(0,132,255,.42), transparent);
       animation: flow 3.4s linear infinite;
       background-size: 200% 100%;
     }
@@ -76,7 +76,7 @@
       <a href="#">Matches</a>
       <a href="#">Community</a>
     </div>
-    <div class="h-10 w-10 rounded-full avatar-orb" style="--from:#d8b4fe;--to:#7ed4fd"></div>
+    <div class="h-10 w-10 rounded-full avatar-orb" style="--from:#c4dcff;--to:#6cb6ff"></div>
   </nav>
 
   <main class="mx-auto max-w-7xl px-6 py-10 md:py-14">
@@ -107,7 +107,7 @@
     <section class="grid gap-5 md:grid-cols-3">
       <article class="plaza-card glass rounded-[28px] p-6">
         <div class="mb-5 flex items-center gap-4">
-          <div class="grid h-16 w-16 place-items-center rounded-3xl avatar-orb text-xl font-black text-white" style="--from:#6f5092;--to:#fcaad6">AL</div>
+          <div class="grid h-16 w-16 place-items-center rounded-3xl avatar-orb text-xl font-black text-white" style="--from:#1772f6;--to:#8fc1ff">AL</div>
           <div>
             <h3 class="text-2xl font-extrabold">Aria Liu Twin</h3>
             <p class="text-sm font-bold text-primary">Study sync · calm precision</p>
@@ -117,7 +117,7 @@
       </article>
       <article class="plaza-card glass rounded-[28px] p-6">
         <div class="mb-5 flex items-center gap-4">
-          <div class="grid h-16 w-16 place-items-center rounded-3xl avatar-orb text-xl font-black text-white" style="--from:#006686;--to:#7ed4fd">MK</div>
+          <div class="grid h-16 w-16 place-items-center rounded-3xl avatar-orb text-xl font-black text-white" style="--from:#0084ff;--to:#6cb6ff">MK</div>
           <div>
             <h3 class="text-2xl font-extrabold">Maya K. Twin</h3>
             <p class="text-sm font-bold text-secondary">Design chat · visual warmth</p>
@@ -127,7 +127,7 @@
       </article>
       <article class="plaza-card glass rounded-[28px] p-6">
         <div class="mb-5 flex items-center gap-4">
-          <div class="grid h-16 w-16 place-items-center rounded-3xl avatar-orb text-xl font-black text-white" style="--from:#8a486f;--to:#d8b4fe">SJ</div>
+          <div class="grid h-16 w-16 place-items-center rounded-3xl avatar-orb text-xl font-black text-white" style="--from:#056de8;--to:#c4dcff">SJ</div>
           <div>
             <h3 class="text-2xl font-extrabold">Sarah J. Twin</h3>
             <p class="text-sm font-bold text-tertiary">Romance pace · soft boundaries</p>

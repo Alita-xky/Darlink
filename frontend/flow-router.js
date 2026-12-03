@@ -455,7 +455,7 @@
 
   // Apple-style polish layer (frontend/files/darlink-polish.css). Re-appended after the page
   // enhancers have injected their own <style> tags so it stays last in the cascade.
-  const POLISH_CSS_HREF = "/files/darlink-polish.css?v=20261120-5";
+  const POLISH_CSS_HREF = "/files/darlink-polish.css?v=20261203-zhihu-4";
   function ensurePolishCss(doc) {
     try {
       if (!doc || !doc.head) return;
@@ -514,24 +514,24 @@
     style.textContent = `
       .darlink-home-discovery-body{
         min-height:100vh;margin:0;
-        background:linear-gradient(135deg,#f9fbff 0%,#f7f1ff 48%,#eef9ff 100%);
-        font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#111c2d;
+        background:linear-gradient(135deg,#f9fbff 0%,#f0f6ff 48%,#eef9ff 100%);
+        font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#121212;
       }
       .darlink-home-shell.darlink-home-booting{
         min-height:100vh;display:grid;place-items:center;padding:32px;
       }
       .darlink-home-boot-card{
         width:min(420px,88vw);border-radius:28px;padding:28px 24px;text-align:center;
-        background:rgba(255,255,255,.72);border:1px solid rgba(111,80,146,.12);
+        background:rgba(255,255,255,.72);border:1px solid rgba(23,114,246,.12);
         box-shadow:0 24px 70px rgba(31,42,68,.1);
       }
       .darlink-home-boot-spinner{
         width:42px;height:42px;margin:0 auto 16px;border-radius:50%;
-        border:3px solid rgba(111,80,146,.16);border-top-color:#6f5092;
+        border:3px solid rgba(23,114,246,.16);border-top-color:#1772f6;
         animation:darlinkHomeBootSpin .8s linear infinite;
       }
       @keyframes darlinkHomeBootSpin{to{transform:rotate(360deg)}}
-      .darlink-home-boot-card p{margin:0;color:#604283;font-size:14px;font-weight:750;line-height:1.6}
+      .darlink-home-boot-card p{margin:0;color:#175199;font-size:14px;font-weight:750;line-height:1.6}
       .darlink-home-plaza-scroll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:16px;align-content:start}
       .darlink-home-twin-card{min-height:300px;display:flex;flex-direction:column;gap:10px;padding:18px;overflow:hidden;border:1px solid rgba(255,255,255,.78);border-radius:24px;background:rgba(255,255,255,.72)}
       .darlink-home-avatar{width:72px;height:72px;flex:0 0 72px;border-radius:22px;overflow:hidden}
@@ -627,8 +627,8 @@
   }
 
   function buildDefaultAvatarDataUri(initials) {
-    const from = "#6f5092";
-    const to = "#7ed4fd";
+    const from = "#1772f6";
+    const to = "#6cb6ff";
     const safe = String(initials || "DT").slice(0, 2).toUpperCase();
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="160" height="160" rx="46" fill="url(#g)"/><circle cx="122" cy="36" r="28" fill="rgba(255,255,255,.24)"/><text x="80" y="94" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="42" font-weight="800" fill="white">${safe}</text></svg>`;
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -895,12 +895,12 @@
       style.dataset.darlinkAuthHotfix = "true";
       style.textContent = `
         .darlink-forgot-password-row{display:flex;justify-content:flex-end;margin-top:-4px}
-        .darlink-forgot-password-link{border:0;background:transparent;color:#604283;font-size:13px;font-weight:750;cursor:pointer;text-decoration:underline;padding:0}
+        .darlink-forgot-password-link{border:0;background:transparent;color:#175199;font-size:13px;font-weight:750;cursor:pointer;text-decoration:underline;padding:0}
         .darlink-forgot-modal{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:20px;background:rgba(26,20,35,.42);backdrop-filter:blur(8px)}
         .darlink-forgot-dialog{width:min(100%,420px);border-radius:24px;padding:24px;background:rgba(255,255,255,.92);box-shadow:0 24px 60px rgba(38,20,64,.22);display:flex;flex-direction:column;gap:12px}
         .darlink-forgot-dialog h3{margin:0;font-size:22px;color:#2b193f}
         .darlink-forgot-dialog p{margin:0;font-size:13px;color:#5d5270;line-height:1.5}
-        .darlink-forgot-close{align-self:flex-end;border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:#6d607c}
+        .darlink-forgot-close{align-self:flex-end;border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:#8590a6}
         .darlink-secondary-btn[disabled]{opacity:.55;cursor:not-allowed}
       `;
       doc.head.appendChild(style);
@@ -1243,17 +1243,17 @@
       style.textContent = `
         .darlink-friend-dm-modal{position:fixed;inset:0;z-index:13000;display:grid;place-items:center;padding:16px;background:rgba(17,22,35,.45);backdrop-filter:blur(10px)}
         .darlink-friend-dm-dialog{width:min(100%,520px);max-height:min(82vh,720px);border-radius:24px;background:rgba(255,255,255,.94);box-shadow:0 28px 80px rgba(31,42,68,.22);display:flex;flex-direction:column;overflow:hidden}
-        .darlink-friend-dm-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(111,80,146,.12)}
-        .darlink-friend-dm-head h3{margin:0;flex:1;font-size:18px;color:#111c2d}
-        .darlink-friend-dm-close{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:#6d607c}
+        .darlink-friend-dm-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(23,114,246,.12)}
+        .darlink-friend-dm-head h3{margin:0;flex:1;font-size:18px;color:#121212}
+        .darlink-friend-dm-close{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer;color:#8590a6}
         .darlink-friend-dm-messages{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(180deg,rgba(249,249,255,.9),rgba(255,255,255,.72))}
         .darlink-friend-dm-bubble{max-width:82%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.55;word-break:break-word}
-        .darlink-friend-dm-bubble.is-me{align-self:flex-end;background:linear-gradient(135deg,#6f5092,#006686);color:#fff;border-bottom-right-radius:6px}
-        .darlink-friend-dm-bubble.is-them{align-self:flex-start;background:rgba(255,255,255,.88);color:#111c2d;border:1px solid rgba(111,80,146,.12);border-bottom-left-radius:6px}
-        .darlink-friend-dm-compose{display:flex;gap:10px;padding:14px 16px;border-top:1px solid rgba(111,80,146,.12)}
-        .darlink-friend-dm-compose input{flex:1;border-radius:999px;border:1px solid rgba(111,80,146,.18);padding:12px 16px;font-size:14px;background:rgba(255,255,255,.88)}
-        .darlink-friend-dm-compose button{border:0;border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#6f5092,#006686);color:#fff}
-        .darlink-friend-dm-empty{margin:auto;color:#6d607c;font-size:13px;text-align:center;padding:24px 12px}
+        .darlink-friend-dm-bubble.is-me{align-self:flex-end;background:linear-gradient(135deg,#1772f6,#0084ff);color:#fff;border-bottom-right-radius:6px}
+        .darlink-friend-dm-bubble.is-them{align-self:flex-start;background:rgba(255,255,255,.88);color:#121212;border:1px solid rgba(23,114,246,.12);border-bottom-left-radius:6px}
+        .darlink-friend-dm-compose{display:flex;gap:10px;padding:14px 16px;border-top:1px solid rgba(23,114,246,.12)}
+        .darlink-friend-dm-compose input{flex:1;border-radius:999px;border:1px solid rgba(23,114,246,.18);padding:12px 16px;font-size:14px;background:rgba(255,255,255,.88)}
+        .darlink-friend-dm-compose button{border:0;border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#1772f6,#0084ff);color:#fff}
+        .darlink-friend-dm-empty{margin:auto;color:#8590a6;font-size:13px;text-align:center;padding:24px 12px}
         .darlink-profile-friend-list .darlink-friend-actions{margin-left:auto}
       `;
       doc.head.appendChild(style);
@@ -1468,7 +1468,7 @@
         }
         .darlink-profile-signal-tags em{
           display:inline-flex;align-items:center;font-style:normal;border-radius:999px;
-          background:#efdbff;color:#604283;padding:6px 10px;font-size:12px;font-weight:850;
+          background:#e5efff;color:#175199;padding:6px 10px;font-size:12px;font-weight:850;
           line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
         }
         body.darlink-page-chat-explore-potential-with-ai-twin .darlink-avatar-chat header{
@@ -1486,18 +1486,18 @@
           display:flex;align-items:baseline;justify-content:space-between;gap:8px;
         }
         .darlink-twin-similarity-label{
-          font-size:12px;font-weight:850;color:#8a486f;letter-spacing:.04em;white-space:nowrap;
+          font-size:12px;font-weight:850;color:#056de8;letter-spacing:.04em;white-space:nowrap;
         }
         .darlink-twin-similarity-value{
-          font-size:18px;font-weight:950;color:#604283;line-height:1;font-variant-numeric:tabular-nums;
+          font-size:18px;font-weight:950;color:#175199;line-height:1;font-variant-numeric:tabular-nums;
         }
         .darlink-twin-similarity-track{
-          height:8px;border-radius:999px;background:rgba(111,80,146,.12);overflow:hidden;
+          height:8px;border-radius:999px;background:rgba(23,114,246,.12);overflow:hidden;
           box-shadow:inset 0 1px 2px rgba(31,42,68,.06);
         }
         .darlink-twin-similarity-fill{
           height:100%;width:0%;border-radius:inherit;
-          background:linear-gradient(90deg,#6f5092,#7ed4fd,#006686);
+          background:linear-gradient(90deg,#1772f6,#6cb6ff,#0084ff);
           transition:width .45s ease;
         }
         @media(max-width:640px){
@@ -1507,8 +1507,8 @@
         .darlink-self-chat-head>div{min-width:0}
         .darlink-self-chat-avatar{
           width:52px;height:52px;border-radius:18px;overflow:hidden;flex:0 0 auto;
-          background:linear-gradient(135deg,#6f5092,#7ed4fd);
-          box-shadow:0 12px 28px rgba(111,80,146,.18);display:grid;place-items:center;
+          background:linear-gradient(135deg,#1772f6,#6cb6ff);
+          box-shadow:0 12px 28px rgba(23,114,246,.18);display:grid;place-items:center;
         }
         .darlink-self-chat-avatar img{width:100%;height:100%;object-fit:cover;display:block}
         body.darlink-page-chat-explore-potential-with-ai-twin .darlink-avatar-refine-shell{

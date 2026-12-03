@@ -33,7 +33,7 @@
       name: "Elena Jiang",
       initials: "EJ",
       subtitle: "AI Match • 98% Compatibility",
-      colors: ["#6f5092", "#fcaad6"],
+      colors: ["#1772f6", "#8fc1ff"],
       opener: "I noticed your curiosity spikes around design systems and quiet study spaces. That feels rare in a very good way.",
       userLine: "That actually sounds like me. What made you notice that?",
       followup: "Your answers balance structure with warmth. I would start with a low-pressure campus walk and one shared project idea.",
@@ -43,7 +43,7 @@
       name: "Aria Liu",
       initials: "AL",
       subtitle: "AI Match • 94% Study Rhythm",
-      colors: ["#006686", "#7ed4fd"],
+      colors: ["#0084ff", "#6cb6ff"],
       opener: "Your study pattern matches mine: focused sprints, clear goals, and a gentle check-in when energy drops.",
       userLine: "That sounds useful. How do you usually keep someone accountable?",
       followup: "I like shared milestones more than pressure. A short plan, a timer, then a real break usually works best.",
@@ -53,7 +53,7 @@
       name: "Sarah J.",
       initials: "SJ",
       subtitle: "AI Match • 91% Emotional Pace",
-      colors: ["#8a486f", "#d8b4fe"],
+      colors: ["#056de8", "#c4dcff"],
       opener: "I think we both prefer conversations that start softly and become honest over time.",
       userLine: "Yes, I do not like rushing into intensity.",
       followup: "Same. I would rather build trust through small, consistent signals than make the first chat performative.",
@@ -63,7 +63,7 @@
       name: "Maya K.",
       initials: "MK",
       subtitle: "AI Match • 92% Creative Resonance",
-      colors: ["#d8b4fe", "#6f5092"],
+      colors: ["#c4dcff", "#1772f6"],
       opener: "I saw strong overlap in minimalist digital art, speculative reading, and late-night idea building.",
       userLine: "That is a very specific overlap. What would you start with?",
       followup: "A tiny design critique exchange would be perfect: one reference each, then coffee if the rhythm feels easy.",
@@ -73,7 +73,7 @@
       name: "Rui Deng",
       initials: "RD",
       subtitle: "AI Match • 88% Project Energy",
-      colors: ["#7ed4fd", "#6f5092"],
+      colors: ["#6cb6ff", "#1772f6"],
       opener: "You both seem to turn social energy into projects instead of small talk.",
       userLine: "That is true. I like doing something while talking.",
       followup: "Then a mini-build session might be better than a normal coffee chat.",
@@ -83,7 +83,7 @@
       name: "Lina Xu",
       initials: "LX",
       subtitle: "AI Match • 86% Calm Focus",
-      colors: ["#fcaad6", "#7ed4fd"],
+      colors: ["#8fc1ff", "#6cb6ff"],
       opener: "Your signals suggest a calm, practical match: fewer messages, better follow-through.",
       userLine: "I prefer that. Constant messaging is tiring.",
       followup: "Then one planned check-in beats a hundred scattered replies.",
@@ -93,7 +93,7 @@
       name: "Zoe Huang",
       initials: "ZH",
       subtitle: "AI Match • 89% Social Curiosity",
-      colors: ["#006686", "#d8b4fe"],
+      colors: ["#0084ff", "#c4dcff"],
       opener: "You both seem open to new people, but only when the context feels safe and not too loud.",
       userLine: "Exactly. I like social plans with a reason.",
       followup: "A campus event with an easy exit plan would fit that style.",
@@ -103,7 +103,7 @@
       name: "Priya Tan",
       initials: "PT",
       subtitle: "AI Match • 87% Food Trail Fit",
-      colors: ["#8a486f", "#fcaad6"],
+      colors: ["#056de8", "#8fc1ff"],
       opener: "Your food and conversation signals line up around late-night comfort spots and thoughtful questions.",
       userLine: "That sounds like a good first meeting.",
       followup: "A small food trail gives enough movement to avoid awkward silence.",
@@ -113,7 +113,7 @@
       name: "Yuki Ito",
       initials: "YI",
       subtitle: "AI Match • 85% Gentle Momentum",
-      colors: ["#6f5092", "#7ed4fd"],
+      colors: ["#1772f6", "#6cb6ff"],
       opener: "You both seem to prefer slow momentum: warm, curious, and not over-explained too early.",
       userLine: "That feels comfortable.",
       followup: "Then the best start is probably a short message that leaves room to continue.",
@@ -126,7 +126,7 @@
       name: "Astra Chen",
       initials: "AC",
       subtitle: "Study Sync • Quantum Physics • 98% Match",
-      colors: ["#006686", "#d8b4fe"],
+      colors: ["#0084ff", "#c4dcff"],
       opener: "Your focus pattern matches mine: quiet blocks, hard problems first, and short reflection after each sprint.",
       userLine: "That is exactly how I work. What would our first study session look like?",
       followup: "I would start with a 90-minute quantum notes sprint, then compare one question each instead of trying to cover everything.",
@@ -136,7 +136,7 @@
       name: "Elara Vance",
       initials: "EV",
       subtitle: "Study Sync • Cognitive Science • 94% Match",
-      colors: ["#6f5092", "#7ed4fd"],
+      colors: ["#1772f6", "#6cb6ff"],
       opener: "I noticed your answers value thoughtful debate, but only when the tone stays respectful and useful.",
       userLine: "Yes. I like disagreement when it helps the idea get sharper.",
       followup: "Then we could use a debate-and-summary rhythm: one claim, one challenge, one shared takeaway.",
@@ -146,7 +146,7 @@
       name: "Julian Reed",
       initials: "JR",
       subtitle: "Study Sync • Literature • 88% Match",
-      colors: ["#8a486f", "#7ed4fd"],
+      colors: ["#056de8", "#6cb6ff"],
       opener: "Your creative signal is strong. I think you study best when concepts become stories, not just notes.",
       userLine: "That makes sense. I remember ideas when they have a shape.",
       followup: "Then I would help you map a reading into themes, images, and one memorable argument.",
@@ -156,7 +156,7 @@
       name: "Leo Zhang",
       initials: "LZ",
       subtitle: "Social Companion • Ramen Hunter • 98% Taste Match",
-      colors: ["#f59e0b", "#8a486f"],
+      colors: ["#f59e0b", "#056de8"],
       opener: "Your late-night food signal is very clear: comfort food, honest conversation, and no over-planned itinerary.",
       userLine: "That sounds like a good food walk. Where would you start?",
       followup: "A small ramen place first, then a quiet dessert stop if the conversation feels easy.",
@@ -166,7 +166,7 @@
       name: "Sarah Lin",
       initials: "SL",
       subtitle: "Social Companion • Matcha Notes • 92% Taste Match",
-      colors: ["#2f855a", "#7ed4fd"],
+      colors: ["#2f855a", "#6cb6ff"],
       opener: "You both seem to prefer food plans that are calm, cozy, and easy to leave open-ended.",
       userLine: "I like that. Low pressure matters.",
       followup: "Then matcha near the library is better than a crowded restaurant for the first chat.",
@@ -176,7 +176,7 @@
       name: "Marcus Park",
       initials: "MP",
       subtitle: "Social Companion • Pizza Debate • 88% Taste Match",
-      colors: ["#ef4444", "#fcaad6"],
+      colors: ["#ef4444", "#8fc1ff"],
       opener: "Your food profile has playful debate energy. A best-slice argument could break the ice fast.",
       userLine: "That is fun. I like food opinions that are not too serious.",
       followup: "Perfect. I would start with one bold ranking and let the conversation move from there.",
@@ -186,7 +186,7 @@
       name: "Elena Wu",
       initials: "EW",
       subtitle: "Social Companion • Pastry Study Buddy • 85% Taste Match",
-      colors: ["#d97706", "#d8b4fe"],
+      colors: ["#d97706", "#c4dcff"],
       opener: "You both use small treats as a way to make study pressure feel manageable.",
       userLine: "That is very true. A pastry break can reset everything.",
       followup: "Then a bakery-and-study plan would feel natural: one pastry, one shared task, one easy conversation.",
@@ -196,7 +196,7 @@
       name: "Elias Vance",
       initials: "EV",
       subtitle: "Deep Romance • Gentle Soul • 98% Resonance",
-      colors: ["#6f5092", "#fcaad6"],
+      colors: ["#1772f6", "#8fc1ff"],
       opener: "Your emotional rhythm suggests you prefer sincerity without pressure. I would start slowly and listen carefully.",
       userLine: "That is important to me. I do not like performative intensity.",
       followup: "Then the first step should be a small honest question, not a grand confession.",
@@ -206,7 +206,7 @@
       name: "Lyra Chen",
       initials: "LC",
       subtitle: "Deep Romance • Visionary • 94% Resonance",
-      colors: ["#8a486f", "#7ed4fd"],
+      colors: ["#056de8", "#6cb6ff"],
       opener: "You both seem drawn to future-facing dreams, but you still need emotional steadiness underneath.",
       userLine: "Yes. Ambition is attractive only when it feels grounded.",
       followup: "Then I would talk about what you want to build, and also what helps you feel safe while building it.",
@@ -216,7 +216,7 @@
       name: "Julian Thorne",
       initials: "JT",
       subtitle: "Deep Romance • Logical Heart • 89% Resonance",
-      colors: ["#111c2d", "#d8b4fe"],
+      colors: ["#121212", "#c4dcff"],
       opener: "Your compatibility is quieter: honesty, structure, and room to think before replying.",
       userLine: "That sounds comforting. I do not need constant messages.",
       followup: "Then the match should respect pauses. Thoughtful timing can be more romantic than speed.",
@@ -226,7 +226,7 @@
       name: "Aria Liu Twin",
       initials: "AL",
       subtitle: "Digital Human Plaza • Calm Precision",
-      colors: ["#6f5092", "#fcaad6"],
+      colors: ["#1772f6", "#8fc1ff"],
       opener: "I am tuned to focused study energy, visible commitments, and gentle accountability.",
       userLine: "Can you help me structure my week without making it stressful?",
       followup: "Yes. I would split it into a few small promises and protect time for recovery.",
@@ -236,7 +236,7 @@
       name: "Maya K. Twin",
       initials: "MK",
       subtitle: "Digital Human Plaza • Visual Warmth",
-      colors: ["#006686", "#7ed4fd"],
+      colors: ["#0084ff", "#6cb6ff"],
       opener: "I respond best through references, quick sketches, and design examples that make vague ideas visible.",
       userLine: "That is useful. I often think visually.",
       followup: "Then we can turn each idea into a tiny visual brief before you share it with someone else.",
@@ -246,7 +246,7 @@
       name: "Sarah J. Twin",
       initials: "SJ",
       subtitle: "Digital Human Plaza • Soft Boundaries",
-      colors: ["#8a486f", "#d8b4fe"],
+      colors: ["#056de8", "#c4dcff"],
       opener: "I am built to keep first messages warm, emotionally safe, and not over-performative.",
       userLine: "That would help. First messages make me hesitate.",
       followup: "Then we can write an opener that sounds like you and leaves space for the other person.",
@@ -938,16 +938,16 @@
 
   function typographyPolishCss() {
     return `
-      body.darlink-page-polished{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#111c2d;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+      body.darlink-page-polished{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#121212;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       body.darlink-page-polished h1,body.darlink-page-polished .text-display-lg{font-size:clamp(28px,3.6vw,42px)!important;line-height:1.12!important;font-weight:800!important;letter-spacing:-.02em}
       body.darlink-page-polished h2,body.darlink-page-polished .text-headline-lg{font-size:clamp(22px,2.4vw,30px)!important;line-height:1.18!important;font-weight:800!important}
       body.darlink-page-polished h3,body.darlink-page-polished .text-headline-md{font-size:18px!important;line-height:1.28!important;font-weight:750!important}
       body.darlink-page-polished p,body.darlink-page-polished .text-body-md{font-size:14px!important;line-height:1.62!important}
       body.darlink-page-polished .text-label-lg,body.darlink-page-polished .font-label-lg{font-size:13px!important;line-height:1.4!important;font-weight:700!important}
       body.darlink-page-polished .text-label-sm,body.darlink-page-polished .font-label-sm{font-size:11px!important;line-height:1.35!important;font-weight:700!important;letter-spacing:.04em}
-      .darlink-lang-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.56);border:1px solid rgba(111,80,146,.12)}
-      .darlink-lang-btn{border:0;border-radius:999px;background:transparent;color:#604283;min-width:34px;min-height:30px;padding:0 8px;font-size:11px;font-weight:900;cursor:pointer}
-      .darlink-lang-btn.is-active{background:linear-gradient(135deg,#6f5092,#006686);color:white;box-shadow:0 8px 18px rgba(111,80,146,.18)}
+      .darlink-lang-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.56);border:1px solid rgba(23,114,246,.12)}
+      .darlink-lang-btn{border:0;border-radius:999px;background:transparent;color:#175199;min-width:34px;min-height:30px;padding:0 8px;font-size:11px;font-weight:900;cursor:pointer}
+      .darlink-lang-btn.is-active{background:linear-gradient(135deg,#1772f6,#0084ff);color:white;box-shadow:0 8px 18px rgba(23,114,246,.18)}
       .darlink-login-lang-wrap,.darlink-onboarding-lang-wrap{position:fixed;top:18px;right:18px;z-index:120}
       @media(max-width:700px){.darlink-login-lang-wrap,.darlink-onboarding-lang-wrap{top:12px;right:12px}}
     `;
@@ -1599,7 +1599,7 @@
   }
 
   function avatarDataUri(initials, colors) {
-    const [from, to] = colors || ["#6f5092", "#7ed4fd"];
+    const [from, to] = colors || ["#1772f6", "#6cb6ff"];
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="160" height="160" rx="46" fill="url(#g)"/><circle cx="122" cy="36" r="28" fill="rgba(255,255,255,.24)"/><text x="80" y="94" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="42" font-weight="800" fill="white">${initials}</text></svg>`;
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   }
@@ -1613,7 +1613,7 @@
     const avatar = String(profile.avatar || profile.avatar_url || "").trim();
     if (isAvatarImageSrc(avatar)) return avatar;
     const initials = profile.initials || displayInitials(fallbackName || profile.name || "DT");
-    return avatarDataUri(initials, profile.colors || ["#6f5092", "#7ed4fd"]);
+    return avatarDataUri(initials, profile.colors || ["#1772f6", "#6cb6ff"]);
   }
 
   function chatProfileFromContext() {
@@ -1634,7 +1634,7 @@
         id: context.id,
         name: copy("Classmate", "同学", "同學"),
         initials: "DT",
-        colors: ["#6f5092", "#fcaad6"],
+        colors: ["#1772f6", "#8fc1ff"],
         body: "",
       });
     }
@@ -1800,7 +1800,7 @@
       name: item.name,
       initials: item.initials && item.initials !== "DT" ? item.initials : displayInitials(item.name || "", "DT"),
       subtitle: copy("AI twin · speaks in their voice", "AI 分身 · 用本人的口吻聊天", "AI 分身 · 用本人的口吻聊天"),
-      colors: item.colors || ["#6f5092", "#fcaad6"],
+      colors: item.colors || ["#1772f6", "#8fc1ff"],
       opener: item.body || copy(
         "Hey! What have you been up to lately?",
         "嗨～最近在忙啥呀？",
@@ -1836,7 +1836,7 @@
             <div>${(item.tags || []).slice(0, 4).map((tag) => `<em>${escapeHtml(tag)}</em>`).join("")}</div>
           </article>`).join("")}
         </div>
-        <button type="button" class="darlink-refine-btn" data-action="icebreak-plaza-twin" data-darlink-local-control="true" style="margin-bottom:10px;background:#5b3d8a">
+        <button type="button" class="darlink-refine-btn" data-action="icebreak-plaza-twin" data-darlink-local-control="true" style="margin-bottom:10px;background:#1772f6">
           ${copy("Let our twins talk first", "让分身先聊聊", "讓分身先聊聊")}
         </button>
         <button type="button" class="darlink-refine-btn" data-action="chat-plaza-twin" data-profile-id="${escapeHtml(card.profile_id || "")}" data-darlink-local-control="true">
@@ -1860,24 +1860,24 @@
       .darlink-icebreak-close{margin-left:auto;width:30px;height:30px;border:0;border-radius:999px;background:#f2f2f7;color:#6e6e73;font-size:17px;cursor:pointer}
       .darlink-icebreak-stances{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
       .darlink-icebreak-stances span{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:#f2f2f7;color:#424245}
-      .darlink-icebreak-stances span.me{background:rgba(91,61,138,.12);color:#4d3277}
+      .darlink-icebreak-stances span.me{background:rgba(23,114,246,.12);color:#0e5fd8}
       .darlink-icebreak-chat{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px;min-height:120px}
       .darlink-icebreak-line{display:flex;flex-direction:column;max-width:82%;animation:darlinkIbIn .35s cubic-bezier(.25,.1,.25,1) both}
       .darlink-icebreak-line.them{align-self:flex-start}.darlink-icebreak-line.me{align-self:flex-end;align-items:flex-end}
       .darlink-icebreak-line small{font-size:11px;color:#8e8e93;margin:0 6px 2px}
       .darlink-icebreak-line div{padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.45}
       .darlink-icebreak-line.them div{background:#f2f2f7;border-bottom-left-radius:6px}
-      .darlink-icebreak-line.me div{background:#5b3d8a;color:#fff;border-bottom-right-radius:6px}
+      .darlink-icebreak-line.me div{background:#1772f6;color:#fff;border-bottom-right-radius:6px}
       .darlink-icebreak-typing{align-self:flex-start;display:inline-flex;gap:4px;padding:12px 14px;border-radius:18px;background:#f2f2f7}
-      .darlink-icebreak-typing.me{align-self:flex-end;background:rgba(91,61,138,.14)}
+      .darlink-icebreak-typing.me{align-self:flex-end;background:rgba(23,114,246,.14)}
       .darlink-icebreak-typing i{width:6px;height:6px;border-radius:50%;background:#8e8e93;animation:darlinkIbDot 1s infinite}
       .darlink-icebreak-typing i:nth-child(2){animation-delay:.15s}.darlink-icebreak-typing i:nth-child(3){animation-delay:.3s}
       .darlink-icebreak-result{margin-top:14px;padding:14px;border-radius:16px;background:#f5f5f7;animation:darlinkIbIn .4s ease both}
-      .darlink-icebreak-result b{display:block;font-size:12px;color:#5b3d8a;margin-bottom:4px}
+      .darlink-icebreak-result b{display:block;font-size:12px;color:#1772f6;margin-bottom:4px}
       .darlink-icebreak-result p{margin:0 0 10px;font-size:15px;line-height:1.5}
       .darlink-icebreak-actions{display:flex;flex-wrap:wrap;gap:8px}
       .darlink-icebreak-actions button{border:0;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:#1d1d1f;box-shadow:0 0 0 .5px rgba(0,0,0,.1)}
-      .darlink-icebreak-actions button.primary{background:#5b3d8a;color:#fff;box-shadow:none}
+      .darlink-icebreak-actions button.primary{background:#1772f6;color:#fff;box-shadow:none}
       @keyframes darlinkIbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
       @keyframes darlinkIbDot{0%,80%,100%{opacity:.3}40%{opacity:1}}
       @media (prefers-reduced-motion: reduce){.darlink-icebreak-line,.darlink-icebreak-result{animation:none}}
@@ -3323,7 +3323,7 @@
       if (!nextHint) {
         nextHint = doc.createElement("span");
         nextHint.id = "darlinkNextHint";
-        nextHint.style.cssText = "font-size:12px;font-weight:800;color:#8a486f;align-self:center;white-space:nowrap";
+        nextHint.style.cssText = "font-size:12px;font-weight:800;color:#056de8;align-self:center;white-space:nowrap";
         nextButton.before(nextHint);
       }
       const questionsLeft = Math.max(0, questions.length - state.index);
@@ -3958,7 +3958,7 @@
       body: item.body || "",
       tags: (item.tags || item.twinTags || []).slice(0, 4),
       initials: item.initials || "DT",
-      colors: item.colors || ["#6f5092", "#fcaad6"],
+      colors: item.colors || ["#1772f6", "#8fc1ff"],
       avatar: item.avatar || "",
     }));
     return realUsers;
@@ -4281,15 +4281,15 @@
   // ---- Twin daily (分身日报): who chatted with my twin, calibrate its replies, answer in person ----
   function twinDailyCss() {
     return `
-      .dtd,.dtd-sheet{--ink:#1d1d1f;--ink2:#6e6e73;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--accent:#5b3d8a;color:var(--ink)}
-      .dtd{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(246,240,255,.92));
-        box-shadow:0 0 0 .5px var(--line),0 10px 30px rgba(91,61,138,.08)}
+      .dtd,.dtd-sheet{--ink:#1d1d1f;--ink2:#6e6e73;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--accent:#1772f6;color:var(--ink)}
+      .dtd{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(240,246,255,.92));
+        box-shadow:0 0 0 .5px var(--line),0 10px 30px rgba(23,114,246,.08)}
       .dtd-left{flex:1;min-width:0}
-      .dtd-kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--accent);background:rgba(91,61,138,.1);border-radius:999px;padding:3px 9px;margin-bottom:8px}
+      .dtd-kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--accent);background:rgba(23,114,246,.1);border-radius:999px;padding:3px 9px;margin-bottom:8px}
       .dtd h3{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-.01em}
       .dtd p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2)}
       .dtd-faces{display:flex;margin-top:10px}
-      .dtd-faces span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;margin-right:-6px;border:2px solid #fff;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6f5092,#fcaad6)}
+      .dtd-faces span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;margin-right:-6px;border:2px solid #fff;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,#1772f6,#8fc1ff)}
       .dtd-open{flex:0 0 auto;border:0;border-radius:999px;padding:11px 18px;background:var(--ink);color:#fff;font-size:14px;font-weight:650;cursor:pointer}
       .dtd-sheet{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
       .dtd-panel{width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.2);overflow:hidden}
@@ -4300,10 +4300,10 @@
       .dtd-scroll{overflow:auto;padding:0 18px 18px;flex:1}
       .dtd-intro{font-size:13px;line-height:1.55;color:var(--ink2);background:#f7f4fb;border-radius:12px;padding:10px 12px;margin-bottom:12px}
       .dtd-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:12px 0;border-bottom:.5px solid var(--line);cursor:pointer}
-      .dtd-item .av{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#6f5092,#fcaad6)}
+      .dtd-item .av{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(135deg,#1772f6,#8fc1ff)}
       .dtd-item .mid{flex:1;min-width:0}.dtd-item b{font-size:15px}.dtd-item small{color:var(--ink2);font-size:12px;margin-left:6px}
       .dtd-item .pv{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-      .dtd-badge{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;background:rgba(91,61,138,.1);color:var(--accent)}
+      .dtd-badge{flex:0 0 auto;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;background:rgba(23,114,246,.1);color:var(--accent)}
       .dtd-badge.wait{background:rgba(255,59,48,.12);color:#d70015}
       .dtd-msgs{display:grid;gap:10px;padding-top:4px}
       .dtd-msg{max-width:84%;font-size:14px;line-height:1.5}
@@ -4323,7 +4323,7 @@
       .dtd-foot textarea{flex:1;min-width:0;min-height:42px;max-height:110px;border:0;border-radius:12px;background:var(--fill);padding:10px 12px;font:inherit;font-size:14px;resize:vertical;outline:none}
       .dtd-foot .send{border:0;border-radius:12px;padding:11px 14px;background:var(--ink);color:#fff;font-size:14px;font-weight:650;cursor:pointer;flex:0 0 auto}
       .dtd-foot .hint{font-size:11px;color:var(--ink2);margin:6px 2px 0}
-      .dtd-meet{border:0;border-radius:999px;padding:7px 12px;background:rgba(91,61,138,.1);color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;flex:0 0 auto}
+      .dtd-meet{border:0;border-radius:999px;padding:7px 12px;background:rgba(23,114,246,.1);color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;flex:0 0 auto}
       @media(max-width:640px){.dtd{flex-direction:column;align-items:stretch;padding:16px}.dtd-open{width:100%}.dtd-sheet{padding:0;align-items:flex-end}.dtd-panel{border-radius:20px 20px 0 0;max-height:94vh}}
     `;
   }
@@ -4637,26 +4637,26 @@
     return `
       .darlink-stance-card{max-width:min(520px,92%)!important;padding:16px 16px 14px!important;background:#fff!important;border:.5px solid rgba(0,0,0,.08)!important;
         box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 22px rgba(0,0,0,.06)!important;border-radius:18px!important;color:#1d1d1f!important;white-space:normal!important}
-      .darlink-stance-kicker{font-size:12px;font-weight:600;color:#5b3d8a;letter-spacing:.02em}
+      .darlink-stance-kicker{font-size:12px;font-weight:600;color:#1772f6;letter-spacing:.02em}
       .darlink-stance-q{margin:6px 0 4px;font-size:17px;font-weight:650;line-height:1.4;letter-spacing:-.01em}
       .darlink-stance-bg{font-size:13px;line-height:1.5;color:#6e6e73}
       .darlink-stance-reason{width:100%;margin:12px 0 0;padding:10px 12px;border-radius:12px;border:.5px solid rgba(0,0,0,.12);background:#f5f5f7;font-size:14px;outline:none}
-      .darlink-stance-reason:focus{border-color:rgba(91,61,138,.5);box-shadow:0 0 0 3px rgba(91,61,138,.12)}
+      .darlink-stance-reason:focus{border-color:rgba(23,114,246,.5);box-shadow:0 0 0 3px rgba(23,114,246,.12)}
       .darlink-stance-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-      .darlink-stance-options button{border:0;border-radius:999px;padding:9px 14px;background:rgba(91,61,138,.1);color:#4d3277;font-size:14px;font-weight:600;cursor:pointer;
+      .darlink-stance-options button{border:0;border-radius:999px;padding:9px 14px;background:rgba(23,114,246,.1);color:#0e5fd8;font-size:14px;font-weight:600;cursor:pointer;
         transition:transform .12s ease,background .2s ease}
-      .darlink-stance-options button:hover{background:rgba(91,61,138,.18)}
+      .darlink-stance-options button:hover{background:rgba(23,114,246,.18)}
       .darlink-stance-options button:active{transform:scale(.97)}
       .darlink-stance-results{display:grid;gap:8px;margin-top:12px}
       .darlink-stance-bar{position:relative;overflow:hidden;border-radius:10px;background:#f5f5f7;padding:8px 12px;font-size:14px;display:flex;justify-content:space-between;gap:10px}
-      .darlink-stance-bar i{position:absolute;inset:0 auto 0 0;background:rgba(91,61,138,.12);transition:width .6s cubic-bezier(.25,.1,.25,1)}
-      .darlink-stance-bar.is-mine i{background:rgba(91,61,138,.28)}
+      .darlink-stance-bar i{position:absolute;inset:0 auto 0 0;background:rgba(23,114,246,.12);transition:width .6s cubic-bezier(.25,.1,.25,1)}
+      .darlink-stance-bar.is-mine i{background:rgba(23,114,246,.28)}
       .darlink-stance-bar span,.darlink-stance-bar b{position:relative}
       .darlink-stance-bar.is-mine span{font-weight:650}
-      .darlink-stance-verdict{margin-top:10px;font-size:13px;color:#5b3d8a;font-weight:600}
+      .darlink-stance-verdict{margin-top:10px;font-size:13px;color:#1772f6;font-weight:600}
       .darlink-stance-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
       .darlink-stance-actions button{border:0;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;background:#f5f5f7;color:#1d1d1f}
-      .darlink-stance-actions button.primary{background:#5b3d8a;color:#fff}
+      .darlink-stance-actions button.primary{background:#1772f6;color:#fff}
       .darlink-stance-actions button[disabled]{opacity:.55;cursor:default}
       .darlink-stance-take{margin-top:12px;padding:12px;border-radius:12px;background:#f5f5f7;font-size:14px;line-height:1.55}
       .darlink-stance-take textarea{width:100%;min-height:64px;border:0;background:transparent;font:inherit;resize:vertical;outline:none}
@@ -4989,30 +4989,30 @@
       .glowing-sphere-3d{cursor:pointer}
       .glowing-sphere-3d .darlink-self-label{display:block;max-width:78px;text-align:center;font-size:clamp(13px,1.5vw,18px)!important;line-height:1.12!important;letter-spacing:0!important;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
       .darlink-match-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10;overflow:visible}
-      .darlink-live-line{stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(126,212,253,.34));animation:darlinkLinePulse 2.8s ease-in-out infinite}
-      .darlink-live-line.is-selected{filter:drop-shadow(0 0 8px rgba(252,170,214,.5))}
+      .darlink-live-line{stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(108,182,255,.34));animation:darlinkLinePulse 2.8s ease-in-out infinite}
+      .darlink-live-line.is-selected{filter:drop-shadow(0 0 8px rgba(143,193,255,.5))}
       @keyframes darlinkLinePulse{0%,100%{opacity:.34}50%{opacity:.76}}
       .darlink-match-node-wrap{position:absolute;z-index:22;display:flex;flex-direction:column;align-items:center;gap:6px;width:122px;min-height:104px;transform:translate(-50%,-50%);pointer-events:auto;--node-size:54px}
-      .darlink-match-node{position:relative;width:var(--node-size);height:var(--node-size);border-radius:999px;border:2px solid rgba(255,255,255,.72);display:grid;place-items:center;cursor:pointer;color:#fff;font-weight:950;background:linear-gradient(135deg,var(--from,#6f5092),var(--to,#fcaad6));box-shadow:0 9px 22px rgba(111,80,146,.34);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;overflow:hidden}
+      .darlink-match-node{position:relative;width:var(--node-size);height:var(--node-size);border-radius:999px;border:2px solid rgba(255,255,255,.72);display:grid;place-items:center;cursor:pointer;color:#fff;font-weight:950;background:linear-gradient(135deg,var(--from,#1772f6),var(--to,#8fc1ff));box-shadow:0 9px 22px rgba(23,114,246,.34);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;overflow:hidden}
       .darlink-match-node img{width:100%;height:100%;object-fit:cover;display:block}
       .darlink-match-node span{font-size:13px;letter-spacing:0}
-      .darlink-match-node-wrap:hover .darlink-match-node{transform:scale(1.08);box-shadow:0 14px 30px rgba(111,80,146,.42)}
-      .darlink-match-node-wrap.is-selected .darlink-match-node{border-color:#fff;box-shadow:0 0 0 3px rgba(219,184,255,.85),0 12px 28px rgba(111,80,146,.46)}
-      .darlink-node-score{position:absolute;top:calc(var(--node-size) - 17px);left:50%;transform:translateX(8px);z-index:24;min-width:34px;text-align:center;background:#111c2d;color:#fff;font-size:10px;line-height:1;padding:5px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.78);box-shadow:0 7px 16px rgba(17,28,45,.24);white-space:nowrap;pointer-events:none}
-      .darlink-match-name{max-width:118px;min-height:30px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.78);backdrop-filter:blur(10px);color:#111c2d;font-size:11px;font-weight:850;line-height:1.18;text-align:center;box-shadow:0 7px 18px rgba(31,42,68,.12);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;pointer-events:none}
-      .darlink-match-empty{width:100%;text-align:center;color:#4a454f;font-size:14px;padding:22px 8px;line-height:1.6}
+      .darlink-match-node-wrap:hover .darlink-match-node{transform:scale(1.08);box-shadow:0 14px 30px rgba(23,114,246,.42)}
+      .darlink-match-node-wrap.is-selected .darlink-match-node{border-color:#fff;box-shadow:0 0 0 3px rgba(196,220,255,.85),0 12px 28px rgba(23,114,246,.46)}
+      .darlink-node-score{position:absolute;top:calc(var(--node-size) - 17px);left:50%;transform:translateX(8px);z-index:24;min-width:34px;text-align:center;background:#121212;color:#fff;font-size:10px;line-height:1;padding:5px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.78);box-shadow:0 7px 16px rgba(17,28,45,.24);white-space:nowrap;pointer-events:none}
+      .darlink-match-name{max-width:118px;min-height:30px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.78);backdrop-filter:blur(10px);color:#121212;font-size:11px;font-weight:850;line-height:1.18;text-align:center;box-shadow:0 7px 18px rgba(31,42,68,.12);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;pointer-events:none}
+      .darlink-match-empty{width:100%;text-align:center;color:#444444;font-size:14px;padding:22px 8px;line-height:1.6}
       .darlink-match-insight{background:rgba(255,255,255,.45);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:14px 16px;display:flex;align-items:flex-start;gap:14px}
-      .darlink-match-insight .darlink-insight-ic{background:rgba(219,184,255,.4);padding:8px;border-radius:999px;flex:0 0 auto;color:#6f5092;display:grid;place-items:center}
-      .darlink-match-insight h4{margin:0 0 2px;font-size:14px;color:#111c2d;font-weight:800}
-      .darlink-match-insight p{margin:0;font-size:12px;color:#4a454f;line-height:1.5}
-      .darlink-match-portrait{width:112px;height:112px;border-radius:999px;overflow:hidden;border:4px solid rgba(255,255,255,.7);box-shadow:0 12px 30px rgba(31,42,68,.2);margin:0 auto 16px;background:linear-gradient(135deg,var(--from,#6f5092),var(--to,#fcaad6))}
+      .darlink-match-insight .darlink-insight-ic{background:rgba(196,220,255,.4);padding:8px;border-radius:999px;flex:0 0 auto;color:#1772f6;display:grid;place-items:center}
+      .darlink-match-insight h4{margin:0 0 2px;font-size:14px;color:#121212;font-weight:800}
+      .darlink-match-insight p{margin:0;font-size:12px;color:#444444;line-height:1.5}
+      .darlink-match-portrait{width:112px;height:112px;border-radius:999px;overflow:hidden;border:4px solid rgba(255,255,255,.7);box-shadow:0 12px 30px rgba(31,42,68,.2);margin:0 auto 16px;background:linear-gradient(135deg,var(--from,#1772f6),var(--to,#8fc1ff))}
       .darlink-match-portrait img{width:100%;height:100%;object-fit:cover;display:block}
       .darlink-self-tags{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0 0}
-      .darlink-self-tags span{border-radius:999px;background:linear-gradient(135deg,#efdbff,#dff4ff);color:#604283;padding:6px 10px;font-size:12px;font-weight:850}
-      .darlink-match-status{margin:0 0 18px;color:#604283;font-size:13px;font-weight:850;text-align:center}
+      .darlink-self-tags span{border-radius:999px;background:linear-gradient(135deg,#e5efff,#dff4ff);color:#175199;padding:6px 10px;font-size:12px;font-weight:850}
+      .darlink-match-status{margin:0 0 18px;color:#175199;font-size:13px;font-weight:850;text-align:center}
       .darlink-self-summary{width:100%;border-radius:18px;background:rgba(255,255,255,.54);border:1px solid rgba(255,255,255,.56);padding:14px 16px;margin:0 0 16px}
-      .darlink-self-summary strong{display:block;color:#111c2d;font-size:14px;margin-bottom:5px}
-      .darlink-self-summary p{margin:0;color:#4a454f;font-size:12px;line-height:1.55}`;
+      .darlink-self-summary strong{display:block;color:#121212;font-size:14px;margin-bottom:5px}
+      .darlink-self-summary p{margin:0;color:#444444;font-size:12px;line-height:1.55}`;
   }
 
   // 网络图上头像的固定坐标（top%, left%, 尺寸px），最多渲染 10 个候选
@@ -5116,7 +5116,7 @@
       major: questionnaire.majorDirection || questionnaire.major || "",
       profileId: res?.plaza_profile_id || "",
       initials: displayInitials(name),
-      colors: ["#6f5092", "#7ed4fd"],
+      colors: ["#1772f6", "#6cb6ff"],
       avatar: res?.avatar || userUploadedAvatarSrc(),
       ready: Boolean(res?.ok || cards.length || twinName || nickname),
     };
@@ -5135,7 +5135,7 @@
         body: m.card.body,
         tags: m.card.tags || [],
         initials: m.card.initials || "DT",
-        colors: m.card.colors || ["#6f5092", "#fcaad6"],
+        colors: m.card.colors || ["#1772f6", "#8fc1ff"],
         avatar: m.card.avatar || "",
         category: m.intent || "social",
       });
@@ -5162,7 +5162,7 @@
 
     const renderSelfSidebar = () => {
       const self = state.self || selfSummaryFromProfile(null);
-      const colors = self.colors || ["#6f5092", "#7ed4fd"];
+      const colors = self.colors || ["#1772f6", "#6cb6ff"];
       const campusLine = [self.school, self.major, self.grade].filter(Boolean).join(" · ");
       const statusText = state.loading
         ? copy("Refreshing resonance network", "正在刷新共振网络", "正在刷新共振網絡")
@@ -5214,7 +5214,7 @@
         bindSidebar();
         return;
       }
-      const colors = m.card.colors || ["#6f5092", "#fcaad6"];
+      const colors = m.card.colors || ["#1772f6", "#8fc1ff"];
       const locationText = m.school || (m.card.tags || []).slice(0, 2).join(" · ") || copy("Campus digital twin", "校园分身", "校園分身");
       sidebarCard.innerHTML = `
         <div class="darlink-match-portrait" style="--from:${colors[0]};--to:${colors[1]}">
@@ -5315,8 +5315,8 @@
         return `<line class="darlink-live-line${selected ? " is-selected" : ""}" stroke="url(#darlinkLineGrad${i % 2})" stroke-width="${selected ? "2.4" : "1.5"}" x1="${centerX}" y1="${centerY}" x2="${targetX}" y2="${targetY}"></line>`;
       }).join("");
       lines.innerHTML = `<defs>
-        <linearGradient id="darlinkLineGrad0" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#d8b4fe"></stop><stop offset="52%" stop-color="#fcaad6"></stop><stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
-        <linearGradient id="darlinkLineGrad1" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#7ed4fd"></stop><stop offset="52%" stop-color="#d8b4fe"></stop><stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+        <linearGradient id="darlinkLineGrad0" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#c4dcff"></stop><stop offset="52%" stop-color="#8fc1ff"></stop><stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
+        <linearGradient id="darlinkLineGrad1" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#6cb6ff"></stop><stop offset="52%" stop-color="#c4dcff"></stop><stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient>
       </defs>${lineMarkup}`;
       if (youNode && youNode.parentElement === network) network.insertBefore(lines, youNode);
       else network.appendChild(lines);
@@ -5365,7 +5365,7 @@
       const visibleMatches = state.matches.slice(0, MATCH_NODE_POSITIONS.length);
       visibleMatches.forEach((m, i) => {
         const p = MATCH_NODE_POSITIONS[i];
-        const colors = m.card.colors || ["#6f5092", "#fcaad6"];
+        const colors = m.card.colors || ["#1772f6", "#8fc1ff"];
         const name = matchName(m);
         const wrap = doc.createElement("div");
         wrap.className = "darlink-match-node-wrap" + (i === state.selected ? " is-selected" : "");
@@ -5449,26 +5449,26 @@
   function communityFriendsCss() {
     return `
       .darlink-friend-hub{margin:0 0 28px;border-radius:24px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.78);box-shadow:0 24px 70px rgba(31,42,68,.09);padding:22px 24px;backdrop-filter:blur(24px)}
-      .darlink-friend-hub h2{margin:0 0 6px;font-size:24px;color:#111c2d}
-      .darlink-friend-hub>p{margin:0 0 18px;color:#4a454f;line-height:1.6}
+      .darlink-friend-hub h2{margin:0 0 6px;font-size:24px;color:#121212}
+      .darlink-friend-hub>p{margin:0 0 18px;color:#444444;line-height:1.6}
       .darlink-friend-section{margin-top:16px}
-      .darlink-friend-section>h3{margin:0 0 10px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#8a486f}
-      .darlink-friend-empty{margin:0;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.5);color:#4a454f;font-size:13px}
-      .darlink-friend-card{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.68);border:1px solid rgba(111,80,146,.1);margin-bottom:10px}
+      .darlink-friend-section>h3{margin:0 0 10px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#056de8}
+      .darlink-friend-empty{margin:0;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.5);color:#444444;font-size:13px}
+      .darlink-friend-card{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.68);border:1px solid rgba(23,114,246,.1);margin-bottom:10px}
       .darlink-friend-avatar{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:white;font-weight:950;font-size:15px;background:linear-gradient(135deg,var(--from),var(--to));flex:0 0 auto}
       .darlink-friend-meta{flex:1;min-width:0}
-      .darlink-friend-meta strong{display:block;color:#111c2d;font-size:15px}
-      .darlink-friend-meta span{display:block;color:#4a454f;font-size:12px;margin-top:2px}
+      .darlink-friend-meta strong{display:block;color:#121212;font-size:15px}
+      .darlink-friend-meta span{display:block;color:#444444;font-size:12px;margin-top:2px}
       .darlink-friend-actions{display:flex;gap:8px;flex-wrap:wrap}
       .darlink-friend-actions button{border:0;border-radius:999px;padding:9px 14px;font-weight:900;cursor:pointer}
-      .darlink-friend-actions .accept{background:linear-gradient(135deg,#6f5092,#006686);color:white}
-      .darlink-friend-actions .reject{background:rgba(255,255,255,.72);color:#604283;border:1px solid rgba(111,80,146,.18)!important}
+      .darlink-friend-actions .accept{background:linear-gradient(135deg,#1772f6,#0084ff);color:white}
+      .darlink-friend-actions .reject{background:rgba(255,255,255,.72);color:#175199;border:1px solid rgba(23,114,246,.18)!important}
       .darlink-standard-tabs a[data-friend-badge]{position:relative}
       .darlink-standard-tabs a[data-friend-badge]:after{content:attr(data-friend-badge);position:absolute;top:-6px;right:-10px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ba1a1a;color:white;font-size:11px;font-weight:900;display:grid;place-items:center}
       .darlink-friend-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:300;border-radius:999px;padding:12px 18px;background:rgba(17,28,45,.88);color:white;font-weight:850;box-shadow:0 16px 40px rgba(31,42,68,.28)}
       body.darlink-contextual-chat .darlink-chat-header-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
-      body.darlink-contextual-chat .darlink-friend-request-btn{border:0;border-radius:999px;padding:10px 16px;font-weight:900;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#6f5092,#006686);color:white;box-shadow:0 12px 28px rgba(111,80,146,.2)}
-      body.darlink-contextual-chat .darlink-friend-request-btn.is-secondary{background:rgba(255,255,255,.62);color:#604283;border:1px solid rgba(111,80,146,.18)!important;box-shadow:none;cursor:default}
+      body.darlink-contextual-chat .darlink-friend-request-btn{border:0;border-radius:999px;padding:10px 16px;font-weight:900;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;box-shadow:0 12px 28px rgba(23,114,246,.2)}
+      body.darlink-contextual-chat .darlink-friend-request-btn.is-secondary{background:rgba(255,255,255,.62);color:#175199;border:1px solid rgba(23,114,246,.18)!important;box-shadow:none;cursor:default}
       body.darlink-contextual-chat .darlink-friend-request-btn:disabled{opacity:.72}
     `;
   }
@@ -5476,7 +5476,7 @@
 
   function communityPageCss() {
     return `
-      body.darlink-page-community-campus-pulse-feed{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#111c2d}
+      body.darlink-page-community-campus-pulse-feed{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#121212}
       body.darlink-page-community-campus-pulse-feed>header:not(.darlink-standard-topbar),body.darlink-page-community-campus-pulse-feed header.fixed{display:none!important}
       body.darlink-page-community-campus-pulse-feed nav.md\:hidden,body.darlink-page-community-campus-pulse-feed nav.fixed.bottom-0,body.darlink-page-community-campus-pulse-feed body>nav:last-of-type{display:none!important}
       body.darlink-page-community-campus-pulse-feed main{width:min(1280px,calc(100vw - 40px))!important;max-width:1280px!important;margin:0 auto!important;padding-top:92px!important;padding-bottom:48px!important;gap:24px!important;align-items:start}
@@ -5491,11 +5491,11 @@
       body.darlink-page-community-campus-pulse-feed .glass-floating,body.darlink-page-community-campus-pulse-feed .glass-panel{border-radius:22px!important}
       body.darlink-page-community-campus-pulse-feed .glass-floating textarea{font-size:14px!important;line-height:1.55!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-feed{display:flex;flex-direction:column;gap:18px}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-avatar{width:48px;height:48px;border-radius:18px;display:grid;place-items:center;flex:0 0 auto;color:#fff;font-size:15px;font-weight:950;background:linear-gradient(135deg,#6f5092,#006686);box-shadow:0 12px 28px rgba(111,80,146,.2);overflow:hidden}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-avatar{width:48px;height:48px;border-radius:18px;display:grid;place-items:center;flex:0 0 auto;color:#fff;font-size:15px;font-weight:950;background:linear-gradient(135deg,#1772f6,#0084ff);box-shadow:0 12px 28px rgba(23,114,246,.2);overflow:hidden}
       body.darlink-page-community-campus-pulse-feed .darlink-community-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:#8a486f;color:#fff;font-size:10px;font-weight:950;padding:2px 7px;margin-left:6px;vertical-align:middle}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-post-actions button{border:0;background:transparent;color:#4a454f;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:850;cursor:pointer;padding:8px 0}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-post-actions button.is-liked{color:#8a486f}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:#056de8;color:#fff;font-size:10px;font-weight:950;padding:2px 7px;margin-left:6px;vertical-align:middle}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-post-actions button{border:0;background:transparent;color:#444444;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:850;cursor:pointer;padding:8px 0}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-post-actions button.is-liked{color:#056de8}
       body.darlink-page-community-campus-pulse-feed .darlink-community-post-actions svg{width:18px!important;height:18px!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-post-delete{border:0!important;border-radius:999px!important;background:rgba(255,255,255,.58)!important;color:#7f1d1d!important;width:36px!important;height:36px!important;display:grid!important;place-items:center!important;cursor:pointer!important;box-shadow:0 10px 24px rgba(127,29,29,.08)}
       body.darlink-page-community-campus-pulse-feed .darlink-community-post-delete:hover{background:rgba(254,226,226,.78)!important;color:#991b1b!important}
@@ -5503,48 +5503,48 @@
       body.darlink-page-community-campus-pulse-feed .darlink-community-comments{margin-top:14px;border-top:1px solid rgba(255,255,255,.35);padding-top:14px;display:none}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comments.is-open{display:block}
       body.darlink-page-community-campus-pulse-feed .darlink-community-ai-mentions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 10px}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-ai-mentions span{font-size:12px;font-weight:850;color:#604283}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-ai-mentions button,body.darlink-page-community-campus-pulse-feed .darlink-community-comment-mention{border:0;border-radius:999px;background:rgba(255,255,255,.62);color:#604283;font-size:12px;font-weight:850;padding:7px 10px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-ai-mentions span{font-size:12px;font-weight:850;color:#175199}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-ai-mentions button,body.darlink-page-community-campus-pulse-feed .darlink-community-comment-mention{border:0;border-radius:999px;background:rgba(255,255,255,.62);color:#175199;font-size:12px;font-weight:850;padding:7px 10px;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
       body.darlink-page-community-campus-pulse-feed .darlink-community-ai-mentions button:hover,body.darlink-page-community-campus-pulse-feed .darlink-community-comment-mention:hover{background:rgba(239,219,255,.88);color:#4b2f68}
       body.darlink-page-community-campus-pulse-feed .darlink-community-mention-tag{display:inline-flex;align-items:center;border-radius:999px;background:rgba(254,226,226,.92);color:#991b1b;font-weight:900;font-size:.92em;line-height:1;padding:3px 7px;margin:0 2px;vertical-align:1px}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comment{display:flex;gap:10px;border-radius:16px;background:rgba(255,255,255,.52);padding:10px 12px;margin-top:8px}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-avatar{width:30px;height:30px;border-radius:11px;background:linear-gradient(135deg,#006686,#7ed4fd);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:950;flex:0 0 auto;overflow:hidden}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-avatar{width:30px;height:30px;border-radius:11px;background:linear-gradient(135deg,#0084ff,#6cb6ff);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:950;flex:0 0 auto;overflow:hidden}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comment-avatar img{width:100%;height:100%;object-fit:cover;display:block}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comment-body{flex:1;min-width:0}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comment-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comment-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-meta strong{display:inline-flex!important;align-items:center;color:#111c2d;font-size:12px;margin:0!important}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-badge{display:inline-flex;align-items:center;margin-left:6px;border-radius:999px;background:#8a486f;color:#fff;font-size:9px;font-weight:950;line-height:1;padding:2px 6px;vertical-align:1px}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-meta strong{display:inline-flex!important;align-items:center;color:#121212;font-size:12px;margin:0!important}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-badge{display:inline-flex;align-items:center;margin-left:6px;border-radius:999px;background:#056de8;color:#fff;font-size:9px;font-weight:950;line-height:1;padding:2px 6px;vertical-align:1px}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comment-reply-word{color:#7a7180;font-size:11px;font-weight:850}
       body.darlink-page-community-campus-pulse-feed .darlink-community-reply-target{display:inline-flex;align-items:center;border-radius:999px;background:rgba(254,226,226,.78);color:#991b1b;font-size:11px;font-weight:950;line-height:1;padding:3px 7px}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comment-actions{display:flex;gap:8px;align-items:center;margin:0 0 0 auto;flex:0 0 auto}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comment-mention svg{width:14px!important;height:14px!important}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-comment p{margin:0!important;color:#4a454f!important;font-size:13px!important;line-height:1.45!important}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-comment p{margin:0!important;color:#444444!important;font-size:13px!important;line-height:1.45!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-comment-form{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
       body.darlink-page-community-campus-pulse-feed .darlink-community-reply-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:rgba(254,226,226,.9);color:#991b1b;font-size:12px;font-weight:950;line-height:1;padding:8px 8px 8px 10px;max-width:100%}
       body.darlink-page-community-campus-pulse-feed .darlink-community-reply-chip[hidden]{display:none!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-reply-chip button{border:0!important;background:rgba(153,27,27,.08)!important;color:#991b1b!important;width:20px!important;height:20px!important;border-radius:999px!important;display:grid!important;place-items:center!important;padding:0!important;cursor:pointer!important;box-shadow:none!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-reply-chip button svg{width:13px!important;height:13px!important}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-form input{flex:1 1 180px;min-width:120px;border-radius:999px;border:1px solid rgba(111,80,146,.16);background:rgba(255,255,255,.62);padding:10px 14px;font-size:13px;color:#111c2d;outline:none}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-form>button[type="submit"]{border:0;border-radius:999px;background:linear-gradient(135deg,#6f5092,#006686);color:white;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-empty{border-radius:22px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.72);padding:20px;color:#4a454f;font-weight:750}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-composer-status{display:block;margin-top:8px;font-size:12px;font-weight:800;color:#8a486f}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-form input{flex:1 1 180px;min-width:120px;border-radius:999px;border:1px solid rgba(23,114,246,.16);background:rgba(255,255,255,.62);padding:10px 14px;font-size:13px;color:#121212;outline:none}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-comment-form>button[type="submit"]{border:0;border-radius:999px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-empty{border-radius:22px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.72);padding:20px;color:#444444;font-weight:750}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-composer-status{display:block;margin-top:8px;font-size:12px;font-weight:800;color:#056de8}
       body.darlink-page-community-campus-pulse-feed .darlink-community-composer{display:flex;flex-direction:column;gap:12px}
       body.darlink-page-community-campus-pulse-feed .darlink-community-composer-main{display:flex;gap:16px;align-items:flex-start}
       body.darlink-page-community-campus-pulse-feed .darlink-community-composer-body{flex:1;min-width:0}
       body.darlink-page-community-campus-pulse-feed .darlink-community-composer-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:0!important;padding-top:14px!important;border-top:1px solid rgba(255,255,255,.28)!important}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-composer-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#604283}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-composer-tools button{border:1px solid rgba(111,80,146,.14)!important;background:rgba(255,255,255,.48)!important;color:#604283!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border-radius:999px;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease;border-radius:999px!important;font-size:12px!important;font-weight:850!important}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-composer-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#175199}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-composer-tools button{border:1px solid rgba(23,114,246,.14)!important;background:rgba(255,255,255,.48)!important;color:#175199!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border-radius:999px;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease;border-radius:999px!important;font-size:12px!important;font-weight:850!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-attach-btn{width:38px!important;padding:0!important}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-attach-btn.is-active{background:rgba(138,72,111,.14)!important;color:#8a486f!important;box-shadow:0 8px 18px rgba(138,72,111,.12)}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-topic-btn.is-active{background:rgba(0,102,134,.12)!important;color:#006686!important;box-shadow:0 8px 18px rgba(0,102,134,.1)}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-composer-tools button:hover{background:rgba(255,255,255,.8)!important;color:#8a486f!important}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-attach-btn.is-active{background:rgba(5,109,232,.14)!important;color:#056de8!important;box-shadow:0 8px 18px rgba(5,109,232,.12)}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-topic-btn.is-active{background:rgba(0,132,255,.12)!important;color:#0084ff!important;box-shadow:0 8px 18px rgba(0,132,255,.1)}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-composer-tools button:hover{background:rgba(255,255,255,.8)!important;color:#056de8!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-twin-btn.is-active{background:rgba(254,226,226,.74)!important;color:#991b1b!important;border-color:rgba(153,27,27,.16)!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-twin-reply{border:1px solid rgba(153,27,27,.16)!important;border-radius:999px!important;background:rgba(254,226,226,.74)!important;color:#991b1b!important;min-height:38px!important;width:auto!important;padding:0 12px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;white-space:nowrap!important;font-size:12px!important;font-weight:900!important;line-height:1!important;cursor:pointer!important;flex:0 0 auto!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-twin-reply svg{width:15px!important;height:15px!important;flex:0 0 auto!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-twin-reply[hidden]{display:none!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-composer-submit{margin-left:auto!important;min-height:42px!important;border-radius:999px!important;padding:0 22px!important;white-space:nowrap}
-      body.darlink-page-community-campus-pulse-feed .darlink-community-image-preview{margin-top:12px;border-radius:18px;overflow:hidden;border:1px solid rgba(111,80,146,.16);background:rgba(255,255,255,.52);position:relative;width:min(100%,560px);max-height:min(48vh,360px);display:grid;place-items:center;isolation:isolate}
+      body.darlink-page-community-campus-pulse-feed .darlink-community-image-preview{margin-top:12px;border-radius:18px;overflow:hidden;border:1px solid rgba(23,114,246,.16);background:rgba(255,255,255,.52);position:relative;width:min(100%,560px);max-height:min(48vh,360px);display:grid;place-items:center;isolation:isolate}
       body.darlink-page-community-campus-pulse-feed .darlink-community-image-preview[hidden]{display:none!important}
       body.darlink-page-community-campus-pulse-feed .darlink-community-image-preview::after,body.darlink-page-community-campus-pulse-feed .darlink-community-post-image::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(17,28,45,.08))}
       body.darlink-page-community-campus-pulse-feed .darlink-community-image-bg{position:absolute!important;inset:-28px!important;z-index:0!important;width:calc(100% + 56px)!important;height:calc(100% + 56px)!important;max-width:none!important;max-height:none!important;object-fit:cover!important;filter:blur(22px) saturate(1.08);transform:scale(1.04);opacity:.5}
@@ -5860,14 +5860,14 @@
   // ---- Community v2: waterfall cards, post types, detail sheet, twin drafts (never auto-posts) ----
   function communityV2Css() {
     return `
-      .dlc,.dlc-sheet{--ink:#1d1d1f;--ink2:#6e6e73;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--accent:#5b3d8a;--red:#ff2442;color:var(--ink)}
+      .dlc,.dlc-sheet{--ink:#1d1d1f;--ink2:#6e6e73;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--accent:#1772f6;--red:#1772f6;color:var(--ink)}
       .dlc{margin:8px 0 24px}
       .dlc-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
       .dlc-tabs{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(118,118,128,.1);overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
       .dlc-tabs::-webkit-scrollbar{display:none}
       .dlc-tabs button{flex:0 0 auto;border:0;background:transparent;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer}
       .dlc-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-      .dlc-new{flex:0 0 auto;border:0;border-radius:999px;padding:10px 16px;background:var(--red);color:#fff;font-size:14px;font-weight:650;cursor:pointer;box-shadow:0 6px 16px rgba(255,36,66,.25)}
+      .dlc-new{flex:0 0 auto;border:0;border-radius:999px;padding:10px 16px;background:var(--red);color:#fff;font-size:14px;font-weight:650;cursor:pointer;box-shadow:0 6px 16px rgba(23,114,246,.25)}
       .dlc-tags{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}
       .dlc-tags::-webkit-scrollbar{display:none}
       .dlc-tags button{flex:0 0 auto;border:0;border-radius:999px;padding:6px 11px;background:#fff;color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 0 0 .5px var(--line)}
@@ -5882,11 +5882,11 @@
       .dlc-text{display:flex;align-items:center;justify-content:center;padding:22px 16px;font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.01em;text-align:center;color:#3a2a1a;
         background:linear-gradient(160deg,var(--g1),var(--g2))}
       .dlc-kind{position:absolute;left:8px;top:8px;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-      .dlc-kind.buddy{background:rgba(255,36,66,.85)}.dlc-kind.poll{background:rgba(91,61,138,.85)}
+      .dlc-kind.buddy{background:rgba(23,114,246,.85)}.dlc-kind.poll{background:rgba(23,114,246,.85)}
       .dlc-body{padding:10px 11px 11px}
       .dlc-body h3{margin:0 0 8px;font-size:14px;font-weight:650;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
       .dlc-foot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
-      .dlc-av{width:20px;height:20px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:9px;font-weight:700;color:#fff;background:linear-gradient(135deg,#6f5092,#fcaad6);overflow:hidden}
+      .dlc-av{width:20px;height:20px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:9px;font-weight:700;color:#fff;background:linear-gradient(135deg,#1772f6,#8fc1ff);overflow:hidden}
       .dlc-av img{width:100%;height:100%;object-fit:cover}
       .dlc-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
       .dlc-quote{padding:20px 14px 18px;font-size:14px;line-height:1.65;color:#3a2a1a;background:linear-gradient(160deg,var(--g1),var(--g2))}
@@ -5904,13 +5904,13 @@
       .dlc-head .dlc-av{width:36px;height:36px;font-size:13px}
       .dlc-head b{display:block;font-size:14px}.dlc-head small{display:block;font-size:12px;color:var(--ink2)}
       .dlc-x{margin-left:auto;width:30px;height:30px;border:0;border-radius:999px;background:var(--fill);font-size:17px;cursor:pointer;flex:0 0 auto}
-      .dlc-meet{border:0;border-radius:999px;padding:7px 12px;background:rgba(91,61,138,.1);color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;flex:0 0 auto}
+      .dlc-meet{border:0;border-radius:999px;padding:7px 12px;background:rgba(23,114,246,.1);color:var(--accent);font-size:13px;font-weight:650;cursor:pointer;flex:0 0 auto}
       .dlc-img{width:100%;border-radius:14px;margin:4px 0 10px;display:block}
       .dlc-taglist{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.dlc-taglist span{color:#13386c;font-size:13px}
       .dlc-box{border-radius:14px;background:#f5f5f7;padding:12px;margin:0 0 12px}
       .dlc-opt{position:relative;display:flex;justify-content:space-between;width:100%;border:0;border-radius:10px;padding:10px 12px;margin:0 0 6px;background:#fff;font-size:14px;font-weight:600;cursor:pointer;overflow:hidden;text-align:left}
-      .dlc-opt i{position:absolute;inset:0 auto 0 0;background:rgba(91,61,138,.14);transition:width .5s ease}
-      .dlc-opt.mine i{background:rgba(91,61,138,.3)}.dlc-opt span,.dlc-opt b{position:relative}
+      .dlc-opt i{position:absolute;inset:0 auto 0 0;background:rgba(23,114,246,.14);transition:width .5s ease}
+      .dlc-opt.mine i{background:rgba(23,114,246,.3)}.dlc-opt span,.dlc-opt b{position:relative}
       .dlc-buddy-row{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:10px}
       .dlc-buddy-row span{color:var(--ink2)}.dlc-buddy-row b{color:var(--ink)}
       .dlc-primary{border:0;border-radius:12px;padding:11px 14px;background:var(--red);color:#fff;font-size:15px;font-weight:650;cursor:pointer;width:100%}
@@ -5939,23 +5939,65 @@
       .dlc-chips button{border:0;border-radius:999px;padding:7px 11px;background:var(--fill);font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
       .dlc-chips button.on{background:var(--ink);color:#fff}
       .dlc-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-      .dlc-twin{border:0;border-radius:12px;padding:10px 12px;background:rgba(91,61,138,.1);color:var(--accent);font-size:14px;font-weight:650;cursor:pointer;margin-top:12px;width:100%}
+      .dlc-twin{border:0;border-radius:12px;padding:10px 12px;background:rgba(23,114,246,.1);color:var(--accent);font-size:14px;font-weight:650;cursor:pointer;margin-top:12px;width:100%}
       .dlc-hint{font-size:12px;color:var(--ink2);margin-top:6px}
-      .dlc-who{display:flex;flex-direction:column;gap:8px;padding:18px 14px 16px;background:linear-gradient(150deg,#fff0f3,#f3ecff)}
-      .dlc-who b{font-size:13px;font-weight:800;color:#ff2442;letter-spacing:.02em}
+      .dlc-who{display:flex;flex-direction:column;gap:8px;padding:18px 14px 16px;background:linear-gradient(150deg,#eef5ff,#f6f9ff)}
+      .dlc-who b{font-size:13px;font-weight:800;color:#1772f6;letter-spacing:.02em}
       .dlc-who span{font-size:16px;font-weight:700;line-height:1.4;color:#1d1d1f}
       .dlc-who em{display:flex;gap:6px;font-style:normal}
-      .dlc-who em i{font-style:normal;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#fff;font-size:13px;font-weight:800;color:#5b3d8a;box-shadow:0 0 0 .5px rgba(0,0,0,.06)}
-      .dlc-kind.who{background:rgba(255,36,66,.85)}
+      .dlc-who em i{font-style:normal;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#fff;font-size:13px;font-weight:800;color:#1772f6;box-shadow:0 0 0 .5px rgba(0,0,0,.06)}
+      .dlc-kind.who{background:rgba(23,114,246,.85)}
       .dlc-whoopt{display:block;width:100%;border:2px solid transparent;border-radius:14px;padding:12px 14px;margin:0 0 8px;background:#fff;text-align:left;font-size:15px;line-height:1.5;color:#1d1d1f;cursor:pointer}
-      button.dlc-whoopt:hover{border-color:rgba(255,36,66,.35)}
+      button.dlc-whoopt:hover{border-color:rgba(23,114,246,.35)}
       .dlc-whoopt b{display:block;font-size:12px;color:#6e6e73;margin-bottom:3px}
-      .dlc-whoopt.real{border-color:#34c759;background:#eefbf2;cursor:default}.dlc-whoopt.twin{border-color:#a78bfa;background:#f5f0ff;cursor:default}
-      .dlc-whoopt.mine b:after{content:" · 你选的";color:#ff2442}
+      .dlc-whoopt.real{border-color:#34c759;background:#eefbf2;cursor:default}.dlc-whoopt.twin{border-color:#a78bfa;background:#f0f6ff;cursor:default}
+      .dlc-whoopt.mine b:after{content:" · 你选的";color:#1772f6}
       .dlc-whoverdict{font-size:17px;font-weight:800;margin:0 0 10px}
       @media(max-width:640px){.dlc-grid{column-gap:8px}.dlc-card{margin-bottom:8px}.dlc-badge{padding:1px 4px;font-size:10px}.dlc-body{padding:8px 9px 9px}
         .dlc-bar{flex-wrap:wrap}.dlc-tabs{flex:1 1 100%;order:2}.dlc-new{order:1;margin-left:auto}.dlc-reply{flex-wrap:wrap}.dlc-reply textarea{flex:1 1 100%}.dlc-reply button{flex:1}
         .dlc-panel{border-radius:20px 20px 0 0;max-height:94vh;align-self:flex-end}.dlc-sheet{padding:0}}
+      /* ---- Zhihu feed look ---- */
+      .dlc,.dlc-sheet{--ink:#121212;--ink2:#8590a6;--ink3:#444;--line:#f0f2f7;--fill:#f6f6f6;--accent:#1772f6;--red:#1772f6}
+      .dlc{margin:0 0 24px}
+      .dlc-bar{margin:0;padding:0 20px;background:#fff;border-radius:8px 8px 0 0;box-shadow:0 1px 3px rgba(18,18,18,.1);border-bottom:1px solid var(--line)}
+      .dlc-tabs{background:transparent;padding:0;border-radius:0;gap:22px}
+      .dlc-tabs button{position:relative;border-radius:0;padding:14px 0;font-size:15px;font-weight:500;color:var(--ink3)}
+      .dlc-tabs button:hover{color:var(--ink)}
+      .dlc-tabs button.on{background:transparent;box-shadow:none;color:var(--accent);font-weight:600}
+      .dlc-tabs button.on:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--accent)}
+      .dlc-new{border-radius:4px;padding:7px 14px;box-shadow:none}
+      .dlc-tags{margin:0;padding:10px 20px;background:#fff;box-shadow:0 1px 3px rgba(18,18,18,.1);clip-path:inset(0 -6px -6px -6px)}
+      .dlc-tags button{border-radius:4px;background:var(--fill);box-shadow:none;color:var(--ink3);font-weight:500}
+      .dlc-tags button.on{background:rgba(23,114,246,.08);color:var(--accent)}
+      .dlc-grid{column-count:1;background:#fff;border-radius:0 0 8px 8px;box-shadow:0 1px 3px rgba(18,18,18,.1)}
+      .dlc-card{margin:0;border-radius:0;box-shadow:none;padding:16px 20px;border-bottom:1px solid var(--line);overflow:visible}
+      .dlc-card:last-child{border-bottom:0}
+      .dlc-card:hover{transform:none;box-shadow:none;background:#fafbfc}
+      .dlc-card h3{margin:8px 0 6px;font-size:18px;font-weight:600;line-height:1.6;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .dlc-card:hover h3{color:#175199}
+      .dlc-foot{font-size:14px;color:var(--ink2);gap:8px}
+      .dlc-foot .dlc-av{width:24px;height:24px;border-radius:4px;font-size:10px}
+      .dlc-name{flex:0 1 auto;font-weight:600;color:var(--ink);font-size:14px}
+      .dlc-bio{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+      .dlc-badge{background:rgba(23,114,246,.08);color:var(--accent);border-radius:3px}
+      .dlc-kind{position:static;flex:0 0 auto;border-radius:3px;padding:2px 6px;font-size:12px;font-weight:600;background:rgba(241,64,60,.08)!important;color:#f1403c;-webkit-backdrop-filter:none;backdrop-filter:none}
+      .dlc-rich{display:flex;gap:16px;align-items:flex-start}
+      .dlc .dlc-excerpt{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.67;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+      .dlc-more{margin-left:4px;color:#175199;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:2px}
+      .dlc-thumb{flex:0 0 auto;width:190px;height:105px;border-radius:4px;object-fit:cover;background:var(--fill)}
+      .dlc-who{border-radius:4px;background:#f6f8fc;padding:14px 16px}
+      .dlc-acts{display:flex;align-items:center;gap:22px;margin-top:10px}
+      .dlc-like{margin:0;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:4px;background:rgba(23,114,246,.1);color:var(--accent);font-size:14px;font-weight:500}
+      .dlc-like:hover{background:rgba(23,114,246,.15)}
+      .dlc-like.on{background:var(--accent);color:#fff}
+      .dlc-act{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--ink2)}
+      .dlc-act.on{color:#f6a623}
+      .dlc-empty{background:#fff}
+      .dlc-panel{border-radius:8px}
+      .dlc-primary{border-radius:4px}
+      .dlc-reply button.send{background:var(--accent)}
+      .dlc-chips button.on,.dlc-tags button.on{background:rgba(23,114,246,.08);color:var(--accent)}
+      @media(max-width:640px){.dlc-bar{padding:0 14px}.dlc-tabs{gap:18px}.dlc-card{padding:14px}.dlc-thumb{width:104px;height:72px}.dlc-acts{gap:16px}.dlc-card h3{font-size:16px}.dlc-excerpt{font-size:14px}.dlc-tags{padding:8px 14px}}
     `;
   }
 
@@ -5995,7 +6037,12 @@
       if (src && /^(data:image\/|\/files\/|https:\/\/)/.test(src)) return `<span class="dlc-av"><img src="${escapeHtml(src)}" alt=""></span>`;
       return `<span class="dlc-av">${escapeHtml(String((src && src.length <= 3 ? src : (a && a.name) || "DT")).slice(0, 2))}</span>`;
     };
-    const headline = (p) => p.title || (p.extra && p.extra.title) || String(p.body || "").split("\n")[0].slice(0, 40);
+    const headline = (p) => {
+      if (p.title || (p.extra && p.extra.title)) return p.title || p.extra.title;
+      const first = String(p.body || "").split("\n")[0].trim();
+      const m = first.match(/^(.{6,48}?[。！？!?])/);
+      return m ? m[1] : first.slice(0, 40);
+    };
     const kindBadge = (p) => {
       if (p.post_type === "buddy") return `<span class="dlc-kind buddy">${escapeHtml(p.extra.activity || KIND.buddy)} · ${p.extra.left > 0 ? copy(`${p.extra.left} spots`, `还差 ${p.extra.left} 人`, `還差 ${p.extra.left} 人`) : copy("Full", "已满", "已滿")}</span>`;
       if (p.post_type === "poll") return `<span class="dlc-kind poll">${copy("Poll", "投票", "投票")} · ${p.extra.total || 0} ${copy("voted", "人参与", "人參與")}</span>`;
@@ -6004,22 +6051,29 @@
       return "";
     };
     const whoCover = (p) => `<div class="dlc-who"><b>${copy("Who wrote it?", "谁是本人？", "誰是本人？")}</b><span>${escapeHtml((p.extra && p.extra.question) || p.title || "")}</span><em><i>A</i><i>B</i></em></div>`;
+    // Zhihu-style feed item: author line, bold title, excerpt with a thumbnail on the right, 赞同 / 评论 / 收藏 bar
+    const voteLabel = (p) => `<svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M12 4 22 19H2z"/></svg> ${p.liked ? copy("Upvoted", "已赞同", "已贊同") : copy("Upvote", "赞同", "贊同")} ${p.like_count || 0}`;
     const cardHtml = (p) => {
-      const g = GRADS[p.id % GRADS.length];
       const title = headline(p);
       const lines = String(p.body || "").split("\n").map((x) => x.trim()).filter(Boolean);
-      const excerpt = (p.title ? lines : lines.slice(1)).join(" ").replace(title, "").trim();
-      const cover = p.post_type === "who" ? whoCover(p) : p.cover && p.cover.kind === "image"
-        ? `<img src="${escapeHtml(p.cover.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
-        : excerpt.length >= 12
-          ? `<div class="dlc-quote" style="--g1:${g[0]};--g2:${g[1]}"><q style="-webkit-line-clamp:${3 + (p.id % 4)}">${escapeHtml(excerpt.slice(0, 140))}</q></div>`
-          : `<div class="dlc-text" style="--g1:${g[0]};--g2:${g[1]};min-height:${120 + (p.id % 4) * 26}px">${escapeHtml(title.slice(0, 28))}</div>`;
+      const excerpt = (p.title ? lines : lines.slice(1)).join(" ").replace(title, "").trim() || (p.title ? "" : lines.join(" ").slice(title.length).trim());
+      const author = p.author || {};
+      const thumb = p.cover && p.cover.kind === "image" ? `<img class="dlc-thumb" src="${escapeHtml(p.cover.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : "";
+      const tag = kindBadge(p);
+      const body = p.post_type === "who"
+        ? whoCover(p)
+        : `<div class="dlc-rich">${excerpt ? `<p class="dlc-excerpt">${escapeHtml(excerpt.slice(0, 160))}<span class="dlc-more">${copy("Read more", "阅读全文", "閱讀全文")} <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></span></p>` : ""}${thumb}</div>`;
       return `<article class="dlc-card" data-id="${p.id}">
-        <div class="dlc-cover">${cover}${kindBadge(p)}</div>
-        <div class="dlc-body"><h3>${p.post_type === "who" ? copy("Guess which one I wrote", "猜猜哪条是我写的", "猜猜哪條是我寫的") : escapeHtml(title)}</h3>
-          <div class="dlc-foot">${avatar(p.author)}<span class="dlc-name">${escapeHtml((p.author && p.author.name) || "")}</span>
-            ${p.same_school ? `<span class="dlc-badge">${copy("Same school", "同校", "同校")}</span>` : ""}
-            <button type="button" class="dlc-like${p.liked ? " on" : ""}" data-like="${p.id}">${p.liked ? "♥" : "♡"} ${p.like_count || 0}</button></div></div>
+        <div class="dlc-foot">${avatar(author)}<span class="dlc-name">${escapeHtml(author.name || "")}</span>
+          ${author.title ? `<span class="dlc-bio">${escapeHtml(author.title)}</span>` : ""}
+          ${p.same_school ? `<span class="dlc-badge">${copy("Same school", "同校", "同校")}</span>` : ""}${tag}</div>
+        <h3>${p.post_type === "who" ? copy("Guess which one I wrote", "猜猜哪条是我写的", "猜猜哪條是我寫的") : escapeHtml(title)}</h3>
+        ${body}
+        <div class="dlc-acts">
+          <button type="button" class="dlc-like${p.liked ? " on" : ""}" data-like="${p.id}">${voteLabel(p)}</button>
+          <span class="dlc-act"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>${p.comment_count ? `${p.comment_count} ${copy("comments", "条评论", "條評論")}` : copy("Comment", "添加评论", "添加評論")}</span>
+          <span class="dlc-act${p.bookmarked ? " on" : ""}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>${p.bookmarked ? copy("Saved", "已收藏", "已收藏") : copy("Save", "收藏", "收藏")}</span>
+        </div>
       </article>`;
     };
 
@@ -6061,7 +6115,7 @@
       if (likeBtn) {
         e.stopPropagation();
         const p = await like(Number(likeBtn.dataset.like));
-        if (p) { likeBtn.classList.toggle("on", p.liked); likeBtn.textContent = `${p.liked ? "♥" : "♡"} ${p.like_count || 0}`; }
+        if (p) { likeBtn.classList.toggle("on", p.liked); likeBtn.innerHTML = voteLabel(p); }
         return;
       }
       const card = e.target.closest(".dlc-card");
@@ -6289,6 +6343,11 @@
         });
       };
       renderFields();
+      if (opts.title || opts.body) {  // prefilled from the Zhihu hot board ("在社区讨论")
+        const t = fields.querySelector("[data-f=title]"); const b = fields.querySelector("[data-f=body]");
+        if (t && opts.title) t.value = String(opts.title).slice(0, 40);
+        if (b && opts.body) { b.value = opts.body; b.focus(); b.setSelectionRange(b.value.length, b.value.length); }
+      }
       node.querySelector(".dlc-seg").addEventListener("click", (ev) => {
         const b = ev.target.closest("[data-kind]"); if (!b) return;
         kind = b.dataset.kind; image = ""; link = null;
@@ -6363,15 +6422,139 @@
   }
 
 
+  // ---------- 知乎热榜 board: the full hot list as a main-column tab, laid out like zhihu.com/hot ----------
+  function zhihuBoardCss() {
+    return `
+      .dlz{background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(18,18,18,.1);margin:0 0 24px;color:#121212}
+      .dlz-top{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid #f0f2f7}
+      .dlz-logo{display:inline-flex;align-items:center;height:24px;padding:0 7px;border-radius:4px;background:#1772f6;color:#fff;font-size:13px;font-weight:700}
+      .dlz-top b{font-size:16px;font-weight:600}
+      .dlz-top small{font-size:13px;color:#8590a6}
+      .dlz-top button{margin-left:auto;border:0;border-radius:4px;padding:6px 12px;background:rgba(23,114,246,.08);color:#1772f6;font-size:13px;font-weight:600;cursor:pointer}
+      .dlz-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 20px 4px}
+      .dlz-cats::-webkit-scrollbar{display:none}
+      .dlz-cats button{flex:0 0 auto;border:0;border-radius:4px;padding:5px 12px;background:#f6f6f6;color:#444;font-size:13px;cursor:pointer}
+      .dlz-cats button.on{background:rgba(23,114,246,.08);color:#1772f6;font-weight:600}
+      .dlz-list{list-style:none;margin:0;padding:0 20px}
+      .dlz-item{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid #f0f2f7}
+      .dlz-item:last-child{border-bottom:0}
+      .dlz-rank{flex:0 0 28px;font-size:18px;font-weight:700;line-height:28px;color:#999;text-align:center;font-variant-numeric:tabular-nums}
+      .dlz-rank.r1{color:#f1403c}.dlz-rank.r2{color:#ff6b00}.dlz-rank.r3{color:#ff9607}
+      .dlz-body{flex:1;min-width:0}
+      .dlz-title{display:block;font-size:18px;font-weight:600;line-height:1.55;color:#121212;text-decoration:none}
+      .dlz-title:hover{color:#175199}
+      .dlz-sum{margin:6px 0 0;font-size:15px;line-height:1.67;color:#444;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .dlz-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:14px;color:#8590a6}
+      .dlz-heat{display:inline-flex;align-items:center;gap:4px;color:#8590a6}
+      .dlz-cat{padding:1px 6px;border-radius:3px;background:#f6f6f6;font-size:12px;color:#8590a6}
+      .dlz-meta button{border:0;background:transparent;padding:0;font-size:14px;color:#1772f6;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+      .dlz-meta button:hover{color:#0e5fd8}
+      .dlz-thumb{flex:0 0 auto;width:190px;height:105px;border-radius:4px;object-fit:cover;background:#f6f6f6}
+      .dlz-state{padding:40px 0;text-align:center;font-size:14px;color:#8590a6}
+      .dlz-foot{padding:12px 20px 16px;font-size:12px;color:#8590a6;border-top:1px solid #f0f2f7}
+      .dlz-foot a{color:inherit}
+      .dlz-side{display:flex;gap:14px;align-items:center;padding:16px 18px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(18,18,18,.1);margin:0 0 16px}
+      .dlz-side img{flex:0 0 auto;width:72px;height:92px;object-fit:cover;object-position:center 60%}
+      .dlz-side b{display:block;font-size:15px;color:#121212;margin-bottom:4px}
+      .dlz-side p{margin:0;font-size:13px;line-height:1.6;color:#444}
+      body:not(.dls-mode-hot) .dlz-side{display:none}
+      body.dls-mode-hot main aside .darlink-friend-hub{display:none}
+      @media(max-width:1023px){.dlz-side{display:none!important}}
+      @media(max-width:640px){.dlz-top{padding:12px 14px}.dlz-list{padding:0 14px}.dlz-cats{padding:10px 14px 2px}.dlz-item{gap:10px;padding:14px 0}
+        .dlz-rank{flex-basis:20px;font-size:16px}.dlz-title{font-size:16px}.dlz-sum{display:none}.dlz-thumb{width:96px;height:64px}}
+    `;
+  }
+
+  function mountZhihuHotBoard(doc, { feedColumn, aside, cv2, token, requireLogin } = {}) {
+    if (!feedColumn || !cv2 || !cv2.root || doc.querySelector(".dlz")) return null;
+    appendStyle(doc, "zhihu-board", zhihuBoardCss());
+    const root = doc.createElement("section");
+    root.className = "dlz";
+    root.hidden = true;
+    root.setAttribute("data-darlink-local-control", "true");
+    root.innerHTML = `
+      <div class="dlz-top"><span class="dlz-logo">${copy("Zhihu", "知乎", "知乎")}</span><b>${copy("Trending", "热榜", "熱榜")}</b>
+        <small></small><button type="button" data-act="refresh">${copy("Refresh", "刷新", "重新整理")}</button></div>
+      <div class="dlz-cats"></div>
+      <ol class="dlz-list"><li class="dlz-state">${copy("Loading…", "正在加载…", "正在載入…")}</li></ol>
+      <p class="dlz-foot"></p>`;
+    cv2.root.after(root);
+    if (aside) {  // 刘看山 tip in the side column while the board is open
+      const side = doc.createElement("section");
+      side.className = "dlz-side";
+      side.setAttribute("data-darlink-local-control", "true");
+      side.innerHTML = `<img src="/files/kanshan/kanshan.jpg" alt="${copy("Liu Kanshan", "刘看山", "劉看山")}">
+        <div><b>${copy("Kanshan's tip", "刘看山提醒你", "劉看山提醒你")}</b>
+        <p>${copy("Tap “Discuss on campus” to bring a trending question back to your classmates. Take a side on it in chat and your twin learns where you stand.", "点「在校园里聊聊」，把知乎热议带回校园和同学聊。在聊天里对热点表个态，你的分身会越来越懂你的立场。", "點「在校園裡聊聊」，把知乎熱議帶回校園和同學聊。在聊天裡對熱點表個態，你的分身會越來越懂你的立場。")}</p></div>`;
+      aside.insertBefore(side, aside.firstChild);
+    }
+    const list = root.querySelector(".dlz-list");
+    const cats = root.querySelector(".dlz-cats");
+    let items = [];
+    let cat = "";
+    let loaded = false;
+
+    const flame = `<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5.2C9.7 10 10.5 11 11.4 11.6 11 8 11.6 4.6 12 2z"/></svg>`;
+    const render = () => {
+      const shown = cat ? items.filter((it) => it.category === cat) : items;
+      if (!shown.length) { list.innerHTML = `<li class="dlz-state">${copy("Nothing to show yet.", "暂时没有内容，稍后再来看看。", "暫時沒有內容，稍後再來看看。")}</li>`; return; }
+      list.innerHTML = shown.map((it) => {
+        const rank = items.indexOf(it) + 1;
+        return `<li class="dlz-item" data-i="${items.indexOf(it)}">
+          <span class="dlz-rank${rank <= 3 ? ` r${rank}` : ""}">${rank}</span>
+          <div class="dlz-body">
+            <a class="dlz-title" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a>
+            ${it.summary ? `<p class="dlz-sum">${escapeHtml(it.summary)}</p>` : ""}
+            <div class="dlz-meta">${it.heat ? `<span class="dlz-heat">${flame}${escapeHtml(it.heat)}</span>` : ""}
+              ${it.category && it.category !== "其他" ? `<span class="dlz-cat">${escapeHtml(it.category)}</span>` : ""}
+              <button type="button" data-act="discuss">${copy("Discuss on campus", "在校园里聊聊", "在校園裡聊聊")}</button></div>
+          </div>
+          ${it.thumbnail ? `<img class="dlz-thumb" src="${escapeHtml(it.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
+        </li>`;
+      }).join("");
+    };
+    const load = async () => {
+      const params = new URLSearchParams({ tab: "hot" });
+      if (token) params.set("user_token", token);
+      const res = await getJSON(`/api/community/zhihu-feed?${params}`);
+      if (!res || !res.ok) { list.innerHTML = `<li class="dlz-state">${copy("Zhihu is unavailable right now.", "知乎热榜暂时打不开，稍后再试。", "知乎熱榜暫時打不開，稍後再試。")}</li>`; return; }
+      loaded = true;
+      items = res.items || [];
+      const names = [...new Set(items.map((it) => it.category).filter((c) => c && c !== "其他"))];
+      cats.innerHTML = names.length > 1 ? [`<button type="button" data-cat="" class="${cat ? "" : "on"}">${copy("All", "全部", "全部")}</button>`, ...names.map((c) => `<button type="button" data-cat="${escapeHtml(c)}" class="${c === cat ? "on" : ""}">${escapeHtml(c)}</button>`)].join("") : "";
+      const stamp = res.updated_at ? new Date(res.updated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      root.querySelector(".dlz-top small").textContent = stamp ? copy(`updated ${stamp}`, `${stamp} 更新`, `${stamp} 更新`) : "";
+      root.querySelector(".dlz-foot").innerHTML = `${copy("From the official", "数据来自", "數據來自")} <a href="https://www.zhihu.com/hot" target="_blank" rel="noopener noreferrer">${copy("Zhihu Trending", "知乎热榜", "知乎熱榜")}</a> · ${copy("heavy news is filtered out for campus.", "已过滤不适合校园讨论的内容。", "已過濾不適合校園討論的內容。")}`;
+      render();
+    };
+    cats.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cat]"); if (!b) return;
+      cat = b.dataset.cat;
+      cats.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      render();
+    });
+    root.addEventListener("click", (e) => {
+      if (e.target.closest('[data-act="refresh"]')) { load(); return; }
+      const discuss = e.target.closest('[data-act="discuss"]');
+      if (!discuss) return;
+      const it = items[Number(discuss.closest("[data-i]").dataset.i)];
+      if (!it || (requireLogin && !requireLogin())) return;
+      cv2.openComposer({ vis: "public", title: it.title, body: `${copy("#ZhihuTrending# ", "#知乎热议# ", "#知乎熱議# ")}${it.title}\n${it.url}\n\n` });
+    });
+    return { root, show: () => { if (!loaded) load(); } };
+  }
+
   // ---------- community split: 好友圈 (friends' moments) | 发现 (public notes) ----------
   function communitySplitCss() {
     return `
-      .dls-head{display:flex;align-items:flex-end;gap:22px;margin:0 0 16px}
-      .dls-tab{position:relative;border:0;background:transparent;padding:4px 0 8px;font-size:22px;font-weight:700;letter-spacing:-.01em;color:#8e8e93;cursor:pointer;line-height:1.2}
-      .dls-tab.on{color:#1d1d1f}
-      .dls-tab.on:after{content:"";position:absolute;left:50%;bottom:0;width:22px;height:3px;margin-left:-11px;border-radius:3px;background:#ff2442}
+      .dls-head{display:flex;align-items:flex-end;gap:26px;margin:0 0 12px}
+      .dls-tab{position:relative;border:0;background:transparent;padding:4px 0 10px;font-size:20px;font-weight:600;letter-spacing:0;color:#8590a6;cursor:pointer;line-height:1.2}
+      .dls-tab:hover{color:#444}
+      .dls-tab.on{color:#121212}
+      .dls-tab.on:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:#1772f6}
       .dls-tab .darlink-unread-dot{position:absolute;top:-2px;right:-16px;margin:0}
-      .dls-post{margin-left:auto;margin-bottom:6px;border:0;border-radius:999px;padding:9px 16px;background:#ff2442;color:#fff;font-size:14px;font-weight:650;cursor:pointer;box-shadow:0 6px 16px rgba(255,36,66,.22)}
+      .dls-post{margin-left:auto;margin-bottom:8px;border:0;border-radius:4px;padding:8px 16px;background:#1772f6;color:#fff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:none}
+      .dls-post:hover{background:#0e5fd8}
       .dlc .dlc-new{display:none}
       .dlm{--ink:#1d1d1f;--ink2:#6e6e73;--line:rgba(0,0,0,.08);--fill:#f2f2f7;--blue:#576b95;color:var(--ink);max-width:680px;margin:0 0 28px}
       .dlm[hidden],.dlc[hidden]{display:none!important}
@@ -6381,7 +6564,7 @@
       .dlm-chip button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;width:62px;border:0;background:transparent;padding:0;cursor:pointer;font-size:12px;color:var(--ink2)}
       .dlm-chip button>span:not(.darlink-unread-dot){max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .dlm-chip .darlink-unread-dot{position:absolute;top:-2px;right:6px;margin:0}
-      .dlm-av{width:42px;height:42px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;overflow:hidden;background:linear-gradient(135deg,var(--a1,#6f5092),var(--a2,#fcaad6))}
+      .dlm-av{width:42px;height:42px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;overflow:hidden;background:linear-gradient(135deg,var(--a1,#1772f6),var(--a2,#8fc1ff))}
       .dlm-av img{width:100%;height:100%;object-fit:cover}
       .dlm-chip .dlm-av{width:48px;height:48px;border-radius:50%;font-size:16px}
       .dlm-chip.add .dlm-av{background:var(--fill);color:var(--ink2);font-size:22px;font-weight:400}
@@ -6404,12 +6587,12 @@
       .dlm-box .dlc-opt{background:#fff}
       .dlm-buddy{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
       .dlm-buddy span{color:var(--ink2)}
-      .dlm-buddy button{margin-left:auto;border:0;border-radius:999px;padding:7px 14px;background:#ff2442;color:#fff;font-size:13px;font-weight:650;cursor:pointer}
+      .dlm-buddy button{margin-left:auto;border:0;border-radius:999px;padding:7px 14px;background:#1772f6;color:#fff;font-size:13px;font-weight:650;cursor:pointer}
       .dlm-buddy button[disabled]{opacity:.5;cursor:default}
       .dlm-bar{display:flex;align-items:center;gap:14px;margin-top:8px;font-size:13px;color:var(--ink2)}
       .dlm-bar .dlm-time{margin-right:auto}
       .dlm-bar button{border:0;background:transparent;padding:4px 0;font-size:13px;color:var(--ink2);cursor:pointer}
-      .dlm-bar button.on{color:#ff2442}
+      .dlm-bar button.on{color:#1772f6}
       .dlm-social{margin-top:8px;background:#f5f5f7;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.55}
       .dlm-social:empty{display:none}
       .dlm-likes{color:var(--blue);font-weight:600;padding-bottom:4px}
@@ -6421,8 +6604,8 @@
       .dlm-reply textarea{flex:1;min-width:0;min-height:38px;max-height:110px;border:0;border-radius:10px;background:var(--fill);padding:9px 11px;font:inherit;font-size:14px;resize:vertical;outline:none}
       .dlm-reply button{flex:0 0 auto;border:0;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:650;cursor:pointer;background:var(--fill);color:var(--ink);white-space:nowrap}
       .dlm-reply button.send{background:var(--ink);color:#fff}
-      .dlm .darlink-friend-card.dlm-sync{display:flex;align-items:center;margin:0;border:0;border-radius:0;border-bottom:.5px solid var(--line);padding:14px 16px;gap:12px;background:linear-gradient(120deg,rgba(255,36,66,.06),rgba(91,61,138,.07));box-shadow:none}
-      .dlm-sync-ic{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff;color:#ff2442;font-size:12px;font-weight:800;box-shadow:0 0 0 .5px var(--line)}
+      .dlm .darlink-friend-card.dlm-sync{display:flex;align-items:center;margin:0;border:0;border-radius:0;border-bottom:.5px solid var(--line);padding:14px 16px;gap:12px;background:linear-gradient(120deg,rgba(23,114,246,.06),rgba(23,114,246,.07));box-shadow:none}
+      .dlm-sync-ic{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff;color:#1772f6;font-size:12px;font-weight:800;box-shadow:0 0 0 .5px var(--line)}
       .dlm-sync .dlm-c{font-size:14px;line-height:1.55;color:var(--ink)}
       .dlm-sync .dlm-c q{quotes:"「" "」";font-weight:600}
       .dlm-sync button{flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;background:#1d1d1f;color:#fff;font-size:13px;font-weight:650;cursor:pointer}
@@ -6430,7 +6613,7 @@
       .dlm-empty b{display:block;font-size:17px;color:var(--ink);margin-bottom:6px}
       .dlm-empty .dlm-go{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
       .dlm-empty .dlm-go button{border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:650;cursor:pointer;background:var(--fill);color:var(--ink)}
-      .dlm-empty .dlm-go button.main{background:#ff2442;color:#fff}
+      .dlm-empty .dlm-go button.main{background:#1772f6;color:#fff}
       .dlm-req .darlink-friend-hub{margin:0 0 12px;padding:14px 16px;border-radius:18px}
       .dlm-req .darlink-friend-hub>h2,.dlm-req .darlink-friend-hub>p,.dlm-req [data-section="friends"]{display:none}
       .dlm-req .darlink-friend-section{margin-top:0}
@@ -6439,15 +6622,16 @@
       .dlm-req .darlink-friend-meta{flex:1;min-width:0}
       .dlm-req .darlink-friend-actions{flex:1 1 100%;display:flex;justify-content:flex-end;gap:8px}
       body.dls-mode-discover main aside .darlink-friend-hub{display:none}
-      body.dls-mode-friends .darlink-zhihu-hot{display:none}
+      body.dls-mode-friends .darlink-zhihu-hot,body.dls-mode-hot .darlink-zhihu-hot{display:none}
       @media(max-width:1023px){
         body.darlink-page-community-campus-pulse-feed main{padding-left:12px!important;padding-right:12px!important;padding-top:18px!important}
         html:has(body.darlink-page-community-campus-pulse-feed),body.darlink-page-community-campus-pulse-feed{overflow-x:clip}
         body.darlink-page-community-campus-pulse-feed .darlink-module-back{display:none!important}
         body.darlink-page-community-campus-pulse-feed main aside:empty{display:none!important}
-        .dls-head{gap:20px;margin-bottom:12px;padding:0 4px}
-        .dls-tab{font-size:19px}
-        .dls-post{padding:8px 14px;font-size:13px}
+        .dls-head{gap:16px;margin-bottom:12px;padding:0 4px}
+        .dls-tab{font-size:17px;white-space:nowrap;padding-bottom:8px}
+        .dls-post{padding:7px 12px;font-size:13px;white-space:nowrap}
+        .dls-head .dls-search{width:34px;height:34px}
         .dlm-list{border-radius:16px}
         .dlm-item{padding:14px 12px 12px;gap:10px}
         .dlm-av{width:40px;height:40px}
@@ -6464,7 +6648,8 @@
     const zhihu = doc.querySelector(".darlink-zhihu-hot");
     const narrow = win.matchMedia ? win.matchMedia("(max-width: 1023px)") : { matches: false, addEventListener() {} };
     let mode = "discover";
-    try { mode = win.localStorage.getItem("darlink-community-mode") === "friends" ? "friends" : "discover"; } catch (_e) { /* private mode */ }
+    try { const saved = win.localStorage.getItem("darlink-community-mode"); mode = saved === "friends" || saved === "hot" ? saved : "discover"; } catch (_e) { /* private mode */ }
+    const board = mountZhihuHotBoard(doc, { feedColumn, aside, cv2, token, requireLogin });
     let data = null;
     let loading = null;
 
@@ -6473,6 +6658,7 @@
     head.setAttribute("data-darlink-local-control", "true");
     head.innerHTML = `<button type="button" class="dls-tab" data-mode="friends" role="tab">${copy("Friends", "好友圈", "好友圈")}</button>
       <button type="button" class="dls-tab" data-mode="discover" role="tab">${copy("Campus", "校园", "校園")}</button>
+      <button type="button" class="dls-tab" data-mode="hot" role="tab">${copy("Zhihu Trending", "知乎热榜", "知乎熱榜")}</button>
       <button type="button" class="dls-post">＋ ${copy("Post", "发布", "發布")}</button>`;
     cv2.root.before(head);
     const oldTitle = Array.from(feedColumn.children).find((n) => n.classList && n.classList.contains("mb-6") && n.querySelector("h1"));
@@ -6488,7 +6674,7 @@
     const reqSlot = root.querySelector(".dlm-req");
     const list = root.querySelector(".dlm-list");
 
-    const GRADS = [["#6f5092", "#fcaad6"], ["#2f6fdb", "#8fd3ff"], ["#2f855a", "#9ae6b4"], ["#c05621", "#fbd38d"], ["#b83280", "#fbb6ce"], ["#2c7a7b", "#81e6d9"]];
+    const GRADS = [["#1772f6", "#8fc1ff"], ["#2f6fdb", "#8fd3ff"], ["#2f855a", "#9ae6b4"], ["#c05621", "#fbd38d"], ["#b83280", "#fbb6ce"], ["#2c7a7b", "#81e6d9"]];
     const avatarHtml = (name, src, seed) => {
       const g = GRADS[Math.abs(Number(seed) || 0) % GRADS.length];
       if (src && /^(data:image\/|\/files\/|https:\/\/)/.test(src)) return `<span class="dlm-av"><img src="${escapeHtml(src)}" alt=""></span>`;
@@ -6515,6 +6701,8 @@
       head.querySelectorAll(".dls-tab").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
       cv2.root.hidden = mode !== "discover";
       root.hidden = mode !== "friends";
+      if (board) { board.root.hidden = mode !== "hot"; if (mode === "hot") board.show(); }
+      doc.body.classList.toggle("dls-mode-hot", mode === "hot");
       if (save) { try { win.localStorage.setItem("darlink-community-mode", mode); } catch (_e) { /* ignore */ } }
       place();
       if (mode === "friends") load();
@@ -6747,41 +6935,41 @@
       .dtp-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 0;align-items:stretch}
       .dtp-slot{display:flex;min-width:0}.dtp-slot>.dtp-card{flex:1}
       .dtp-row>.dtd{margin:0!important;min-width:0;align-items:flex-start}
-      .dtp-buddybar{display:flex;align-items:center;gap:10px;margin:14px 0 0;border-radius:18px;padding:12px 14px;background:linear-gradient(120deg,#fff0f3,#f5f0ff);color:#1d1d1f;box-shadow:0 0 0 .5px rgba(0,0,0,.05)}
+      .dtp-buddybar{display:flex;align-items:center;gap:10px;margin:14px 0 0;border-radius:18px;padding:12px 14px;background:linear-gradient(120deg,#eef5ff,#f6f9ff);color:#1d1d1f;box-shadow:0 0 0 .5px rgba(0,0,0,.05)}
       .dtp-buddybar[hidden]{display:none}
-      .dtp-buddybar i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#ff2442;border-radius:999px;padding:3px 8px}
+      .dtp-buddybar i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#1772f6;border-radius:999px;padding:3px 8px}
       .dtp-buddybar span{flex:1;min-width:0;font-size:14px;line-height:1.45}
       .dtp-buddybar button{flex:0 0 auto;border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:650;cursor:pointer;background:#fff;color:#1d1d1f}
-      .dtp-buddybar button.main{background:#ff2442;color:#fff}
+      .dtp-buddybar button.main{background:#1772f6;color:#fff}
       .dpc-tp.ex{background:#f2f2f7;color:#6e6e73}
       .dtp-row.single{grid-template-columns:1fr}
       .dtp-card{position:relative;border-radius:24px;padding:20px 22px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 12px 32px rgba(31,42,68,.07);display:flex;flex-direction:column;gap:6px;overflow:hidden;color:#1d1d1f}
-      .dtp-today{background:linear-gradient(135deg,#1d1d1f,#3b2a5c 60%,#6a2c4f);color:#fff}
+      .dtp-today{background:linear-gradient(135deg,#0b2a5b,#1772f6);color:#fff}
       .dtp-kicker{font-size:12px;font-weight:700;letter-spacing:.04em;opacity:.7}
       .dtp-card h3{margin:2px 0 0;font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
       .dtp-card p{margin:0;font-size:13px;line-height:1.55;opacity:.75}
       .dtp-dots{display:flex;gap:6px;margin:6px 0 2px}.dtp-dots i{width:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.25)}.dtp-dots i.on{background:#ff6b8a}
       .dtp-go{align-self:flex-start;margin-top:8px;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;background:#fff;color:#1d1d1f}
-      .dtp-buddy .dtp-kicker{color:#d70f35;opacity:1}
+      .dtp-buddy .dtp-kicker{color:#0e5fd8;opacity:1}
       .dtp-acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
       .dtp-acts button{border:0;border-radius:999px;padding:9px 15px;font-size:13px;font-weight:650;cursor:pointer;background:#f2f2f7;color:#1d1d1f}
-      .dtp-acts button.main{background:#ff2442;color:#fff}
+      .dtp-acts button.main{background:#1772f6;color:#fff}
       .dtp-sheet{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
       .dtp-panel{position:relative;width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:26px;background:#fff;color:#1d1d1f;padding:22px 20px 20px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
       .dtp-x{position:absolute;right:14px;top:14px;width:32px;height:32px;border:0;border-radius:999px;background:#f2f2f7;font-size:18px;cursor:pointer}
       .dtp-step{font-size:12px;font-weight:700;color:#8e8e93;letter-spacing:.04em}
       .dtp-q{margin:8px 34px 6px 0;font-size:24px;line-height:1.3;font-weight:750;letter-spacing:-.02em}
-      .dtp-peek{display:inline-flex;align-items:center;gap:6px;margin:4px 0 16px;padding:6px 10px;border-radius:999px;background:#f5f0ff;color:#5b3d8a;font-size:12px;font-weight:650}
+      .dtp-peek{display:inline-flex;align-items:center;gap:6px;margin:4px 0 16px;padding:6px 10px;border-radius:999px;background:#f0f6ff;color:#1772f6;font-size:12px;font-weight:650}
       .dtp-opts{display:grid;gap:10px}
       .dtp-opts button{border:0;border-radius:16px;padding:16px;font-size:16px;font-weight:650;text-align:left;cursor:pointer;background:#f2f2f7;color:#1d1d1f;transition:transform .15s ease,background .15s ease}
       .dtp-opts button:hover{background:#ebe6f5}.dtp-opts button:active{transform:scale(.98)}
       .dtp-opts button[disabled]{opacity:.6;cursor:default}
       .dtp-bars{display:grid;gap:8px;margin:14px 0 4px}
       .dtp-bar{position:relative;overflow:hidden;border-radius:12px;background:#f2f2f7;padding:11px 14px;display:flex;justify-content:space-between;font-size:15px}
-      .dtp-bar i{position:absolute;inset:0 auto 0 0;background:rgba(91,61,138,.14);transition:width .7s cubic-bezier(.2,.8,.2,1)}
-      .dtp-bar.mine i{background:rgba(255,36,66,.22)}.dtp-bar.mine span{font-weight:700}
+      .dtp-bar i{position:absolute;inset:0 auto 0 0;background:rgba(23,114,246,.14);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+      .dtp-bar.mine i{background:rgba(23,114,246,.22)}.dtp-bar.mine span{font-weight:700}
       .dtp-bar span,.dtp-bar b{position:relative}
-      .dtp-verdict{font-size:13px;font-weight:650;color:#d70f35;margin:6px 0 0}
+      .dtp-verdict{font-size:13px;font-weight:650;color:#0e5fd8;margin:6px 0 0}
       .dtp-guess{margin:14px 0 0;padding:12px 14px;border-radius:16px;font-size:14px;line-height:1.55}
       .dtp-guess.hit{background:#eafaf0;color:#14632f}.dtp-guess.miss{background:#fff4e5;color:#7a4a00}
       .dtp-guess b{display:block;font-size:15px;margin-bottom:2px}
@@ -6791,15 +6979,15 @@
       .dtp-people::-webkit-scrollbar{display:none}
       .dtp-person{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;width:60px;border:0;background:transparent;padding:0;cursor:pointer;font-size:12px;color:#3a3a3c}
       .dtp-person span:last-child{max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .dtp-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--a1,#6f5092),var(--a2,#fcaad6));position:relative}
+      .dtp-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--a1,#1772f6),var(--a2,#8fc1ff));position:relative}
       .dtp-av em{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:9px;padding:1px 4px;border-radius:999px;background:#1d1d1f;color:#fff}
       .dtp-next{width:100%;margin-top:18px;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;background:#1d1d1f;color:#fff}
-      .dtp-match{border-radius:20px;padding:16px;margin-top:12px;background:linear-gradient(135deg,#fff0f3,#f3ecff)}
+      .dtp-match{border-radius:20px;padding:16px;margin-top:12px;background:linear-gradient(135deg,#eef5ff,#f6f9ff)}
       .dtp-match.rival{background:linear-gradient(135deg,#eef6ff,#f2f2f7)}
       .dtp-match-head{display:flex;align-items:center;gap:12px}
       .dtp-match-head .dtp-av{width:52px;height:52px;font-size:19px}
       .dtp-match-head b{display:block;font-size:17px}.dtp-match-head small{display:block;font-size:12px;color:#6e6e73}
-      .dtp-pct{margin-left:auto;font-size:26px;font-weight:800;color:#d70f35;letter-spacing:-.02em}
+      .dtp-pct{margin-left:auto;font-size:26px;font-weight:800;color:#0e5fd8;letter-spacing:-.02em}
       .dtp-match.rival .dtp-pct{color:#2f6fdb}
       .dtp-ex{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:13px;color:#3a3a3c}
       .dtp-ex li:before{content:"· ";color:#8e8e93}
@@ -6816,15 +7004,15 @@
       .darlink-home-twin-card.dpc:hover{transform:translateY(-2px);box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 16px 36px rgba(31,42,68,.1)!important}
       .dpc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
       .darlink-home-twin-card.dpc .dpc-av{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:50%!important;font-size:19px!important;box-shadow:none!important}
-      .dpc-tp{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(91,61,138,.1);color:#5b3d8a;font-size:12px;font-weight:700;white-space:nowrap}
-      .dpc-tp.hi{background:#ff2442;color:#fff}
+      .dpc-tp{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(23,114,246,.1);color:#1772f6;font-size:12px;font-weight:700;white-space:nowrap}
+      .dpc-tp.hi{background:#1772f6;color:#fff}
       .darlink-home-twin-card.dpc h3.dpc-name{margin:0!important;font-size:17px!important;font-weight:700;letter-spacing:-.01em;color:#1d1d1f}
       .dpc-role{margin:2px 0 0;font-size:13px;color:#6e6e73;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .dpc-bio{margin:8px 0 0;font-size:13px;line-height:1.5;color:#3a3a3c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
       .dpc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;max-height:54px;overflow:hidden}
       .dpc-tags span{padding:3px 9px;border-radius:999px;background:#f2f2f7;color:#3a3a3c;font-size:12px;font-weight:500}
-      .dpc-tags span.on{background:rgba(255,36,66,.1);color:#d70f35;font-weight:650}
-      .dpc-hook{margin-top:8px;font-size:12px;color:#d70f35;font-weight:650}
+      .dpc-tags span.on{background:rgba(23,114,246,.1);color:#0e5fd8;font-weight:650}
+      .dpc-hook{margin-top:8px;font-size:12px;color:#0e5fd8;font-weight:650}
       .dpc-fill{flex:1 1 auto;min-height:12px}
       .darlink-home-twin-card.dpc .dpc-btn{align-self:flex-start;width:auto!important;min-height:34px!important;height:34px;padding:0 15px!important;border-radius:999px!important;background:#1d1d1f!important;color:#fff!important;font-size:13px!important;font-weight:650!important;box-shadow:none!important;border:0!important;gap:6px}
       .darlink-home-twin-card.dpc .dpc-btn svg{width:15px;height:15px}
@@ -6839,7 +7027,7 @@
       .dsr{padding:14px 16px 18px}
       .dsr-bar{display:flex;gap:8px;align-items:center;position:sticky;top:-14px;background:#fff;padding:2px 0 10px;z-index:1}
       .dsr-bar input{flex:1;min-width:0;border:0;border-radius:12px;background:#f2f2f7;padding:11px 14px;font:inherit;font-size:16px;outline:none}
-      .dsr-bar button{border:0;background:transparent;color:#5b3d8a;font-size:15px;font-weight:650;cursor:pointer;padding:6px;white-space:nowrap;flex:0 0 auto}
+      .dsr-bar button{border:0;background:transparent;color:#1772f6;font-size:15px;font-weight:650;cursor:pointer;padding:6px;white-space:nowrap;flex:0 0 auto}
       .dsr h5{margin:14px 0 8px;font-size:13px;color:#8e8e93;font-weight:650}
       .dsr-chips{display:flex;flex-wrap:wrap;gap:6px}
       .dsr-chips button{border:0;border-radius:999px;padding:7px 12px;background:#f2f2f7;font-size:13px;font-weight:600;color:#3a3a3c;cursor:pointer}
@@ -6852,16 +7040,16 @@
       .dsr-post b,.dsr-zh b{display:block;font-size:15px;font-weight:650;line-height:1.4}
       .dsr-post small,.dsr-zh small{display:block;font-size:12px;color:#6e6e73;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .dsr-zh b:before{content:"知乎";display:inline-block;margin-right:6px;padding:0 5px;border-radius:4px;background:#1772f6;color:#fff;font-size:11px;vertical-align:2px}
-      .dsr mark{background:rgba(255,36,66,.14);color:inherit;border-radius:3px}
+      .dsr mark{background:rgba(23,114,246,.14);color:inherit;border-radius:3px}
       .dsr-empty{padding:24px 0;text-align:center;color:#8e8e93;font-size:14px}
-      .dnb{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;border:0;border-radius:16px;padding:12px 14px;background:linear-gradient(120deg,#fff0f3,#f5f0ff);text-align:left;cursor:pointer;color:#1d1d1f}
-      .dnb i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#ff2442;border-radius:999px;padding:3px 8px}
+      .dnb{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;border:0;border-radius:16px;padding:12px 14px;background:linear-gradient(120deg,#eef5ff,#f6f9ff);text-align:left;cursor:pointer;color:#1d1d1f}
+      .dnb i{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#1772f6;border-radius:999px;padding:3px 8px}
       .dnb span{flex:1;min-width:0;font-size:13px;line-height:1.45}
       .dnb b{font-weight:700}
     `;
   }
 
-  const DTP_GRADS = [["#6f5092", "#fcaad6"], ["#2f6fdb", "#8fd3ff"], ["#2f855a", "#9ae6b4"], ["#c05621", "#fbd38d"], ["#b83280", "#fbb6ce"], ["#2c7a7b", "#81e6d9"]];
+  const DTP_GRADS = [["#1772f6", "#8fc1ff"], ["#2f6fdb", "#8fd3ff"], ["#2f855a", "#9ae6b4"], ["#c05621", "#fbd38d"], ["#b83280", "#fbb6ce"], ["#2c7a7b", "#81e6d9"]];
   function dtpAvatar(p, extra = "") {
     const g = DTP_GRADS[Math.abs(Number(p.user_id) || String(p.name || "").length) % DTP_GRADS.length];
     return `<span class="dtp-av" style="--a1:${g[0]};--a2:${g[1]}">${escapeHtml(String(p.name || "同").slice(0, 1))}${extra}</span>`;
@@ -6896,7 +7084,7 @@
         ? `<li>${escapeHtml(x.question)}：${copy("you", "你选", "你選")}「${escapeHtml(x.mine)}」，${copy("they", "TA 选", "TA 選")}「${escapeHtml(x.theirs)}」</li>`
         : `<li>${escapeHtml(x.question)}：${copy("both", "都选", "都選")}「${escapeHtml(x.mine)}」</li>`).join("");
       return `<div class="dtp-match${rival ? " rival" : ""}">
-        <div class="dtp-kicker" style="color:${rival ? "#2f6fdb" : "#d70f35"};opacity:1">${rival ? copy("Best sparring partner", "最佳辩友", "最佳辯友") : copy("Today's closest match", "今日同频之人", "今日同頻之人")}</div>
+        <div class="dtp-kicker" style="color:${rival ? "#2f6fdb" : "#0e5fd8"};opacity:1">${rival ? copy("Best sparring partner", "最佳辩友", "最佳辯友") : copy("Today's closest match", "今日同频之人", "今日同頻之人")}</div>
         <div class="dtp-match-head" style="margin-top:8px">${dtpAvatar(m)}<div><b>${escapeHtml(m.name)}${m.friend ? ` · ${copy("friend", "好友", "好友")}` : ""}</b><small>${escapeHtml(m.school || "")} · ${copy(`${m.agree} of ${m.shared} answers match`, `${m.shared} 题里 ${m.agree} 题一致`, `${m.shared} 題裡 ${m.agree} 題一致`)}</small></div>
           <span class="dtp-pct">${rival ? `<small style="font-size:12px;font-weight:700;margin-right:3px">${copy("apart", "分歧", "分歧")}</small>${100 - m.pct}` : m.pct}%</span></div>
         ${ex ? `<ul class="dtp-ex">${ex}</ul>` : ""}
@@ -7450,7 +7638,7 @@
         fallback.textContent = currentUserInitials();
         fallback.style.display = "grid";
         fallback.style.placeItems = "center";
-        fallback.style.background = "linear-gradient(135deg,#6f5092,#006686)";
+        fallback.style.background = "linear-gradient(135deg,#1772f6,#0084ff)";
         fallback.style.color = "#fff";
         fallback.style.fontWeight = "950";
         avatarNode.replaceWith(fallback);
@@ -7666,7 +7854,7 @@
     };
 
     const friendAvatar = (item) => {
-      const colors = item.colors || ["#6f5092", "#fcaad6"];
+      const colors = item.colors || ["#1772f6", "#8fc1ff"];
       const label = String(item.twinName || item.nickname || copy("C", "同", "同")).slice(0, 1).toUpperCase();
       return `<span class="darlink-friend-avatar" style="--from:${colors[0]};--to:${colors[1] || colors[0]}">${escapeHtml(label)}</span>`;
     };
@@ -8560,7 +8748,7 @@
       return friends.slice(0, 6).map((friend) => {
         const name = (friend.twinName || friend.nickname) ? twinDisplayName(friend.twinName || friend.nickname) : copy("Classmate", "同学", "同學");
         const school = friend.school || "";
-        const colors = friend.colors || ["#6f5092", "#fcaad6"];
+        const colors = friend.colors || ["#1772f6", "#8fc1ff"];
         const initials = (friend.initials || name.slice(0, 2)).toUpperCase();
         return `<article class="darlink-friend-card"><span class="darlink-friend-avatar" style="--from:${colors[0]};--to:${colors[1] || colors[0]}">${escapeHtml(initials)}</span><div class="darlink-friend-meta"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(school)}</span></div></article>`;
       }).join("");
@@ -8583,7 +8771,7 @@
 
   function profilePageCss() {
     return `
-      body.darlink-page-profile-full-campus-identity-final{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#f9f9ff}
+      body.darlink-page-profile-full-campus-identity-final{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#f6f6f6}
       body.darlink-page-profile-full-campus-identity-final aside{display:none!important}
       body.darlink-page-profile-full-campus-identity-final>div.flex{min-height:100vh}
       body.darlink-page-profile-full-campus-identity-final main{margin-left:0!important;width:100%!important;max-width:none!important;padding-top:88px!important}
@@ -8609,41 +8797,41 @@
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field{display:inline-flex;align-items:center;gap:8px;max-width:100%;position:relative}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--hero,body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--school{display:inline-flex}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--tag{display:inline-flex;align-items:center}
-      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--campus{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 10px 8px 14px;border-radius:14px;background:rgba(255,255,255,.42);border:1px solid rgba(111,80,146,.1)}
+      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--campus{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 10px 8px 14px;border-radius:14px;background:rgba(255,255,255,.42);border:1px solid rgba(23,114,246,.1)}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field-value{margin:0}
-      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field-input{display:none;border:0;border-bottom:2px solid rgba(111,80,146,.32);background:transparent;outline:none;min-width:0;flex:1;padding:0 0 2px}
+      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field-input{display:none;border:0;border-bottom:2px solid rgba(23,114,246,.32);background:transparent;outline:none;min-width:0;flex:1;padding:0 0 2px}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field.is-editing .darlink-profile-field-value{display:none}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field.is-editing .darlink-profile-field-input{display:block}
-      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field-pen{border:0;background:transparent;color:rgba(96,66,131,.58);cursor:pointer;padding:4px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;opacity:.72;transition:opacity .15s ease,color .15s ease,background .15s ease}
+      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field-pen{border:0;background:transparent;color:rgba(23,81,153,.58);cursor:pointer;padding:4px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;opacity:.72;transition:opacity .15s ease,color .15s ease,background .15s ease}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field-pen .darlink-material-svg{width:16px;height:16px}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field:hover .darlink-profile-field-pen,body.darlink-page-profile-full-campus-identity-final .darlink-profile-field.is-editing .darlink-profile-field-pen{opacity:1}
-      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field-pen:hover{color:#604283;background:rgba(111,80,146,.08)}
+      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field-pen:hover{color:#175199;background:rgba(23,114,246,.08)}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--tag .darlink-profile-field-pen{margin-left:2px}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--tag.is-editing{background:rgba(255,255,255,.5);border-radius:999px;padding-right:8px}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profiles-stack{padding:24px!important;border-radius:28px!important;grid-column:1/-1}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-list{display:flex;flex-direction:column;gap:16px}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-card{border-radius:22px;border:1px solid rgba(111,80,146,.12);background:rgba(255,255,255,.62);padding:18px 18px 16px}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-card.is-filled{box-shadow:0 16px 40px rgba(111,80,146,.08)}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-card{border-radius:22px;border:1px solid rgba(23,114,246,.12);background:rgba(255,255,255,.62);padding:18px 18px 16px}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-card.is-filled{box-shadow:0 16px 40px rgba(23,114,246,.08)}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-card.is-locked{opacity:.88;background:rgba(255,255,255,.42)}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;margin-bottom:14px}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-copy{min-width:0}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-edit-btn{position:relative;z-index:6;pointer-events:auto;flex-shrink:0;align-self:start}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-edit-btn:disabled{opacity:.72;cursor:wait}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-head .material-symbols-outlined{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#efdbff,#dff4ff);color:#604283}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-copy h3{margin:0 0 4px;font-size:18px!important;font-weight:800!important;color:#111c2d}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-copy p{margin:0;color:#4a454f;font-size:13px!important;line-height:1.58}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-lock{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.72);color:#8a486f}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-head .material-symbols-outlined{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#e5efff,#dff4ff);color:#175199}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-copy h3{margin:0 0 4px;font-size:18px!important;font-weight:800!important;color:#121212}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-copy p{margin:0;color:#444444;font-size:13px!important;line-height:1.58}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-lock{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.72);color:#056de8}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-start-btn,.darlink-page-profile-full-campus-identity-final .darlink-path-edit-btn{border:0;border-radius:999px;padding:10px 16px;font-weight:850;cursor:pointer;font-size:13px}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-start-btn{width:100%;background:linear-gradient(135deg,#6f5092,#006686);color:white}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-edit-btn{background:rgba(255,255,255,.78);color:#604283;border:1px solid rgba(111,80,146,.18)!important}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-edit-btn.is-active{background:linear-gradient(135deg,#6f5092,#006686);color:white;border-color:transparent!important}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-card.is-path-editing{border-color:rgba(111,80,146,.28);box-shadow:0 0 0 2px rgba(111,80,146,.12)}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-start-btn{width:100%;background:linear-gradient(135deg,#1772f6,#0084ff);color:white}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-edit-btn{background:rgba(255,255,255,.78);color:#175199;border:1px solid rgba(23,114,246,.18)!important}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-edit-btn.is-active{background:linear-gradient(135deg,#1772f6,#0084ff);color:white;border-color:transparent!important}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-card.is-path-editing{border-color:rgba(23,114,246,.28);box-shadow:0 0 0 2px rgba(23,114,246,.12)}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-field{display:flex;align-items:flex-start;gap:8px;width:100%;margin:6px 0 0}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-field .darlink-profile-field-value{width:100%}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-field .darlink-path-field-input{width:100%}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-field.is-editing .darlink-path-field-input{display:block;min-height:44px;resize:vertical}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-desc-sep{color:#4a454f;font-size:13px}
-      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-subtitle{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0;color:#4a454f;font-size:13px;line-height:1.58}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-desc-sep{color:#444444;font-size:13px}
+      body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-subtitle{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:0;color:#444444;font-size:13px;line-height:1.58}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-page-rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-campus-card{grid-column:span 8}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-friends-card{grid-column:span 4}
@@ -8653,10 +8841,10 @@
       body.darlink-page-profile-full-campus-identity-final .darlink-distilled-title h3{margin:0}
       @media(max-width:1023px){body.darlink-page-profile-full-campus-identity-final main section.grid{grid-template-columns:1fr}body.darlink-page-profile-full-campus-identity-final .darlink-profile-campus-card,body.darlink-page-profile-full-campus-identity-final .darlink-profile-friends-card{grid-column:1/-1}}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:0}
-      body.darlink-page-profile-full-campus-identity-final .darlink-profile-avatar-controls{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px;width:100%}body.darlink-page-profile-full-campus-identity-final .darlink-profile-avatar-upload{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(111,80,146,.16);color:#604283;font-size:13px;font-weight:850;cursor:pointer;box-shadow:0 8px 20px rgba(111,80,146,.08);transition:transform .18s ease,background .18s ease
+      body.darlink-page-profile-full-campus-identity-final .darlink-profile-avatar-controls{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px;width:100%}body.darlink-page-profile-full-campus-identity-final .darlink-profile-avatar-upload{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid rgba(23,114,246,.16);color:#175199;font-size:13px;font-weight:850;cursor:pointer;box-shadow:0 8px 20px rgba(23,114,246,.08);transition:transform .18s ease,background .18s ease
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-avatar-upload .darlink-material-svg{width:18px;height:18px}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-avatar-upload:hover{transform:translateY(-1px);background:white}
-      body.darlink-page-profile-full-campus-identity-final .darlink-profile-avatar-hint{margin:0;max-width:220px;text-align:center;color:#8a486f;font-size:11px;line-height:1.45;font-weight:600
+      body.darlink-page-profile-full-campus-identity-final .darlink-profile-avatar-hint{margin:0;max-width:220px;text-align:center;color:#056de8;font-size:11px;line-height:1.45;font-weight:600
       @media(max-width:767px){body.darlink-page-profile-full-campus-identity-final main{padding-top:84px!important}body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card{flex-direction:column!important;align-items:center!important;text-align:center}body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-card>.flex-1{text-align:center}body.darlink-page-profile-full-campus-identity-final .darlink-profile-hero-actions{width:100%}}
     `;
   }
@@ -8886,7 +9074,7 @@
     const inputShell = input?.closest(".shrink-0");
     if (inputShell) {
       inputShell.classList.add("darlink-chat-input-shell");
-      inputShell.classList.remove("bg-gradient-to-t", "from-[#f9f9ff]", "via-[#f9f9ff]/90", "to-transparent");
+      inputShell.classList.remove("bg-gradient-to-t", "from-[#f6f6f6]", "via-[#f6f6f6]/90", "to-transparent");
     }
     const inputWrap = input?.closest(".glass-input");
     if (inputWrap) {
@@ -9563,41 +9751,41 @@
   function sharedCss() {
     return `
       .darlink-primary-btn,.darlink-secondary-btn,.darlink-icon-btn{border:0;cursor:pointer;font-weight:850;transition:transform .2s ease,box-shadow .2s ease,opacity .2s ease}.darlink-primary-btn[disabled],.darlink-secondary-btn[disabled],.darlink-icon-btn[disabled]{opacity:.55;cursor:not-allowed}
-      .darlink-primary-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:15px 22px;background:linear-gradient(135deg,#6f5092,#006686);color:white;box-shadow:0 16px 36px rgba(111,80,146,.22)}
-      .darlink-secondary-btn{border:1px solid rgba(111,80,146,.2);border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.72);color:#604283}
-      .darlink-icon-btn{width:48px;height:48px;border-radius:18px;background:rgba(255,255,255,.65);color:#604283;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;line-height:0}.darlink-icon-btn.primary{background:linear-gradient(135deg,#d8b4fe,#7ed4fd);color:white}.darlink-icon-btn .darlink-material-svg{width:22px;height:22px;flex-shrink:0}.darlink-icon-btn.is-stop{width:56px;height:56px;border-radius:22px}.darlink-icon-btn.is-stop .darlink-material-svg{width:34px;height:34px}
+      .darlink-primary-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:15px 22px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;box-shadow:0 16px 36px rgba(23,114,246,.22)}
+      .darlink-secondary-btn{border:1px solid rgba(23,114,246,.2);border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.72);color:#175199}
+      .darlink-icon-btn{width:48px;height:48px;border-radius:18px;background:rgba(255,255,255,.65);color:#175199;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;line-height:0}.darlink-icon-btn.primary{background:linear-gradient(135deg,#c4dcff,#6cb6ff);color:white}.darlink-icon-btn .darlink-material-svg{width:22px;height:22px;flex-shrink:0}.darlink-icon-btn.is-stop{width:56px;height:56px;border-radius:22px}.darlink-icon-btn.is-stop .darlink-material-svg{width:34px;height:34px}
       .darlink-symbol{display:inline-flex;align-items:center;justify-content:center;line-height:1;font-weight:900;font-family:inherit}.darlink-control-glyph{display:inline-flex;align-items:center;justify-content:center;min-width:2em;font-size:12px;line-height:1;font-weight:900;letter-spacing:0}.darlink-material-fallback{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:-.125em;font-family:inherit!important;letter-spacing:0!important}.darlink-material-svg{width:1em;height:1em;display:block;overflow:visible;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-      .darlink-chip{border:1px solid rgba(111,80,146,.18);background:rgba(255,255,255,.55);border-radius:999px;padding:10px 13px;color:#4a454f;font-weight:750;font-size:13px;cursor:pointer;transition:.2s ease}.darlink-chip:hover{background:linear-gradient(135deg,#efdbff,#c0e8ff);color:#29074a;transform:translateY(-1px)}
-      .darlink-textarea{width:100%;border:1px solid rgba(255,255,255,.68);background:rgba(255,255,255,.62);border-radius:18px;padding:14px 16px;color:#111c2d;outline:none;box-shadow:inset 0 1px 5px rgba(31,42,68,.04);resize:none}.darlink-textarea:focus{box-shadow:0 0 0 3px rgba(216,180,254,.45),inset 0 1px 5px rgba(31,42,68,.04)}.darlink-textarea.is-sending{opacity:.82}
+      .darlink-chip{border:1px solid rgba(23,114,246,.18);background:rgba(255,255,255,.55);border-radius:999px;padding:10px 13px;color:#444444;font-weight:750;font-size:13px;cursor:pointer;transition:.2s ease}.darlink-chip:hover{background:linear-gradient(135deg,#e5efff,#dcebff);color:#0b2a5b;transform:translateY(-1px)}
+      .darlink-textarea{width:100%;border:1px solid rgba(255,255,255,.68);background:rgba(255,255,255,.62);border-radius:18px;padding:14px 16px;color:#121212;outline:none;box-shadow:inset 0 1px 5px rgba(31,42,68,.04);resize:none}.darlink-textarea:focus{box-shadow:0 0 0 3px rgba(196,220,255,.45),inset 0 1px 5px rgba(31,42,68,.04)}.darlink-textarea.is-sending{opacity:.82}
     `;
   }
 
   function loginCss() {
     return `
-      .darlink-auth-form{display:flex;flex-direction:column;gap:12px;margin-top:12px}.darlink-auth-label{font-size:12px;font-weight:850;color:#604283;letter-spacing:.04em;text-transform:uppercase}
+      .darlink-auth-form{display:flex;flex-direction:column;gap:12px;margin-top:12px}.darlink-auth-label{font-size:12px;font-weight:850;color:#175199;letter-spacing:.04em;text-transform:uppercase}
       .darlink-auth-input{border-radius:18px;padding:14px 16px;width:100%}.darlink-auth-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
-      .darlink-remember{display:flex;align-items:center;gap:8px;color:#4a454f;font-size:13px;font-weight:700}.darlink-auth-status{min-height:22px;font-size:13px;font-weight:750;color:#604283}
-      .darlink-auth-status[data-tone='error']{color:#ba1a1a}.darlink-auth-status[data-tone='success']{color:#005b78}
+      .darlink-remember{display:flex;align-items:center;gap:8px;color:#444444;font-size:13px;font-weight:700}.darlink-auth-status{min-height:22px;font-size:13px;font-weight:750;color:#175199}
+      .darlink-auth-status[data-tone='error']{color:#ba1a1a}.darlink-auth-status[data-tone='success']{color:#175199}
     `;
   }
 
   function step1QuestionnaireCss() {
     return `
       .darlink-step1-form-body .darlink-onboarding-stage{grid-template-columns:minmax(260px,360px) minmax(0,1fr)}
-      .darlink-form-panel{display:flex;flex-direction:column;min-height:0;border-radius:34px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.72);box-shadow:0 24px 70px rgba(111,80,146,.12);padding:24px 26px 22px;backdrop-filter:blur(24px)}
+      .darlink-form-panel{display:flex;flex-direction:column;min-height:0;border-radius:34px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.72);box-shadow:0 24px 70px rgba(23,114,246,.12);padding:24px 26px 22px;backdrop-filter:blur(24px)}
       .darlink-step1-form{display:flex;flex-direction:column;min-height:0;flex:1;gap:14px}
       .darlink-step1-fields{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:16px;padding-right:6px}
       .darlink-form-field{display:flex;flex-direction:column;gap:8px}
-      .darlink-form-label{font-size:14px;font-weight:850;color:#111c2d;line-height:1.45}
-      .darlink-form-optional{font-style:normal;font-size:12px;font-weight:750;color:#8a486f;margin-left:6px}
-      .darlink-form-input{width:100%;border:1px solid rgba(255,255,255,.68);background:rgba(255,255,255,.72);border-radius:16px;padding:13px 15px;color:#111c2d;font-size:15px;outline:none}
-      .darlink-form-input:focus{box-shadow:0 0 0 3px rgba(216,180,254,.45)}
+      .darlink-form-label{font-size:14px;font-weight:850;color:#121212;line-height:1.45}
+      .darlink-form-optional{font-style:normal;font-size:12px;font-weight:750;color:#056de8;margin-left:6px}
+      .darlink-form-input{width:100%;border:1px solid rgba(255,255,255,.68);background:rgba(255,255,255,.72);border-radius:16px;padding:13px 15px;color:#121212;font-size:15px;outline:none}
+      .darlink-form-input:focus{box-shadow:0 0 0 3px rgba(196,220,255,.45)}
       .darlink-form-choices{display:flex;flex-wrap:wrap;gap:8px}
-      .darlink-form-choice{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(111,80,146,.16);border-radius:999px;background:rgba(255,255,255,.66);padding:8px 12px;font-size:13px;font-weight:750;color:#4a454f;cursor:pointer}
-      .darlink-form-choice input{accent-color:#6f5092}
-      .darlink-form-choice:has(input:checked){background:linear-gradient(135deg,#efdbff,#c0e8ff);border-color:rgba(111,80,146,.28);color:#29074a}
-      .darlink-chip.is-primary{background:linear-gradient(135deg,#6f5092,#006686);color:white;border-color:transparent;box-shadow:0 10px 24px rgba(111,80,146,.22)}
-      .darlink-form-status{min-height:20px;font-size:13px;font-weight:750;color:#604283}
+      .darlink-form-choice{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(23,114,246,.16);border-radius:999px;background:rgba(255,255,255,.66);padding:8px 12px;font-size:13px;font-weight:750;color:#444444;cursor:pointer}
+      .darlink-form-choice input{accent-color:#1772f6}
+      .darlink-form-choice:has(input:checked){background:linear-gradient(135deg,#e5efff,#dcebff);border-color:rgba(23,114,246,.28);color:#0b2a5b}
+      .darlink-chip.is-primary{background:linear-gradient(135deg,#1772f6,#0084ff);color:white;border-color:transparent;box-shadow:0 10px 24px rgba(23,114,246,.22)}
+      .darlink-form-status{min-height:20px;font-size:13px;font-weight:750;color:#175199}
       .darlink-form-status[data-tone='error']{color:#ba1a1a}
       .darlink-form-field[hidden]{display:none!important}
       @media(max-width:900px){.darlink-step1-form-body .darlink-onboarding-stage{grid-template-rows:auto minmax(0,1fr)}.darlink-form-panel{min-height:0}}
@@ -9606,16 +9794,16 @@
 
   function onboardingCss() {
     return `
-      .darlink-onboarding-body{min-height:100vh;margin:0;overflow:hidden;background:linear-gradient(135deg,#f9fbff 0%,#f8f0ff 48%,#edf8ff 100%);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#111c2d}
-      .darlink-orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.45;pointer-events:none}.darlink-orb.one{width:360px;height:360px;left:-80px;top:-80px;background:#d8b4fe}.darlink-orb.two{width:380px;height:380px;right:-100px;bottom:-100px;background:#7ed4fd}.darlink-orb.three{width:260px;height:260px;left:44%;top:18%;background:#fcaad6;opacity:.2}
+      .darlink-onboarding-body{min-height:100vh;margin:0;overflow:hidden;background:linear-gradient(135deg,#f9fbff 0%,#f8f0ff 48%,#edf8ff 100%);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#121212}
+      .darlink-orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.45;pointer-events:none}.darlink-orb.one{width:360px;height:360px;left:-80px;top:-80px;background:#c4dcff}.darlink-orb.two{width:380px;height:380px;right:-100px;bottom:-100px;background:#6cb6ff}.darlink-orb.three{width:260px;height:260px;left:44%;top:18%;background:#8fc1ff;opacity:.2}
       .darlink-onboarding-shell{position:relative;z-index:1;max-width:1280px;margin:0 auto;height:100vh;min-height:0;padding:28px 28px 32px;display:flex;flex-direction:column;gap:22px;overflow:hidden}
-      .darlink-progress{max-width:620px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:10px}.darlink-progress>div:first-child{display:flex;align-items:center;justify-content:center;gap:10px;color:#604283;text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:850}.darlink-progress em{font-style:normal;color:#8a486f}.darlink-progress-track{height:8px;border-radius:999px;background:rgba(216,227,251,.72);overflow:hidden}.darlink-progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6f5092,#fcaad6,#7ed4fd);box-shadow:0 0 18px rgba(216,180,254,.75)}
+      .darlink-progress{max-width:620px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:10px}.darlink-progress>div:first-child{display:flex;align-items:center;justify-content:center;gap:10px;color:#175199;text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:850}.darlink-progress em{font-style:normal;color:#056de8}.darlink-progress-track{height:8px;border-radius:999px;background:rgba(216,227,251,.72);overflow:hidden}.darlink-progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1772f6,#8fc1ff,#6cb6ff);box-shadow:0 0 18px rgba(196,220,255,.75)}
       .darlink-onboarding-stage{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:28px;align-items:stretch}
-      .darlink-xiaoda-panel{position:relative;overflow:hidden;border-radius:34px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.62);box-shadow:0 24px 70px rgba(111,80,146,.14);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:26px}.darlink-xiaoda-glow{position:absolute;inset:10%;background:radial-gradient(circle,rgba(216,180,254,.45),rgba(126,212,253,.15),transparent 62%);filter:blur(12px)}.darlink-xiaoda-panel img{position:relative;z-index:1;width:min(92%,340px);max-height:64vh;object-fit:contain;filter:drop-shadow(0 28px 44px rgba(60,70,100,.2));animation:darlinkFloat 4.6s ease-in-out infinite}.darlink-xiaoda-caption{position:relative;z-index:2;width:100%;border-radius:24px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.72);padding:18px;backdrop-filter:blur(20px)}.darlink-xiaoda-caption span{display:flex;align-items:center;gap:6px;color:#8a486f;font-size:12px;font-weight:850}.darlink-xiaoda-caption h2{font-size:22px;line-height:1.15;margin:8px 0;color:#111c2d}.darlink-xiaoda-caption p{margin:0;color:#4a454f;line-height:1.55;font-size:14px}
+      .darlink-xiaoda-panel{position:relative;overflow:hidden;border-radius:34px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.62);box-shadow:0 24px 70px rgba(23,114,246,.14);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:26px}.darlink-xiaoda-glow{position:absolute;inset:10%;background:radial-gradient(circle,rgba(196,220,255,.45),rgba(108,182,255,.15),transparent 62%);filter:blur(12px)}.darlink-xiaoda-panel img{position:relative;z-index:1;width:min(92%,340px);max-height:64vh;object-fit:contain;filter:drop-shadow(0 28px 44px rgba(60,70,100,.2));animation:darlinkFloat 4.6s ease-in-out infinite}.darlink-xiaoda-caption{position:relative;z-index:2;width:100%;border-radius:24px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.72);padding:18px;backdrop-filter:blur(20px)}.darlink-xiaoda-caption span{display:flex;align-items:center;gap:6px;color:#056de8;font-size:12px;font-weight:850}.darlink-xiaoda-caption h2{font-size:22px;line-height:1.15;margin:8px 0;color:#121212}.darlink-xiaoda-caption p{margin:0;color:#444444;line-height:1.55;font-size:14px}
       @keyframes darlinkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-      .darlink-chat-panel{overflow:hidden;display:flex;flex-direction:column;min-height:0;border-radius:34px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.68);box-shadow:0 24px 70px rgba(31,42,68,.08);padding:28px;backdrop-filter:blur(24px)}.darlink-panel-title span{color:#8a486f;text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:900}.darlink-panel-title h1{font-size:34px;line-height:1.04;margin:8px 0 8px}.darlink-panel-title p{margin:0 0 18px;color:#4a454f}
-      .darlink-chat-window{flex:1;min-height:240px;max-height:48vh;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:26px;background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.68);scroll-behavior:smooth;overflow-anchor:none}.darlink-message{max-width:82%;border-radius:22px;padding:13px 16px;line-height:1.55;font-size:15px}.darlink-message.is-new{animation:darlinkMessageIn .26s cubic-bezier(.16,1,.3,1)}.darlink-message-body p{margin:0 0 8px}.darlink-message-body p:last-child{margin:0}.darlink-message-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:rgba(111,80,146,.08);padding:1px 5px;border-radius:6px}.darlink-message-body strong{font-weight:850}.darlink-message.xiaoda{align-self:flex-start;background:rgba(255,255,255,.78);color:#111c2d;border-top-left-radius:6px;box-shadow:0 10px 30px rgba(111,80,146,.08)}.darlink-message.user{align-self:flex-end;background:linear-gradient(135deg,#6f5092,#006686);color:white;border-top-right-radius:6px}.darlink-message.system{align-self:center;max-width:92%;background:transparent;box-shadow:none;padding:0;color:#8a486f;font-size:12px;font-weight:800}.darlink-message.system .darlink-message-body.is-system{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.52);border:1px solid rgba(111,80,146,.1)}.darlink-icon-btn.is-stop{background:linear-gradient(135deg,#8a486f,#604283)!important;color:white!important}.darlink-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#8a486f;animation:darlinkDot 900ms infinite}.darlink-message.thinking span:nth-child(2){animation-delay:120ms}.darlink-message.thinking span:nth-child(3){animation-delay:240ms}@keyframes darlinkDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}@keyframes darlinkMessageIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-      .darlink-quick-replies{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;min-height:0}.darlink-quick-replies:empty{display:none}.darlink-chat-input-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:stretch;margin-top:12px}.darlink-chat-input-row .darlink-icon-btn{flex:0 0 auto;align-self:end}.darlink-chat-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(111,80,146,.08)}.darlink-chat-action-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.darlink-chat-action-left [data-action='skip'][hidden]{display:none!important}.darlink-analysis-status{min-height:24px;color:#ba1a1a;font-weight:800;font-size:13px;margin:8px 0}.darlink-analysis-status[data-tone='success']{color:#005b78}.darlink-analysis-status[data-tone='info']{color:#604283}.darlink-analysis-status[data-tone='error']{color:#ba1a1a}.darlink-profile-gen{display:flex;flex-direction:column;gap:8px}.darlink-profile-gen-label{margin:0;color:#604283;font-weight:850}.darlink-profile-gen-hint{font-style:normal;color:#8a486f;font-size:12px;font-weight:750}.darlink-profile-gen-track{height:10px;border-radius:999px;background:rgba(216,227,251,.72);overflow:hidden}.darlink-profile-gen-bar{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6f5092,#fcaad6,#7ed4fd);box-shadow:0 0 18px rgba(216,180,254,.55);transition:width .45s ease}
+      .darlink-chat-panel{overflow:hidden;display:flex;flex-direction:column;min-height:0;border-radius:34px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.68);box-shadow:0 24px 70px rgba(31,42,68,.08);padding:28px;backdrop-filter:blur(24px)}.darlink-panel-title span{color:#056de8;text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:900}.darlink-panel-title h1{font-size:34px;line-height:1.04;margin:8px 0 8px}.darlink-panel-title p{margin:0 0 18px;color:#444444}
+      .darlink-chat-window{flex:1;min-height:240px;max-height:48vh;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:26px;background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.68);scroll-behavior:smooth;overflow-anchor:none}.darlink-message{max-width:82%;border-radius:22px;padding:13px 16px;line-height:1.55;font-size:15px}.darlink-message.is-new{animation:darlinkMessageIn .26s cubic-bezier(.16,1,.3,1)}.darlink-message-body p{margin:0 0 8px}.darlink-message-body p:last-child{margin:0}.darlink-message-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:rgba(23,114,246,.08);padding:1px 5px;border-radius:6px}.darlink-message-body strong{font-weight:850}.darlink-message.xiaoda{align-self:flex-start;background:rgba(255,255,255,.78);color:#121212;border-top-left-radius:6px;box-shadow:0 10px 30px rgba(23,114,246,.08)}.darlink-message.user{align-self:flex-end;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;border-top-right-radius:6px}.darlink-message.system{align-self:center;max-width:92%;background:transparent;box-shadow:none;padding:0;color:#056de8;font-size:12px;font-weight:800}.darlink-message.system .darlink-message-body.is-system{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.52);border:1px solid rgba(23,114,246,.1)}.darlink-icon-btn.is-stop{background:linear-gradient(135deg,#056de8,#175199)!important;color:white!important}.darlink-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#056de8;animation:darlinkDot 900ms infinite}.darlink-message.thinking span:nth-child(2){animation-delay:120ms}.darlink-message.thinking span:nth-child(3){animation-delay:240ms}@keyframes darlinkDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}@keyframes darlinkMessageIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+      .darlink-quick-replies{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;min-height:0}.darlink-quick-replies:empty{display:none}.darlink-chat-input-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:stretch;margin-top:12px}.darlink-chat-input-row .darlink-icon-btn{flex:0 0 auto;align-self:end}.darlink-chat-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(23,114,246,.08)}.darlink-chat-action-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.darlink-chat-action-left [data-action='skip'][hidden]{display:none!important}.darlink-analysis-status{min-height:24px;color:#ba1a1a;font-weight:800;font-size:13px;margin:8px 0}.darlink-analysis-status[data-tone='success']{color:#175199}.darlink-analysis-status[data-tone='info']{color:#175199}.darlink-analysis-status[data-tone='error']{color:#ba1a1a}.darlink-profile-gen{display:flex;flex-direction:column;gap:8px}.darlink-profile-gen-label{margin:0;color:#175199;font-weight:850}.darlink-profile-gen-hint{font-style:normal;color:#056de8;font-size:12px;font-weight:750}.darlink-profile-gen-track{height:10px;border-radius:999px;background:rgba(216,227,251,.72);overflow:hidden}.darlink-profile-gen-bar{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#1772f6,#8fc1ff,#6cb6ff);box-shadow:0 0 18px rgba(196,220,255,.55);transition:width .45s ease}
       @media(max-width:900px){.darlink-onboarding-body{overflow:hidden}.darlink-onboarding-shell{height:100vh;min-height:100vh}.darlink-onboarding-stage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.darlink-xiaoda-panel{min-height:360px;max-height:42vh}.darlink-chat-panel{min-height:0}}
       @media(max-width:760px){
         body.darlink-onboarding-body{overflow-x:hidden!important;overflow-y:auto!important;height:auto!important}
@@ -9638,21 +9826,21 @@
   }
 
   function digitalPlazaCss() {
-    return `.darlink-digital-plaza-card{min-height:520px}.darlink-plaza-avatars{display:flex;align-items:center;margin-top:18px}.darlink-plaza-avatars span{width:46px;height:46px;margin-right:-10px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#fff,#efd8ff 45%,#d6f2ff);border:1px solid rgba(255,255,255,.78);box-shadow:0 12px 28px rgba(111,80,146,.14);color:#604283;font-weight:900}.darlink-plaza-new-twin{margin-top:24px;padding:18px;border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(239,248,255,.54));border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}`;
+    return `.darlink-digital-plaza-card{min-height:520px}.darlink-plaza-avatars{display:flex;align-items:center;margin-top:18px}.darlink-plaza-avatars span{width:46px;height:46px;margin-right:-10px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#fff,#efd8ff 45%,#d6f2ff);border:1px solid rgba(255,255,255,.78);box-shadow:0 12px 28px rgba(23,114,246,.14);color:#175199;font-weight:900}.darlink-plaza-new-twin{margin-top:24px;padding:18px;border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(239,248,255,.54));border:1px solid rgba(255,255,255,.72);display:flex;align-items:center;gap:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}`;
   }
 
   function homeDiscoveryCss() {
     return `
-      .darlink-home-discovery-body{min-height:100vh;margin:0;background:linear-gradient(135deg,#f9fbff 0%,#f7f1ff 48%,#eef9ff 100%);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#111c2d;overflow-x:hidden}
+      .darlink-home-discovery-body{min-height:100vh;margin:0;background:linear-gradient(135deg,#f9fbff 0%,#f0f6ff 48%,#eef9ff 100%);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#121212;overflow-x:hidden}
       .darlink-home-shell{width:min(1480px,calc(100vw - 48px));margin:0 auto;padding:34px 0 54px;display:flex;flex-direction:column;gap:22px}
-      .darlink-home-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:22px}.darlink-home-hero span,.darlink-ranking-head span,.darlink-section-head span,.darlink-my-twin>span{display:block;color:#8a486f;font-size:12px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}.darlink-home-hero h1{max-width:720px;margin:8px 0 10px;font-size:clamp(28px,3.8vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.02em}.darlink-home-hero p{max-width:760px;margin:0;color:#4a454f;line-height:1.7}
+      .darlink-home-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:22px}.darlink-home-hero span,.darlink-ranking-head span,.darlink-section-head span,.darlink-my-twin>span{display:block;color:#056de8;font-size:12px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}.darlink-home-hero h1{max-width:720px;margin:8px 0 10px;font-size:clamp(28px,3.8vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.02em}.darlink-home-hero p{max-width:760px;margin:0;color:#444444;line-height:1.7}
       .darlink-home-ranking,.darlink-home-plaza,.darlink-my-twin{border:1px solid rgba(255,255,255,.74);background:rgba(255,255,255,.58);box-shadow:0 24px 70px rgba(31,42,68,.09);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-      .darlink-home-ranking{border-radius:28px;padding:18px}.darlink-ranking-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.darlink-ranking-head h2{margin:0;font-size:22px;font-weight:800}.darlink-ranking-head button{border:1px solid rgba(111,80,146,.18);border-radius:999px;background:rgba(255,255,255,.66);color:#604283;padding:10px 14px;font-weight:900;cursor:pointer}
-      .darlink-ranking-list{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.darlink-ranking-empty{grid-column:1/-1;border-radius:20px;padding:22px 18px;text-align:center;color:#604283;background:rgba(255,255,255,.62);border:1px dashed rgba(111,80,146,.18);line-height:1.65;font-weight:750}.darlink-ranking-row{min-height:64px;border:1px solid rgba(111,80,146,.12);border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(239,248,255,.62));display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;color:#111c2d;cursor:pointer}.darlink-ranking-row strong{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#6f5092,#006686);color:white}.darlink-ranking-row span{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;font-weight:900}.darlink-ranking-row em{font-style:normal;color:#4a454f;font-size:12px;font-weight:760}.darlink-ranking-row b{color:#8a486f}
-      .darlink-home-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,.72fr);gap:22px;align-items:stretch}.darlink-home-plaza,.darlink-my-twin{border-radius:30px;padding:22px}.darlink-home-plaza{display:flex;flex-direction:column;min-height:100%}.darlink-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}.darlink-section-head h2{margin:4px 0 0;font-size:24px;font-weight:800}.darlink-plaza-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.darlink-plaza-filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.darlink-plaza-filters button,.darlink-plaza-refresh{border:1px solid rgba(111,80,146,.16);border-radius:999px;background:rgba(255,255,255,.62);color:#604283;font-weight:900;cursor:pointer}.darlink-plaza-filters button{padding:9px 12px;font-size:12px}.darlink-plaza-refresh{width:42px;height:42px;display:grid;place-items:center;font-size:18px;box-shadow:0 12px 26px rgba(31,42,68,.08)}.darlink-plaza-filters button.is-active{background:linear-gradient(135deg,#6f5092,#006686);color:white;box-shadow:0 12px 26px rgba(111,80,146,.22)}.darlink-plaza-refresh.is-refreshing{box-shadow:0 0 0 8px rgba(216,180,254,.22),0 16px 34px rgba(111,80,146,.2)}.darlink-plaza-refresh.is-refreshing .darlink-material-svg{animation:darlinkPlazaSpin .72s cubic-bezier(.16,1,.3,1)}@keyframes darlinkPlazaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-      .darlink-home-plaza-scroll{flex:1 1 auto;min-height:560px;height:min(68vh,760px);overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:16px;padding-right:4px;align-content:start;scroll-behavior:smooth}.darlink-home-twin-card{min-height:300px;border:1px solid rgba(255,255,255,.78);border-radius:24px;background:rgba(255,255,255,.72);box-shadow:0 16px 42px rgba(111,80,146,.1);padding:18px;display:flex;flex-direction:column;gap:10px;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.darlink-home-twin-card:hover{transform:translateY(-3px);box-shadow:0 22px 48px rgba(111,80,146,.16)}.darlink-home-twin-card.is-user-twin{border-color:rgba(126,212,253,.72);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(223,244,255,.62))}.darlink-home-twin-card.is-user-twin{cursor:pointer}
-      .darlink-home-avatar{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,var(--from),var(--to));display:grid;place-items:center;color:white;font-size:22px;font-weight:950;overflow:hidden;box-shadow:0 16px 34px rgba(111,80,146,.2)}.darlink-home-avatar img{width:100%;height:100%;object-fit:cover}.darlink-home-twin-card h3{margin:0;font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.darlink-home-twin-card p{margin:0;color:#4a454f;line-height:1.56;font-size:13px}.darlink-home-role{color:#604283!important;font-weight:900}.darlink-card-copy{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}.darlink-home-role{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.darlink-home-tags{flex:1 1 auto;min-height:52px;max-height:84px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden}.darlink-plaza-chat-btn{flex:0 0 42px;width:100%;min-height:42px;margin-top:auto!important}.darlink-plaza-empty{grid-column:1/-1;border-radius:24px;padding:42px 24px;text-align:center;color:#604283;background:rgba(255,255,255,.62);border:1px dashed rgba(111,80,146,.22)}.darlink-home-tags span{flex:0 1 calc(50% - 3px);max-width:calc(50% - 3px);border-radius:999px;background:#efdbff;color:#604283;padding:5px 8px;font-size:11px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}.darlink-home-twin-card>button{border:0;border-radius:16px;background:linear-gradient(135deg,#6f5092,#006686);color:white;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;cursor:pointer}
-      .darlink-my-twin{position:sticky;top:102px;display:flex;flex-direction:column;gap:16px;height:100%;min-height:100%;align-self:stretch}.darlink-my-twin-orb{width:86px;height:86px;border-radius:28px;background:radial-gradient(circle at 28% 22%,#fff,transparent 34%),linear-gradient(135deg,#6f5092,#7ed4fd);color:white;display:grid;place-items:center;font-size:30px;box-shadow:0 20px 44px rgba(111,80,146,.22)}.darlink-my-twin h2{margin:0;font-size:26px;line-height:1.12;font-weight:800}.darlink-my-twin p{margin:0;color:#4a454f;line-height:1.68}.darlink-my-profile-tags{display:flex;flex-wrap:wrap;gap:7px}.darlink-my-profile-tags span{border-radius:999px;background:linear-gradient(135deg,#efdbff,#dff4ff);color:#604283;padding:7px 10px;font-size:12px;font-weight:900}.darlink-my-profile-cards{display:flex;flex-direction:column;gap:9px}.darlink-my-path-stack{display:flex;flex-direction:column;gap:12px;margin-top:4px;flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding-right:2px}.darlink-my-path-block{border:1px solid rgba(111,80,146,.12);border-radius:18px;background:rgba(255,255,255,.58);padding:12px 14px}.darlink-my-path-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.darlink-my-path-head strong{font-size:13px;color:#111c2d}.darlink-my-path-head span{font-size:11px;font-weight:900;color:#8a486f}.darlink-my-path-block>p{margin:0 0 8px;color:#4a454f;font-size:12px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.darlink-my-profile-cards article{border-radius:18px;background:rgba(255,255,255,.64);border:1px solid rgba(111,80,146,.1);padding:12px}.darlink-my-profile-cards strong{display:block;color:#111c2d}.darlink-my-profile-cards em{font-style:normal;color:#8a486f;font-size:12px;font-weight:850}.darlink-my-twin>.darlink-refine-btn{margin-top:auto;flex:0 0 auto}.darlink-refine-btn{margin-top:4px;border:0;border-radius:999px;background:linear-gradient(135deg,#8a486f,#006686);color:white;min-height:52px;padding:0 18px;font-weight:950;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;box-shadow:0 18px 40px rgba(138,72,111,.22)}
+      .darlink-home-ranking{border-radius:28px;padding:18px}.darlink-ranking-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.darlink-ranking-head h2{margin:0;font-size:22px;font-weight:800}.darlink-ranking-head button{border:1px solid rgba(23,114,246,.18);border-radius:999px;background:rgba(255,255,255,.66);color:#175199;padding:10px 14px;font-weight:900;cursor:pointer}
+      .darlink-ranking-list{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.darlink-ranking-empty{grid-column:1/-1;border-radius:20px;padding:22px 18px;text-align:center;color:#175199;background:rgba(255,255,255,.62);border:1px dashed rgba(23,114,246,.18);line-height:1.65;font-weight:750}.darlink-ranking-row{min-height:64px;border:1px solid rgba(23,114,246,.12);border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.78),rgba(239,248,255,.62));display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;color:#121212;cursor:pointer}.darlink-ranking-row strong{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white}.darlink-ranking-row span{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;font-weight:900}.darlink-ranking-row em{font-style:normal;color:#444444;font-size:12px;font-weight:760}.darlink-ranking-row b{color:#056de8}
+      .darlink-home-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,.72fr);gap:22px;align-items:stretch}.darlink-home-plaza,.darlink-my-twin{border-radius:30px;padding:22px}.darlink-home-plaza{display:flex;flex-direction:column;min-height:100%}.darlink-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}.darlink-section-head h2{margin:4px 0 0;font-size:24px;font-weight:800}.darlink-plaza-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.darlink-plaza-filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.darlink-plaza-filters button,.darlink-plaza-refresh{border:1px solid rgba(23,114,246,.16);border-radius:999px;background:rgba(255,255,255,.62);color:#175199;font-weight:900;cursor:pointer}.darlink-plaza-filters button{padding:9px 12px;font-size:12px}.darlink-plaza-refresh{width:42px;height:42px;display:grid;place-items:center;font-size:18px;box-shadow:0 12px 26px rgba(31,42,68,.08)}.darlink-plaza-filters button.is-active{background:linear-gradient(135deg,#1772f6,#0084ff);color:white;box-shadow:0 12px 26px rgba(23,114,246,.22)}.darlink-plaza-refresh.is-refreshing{box-shadow:0 0 0 8px rgba(196,220,255,.22),0 16px 34px rgba(23,114,246,.2)}.darlink-plaza-refresh.is-refreshing .darlink-material-svg{animation:darlinkPlazaSpin .72s cubic-bezier(.16,1,.3,1)}@keyframes darlinkPlazaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+      .darlink-home-plaza-scroll{flex:1 1 auto;min-height:560px;height:min(68vh,760px);overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:16px;padding-right:4px;align-content:start;scroll-behavior:smooth}.darlink-home-twin-card{min-height:300px;border:1px solid rgba(255,255,255,.78);border-radius:24px;background:rgba(255,255,255,.72);box-shadow:0 16px 42px rgba(23,114,246,.1);padding:18px;display:flex;flex-direction:column;gap:10px;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.darlink-home-twin-card:hover{transform:translateY(-3px);box-shadow:0 22px 48px rgba(23,114,246,.16)}.darlink-home-twin-card.is-user-twin{border-color:rgba(108,182,255,.72);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(223,244,255,.62))}.darlink-home-twin-card.is-user-twin{cursor:pointer}
+      .darlink-home-avatar{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,var(--from),var(--to));display:grid;place-items:center;color:white;font-size:22px;font-weight:950;overflow:hidden;box-shadow:0 16px 34px rgba(23,114,246,.2)}.darlink-home-avatar img{width:100%;height:100%;object-fit:cover}.darlink-home-twin-card h3{margin:0;font-size:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.darlink-home-twin-card p{margin:0;color:#444444;line-height:1.56;font-size:13px}.darlink-home-role{color:#175199!important;font-weight:900}.darlink-card-copy{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;overflow:hidden}.darlink-home-role{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.darlink-home-tags{flex:1 1 auto;min-height:52px;max-height:84px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden}.darlink-plaza-chat-btn{flex:0 0 42px;width:100%;min-height:42px;margin-top:auto!important}.darlink-plaza-empty{grid-column:1/-1;border-radius:24px;padding:42px 24px;text-align:center;color:#175199;background:rgba(255,255,255,.62);border:1px dashed rgba(23,114,246,.22)}.darlink-home-tags span{flex:0 1 calc(50% - 3px);max-width:calc(50% - 3px);border-radius:999px;background:#e5efff;color:#175199;padding:5px 8px;font-size:11px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}.darlink-home-twin-card>button{border:0;border-radius:16px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;cursor:pointer}
+      .darlink-my-twin{position:sticky;top:102px;display:flex;flex-direction:column;gap:16px;height:100%;min-height:100%;align-self:stretch}.darlink-my-twin-orb{width:86px;height:86px;border-radius:28px;background:radial-gradient(circle at 28% 22%,#fff,transparent 34%),linear-gradient(135deg,#1772f6,#6cb6ff);color:white;display:grid;place-items:center;font-size:30px;box-shadow:0 20px 44px rgba(23,114,246,.22)}.darlink-my-twin h2{margin:0;font-size:26px;line-height:1.12;font-weight:800}.darlink-my-twin p{margin:0;color:#444444;line-height:1.68}.darlink-my-profile-tags{display:flex;flex-wrap:wrap;gap:7px}.darlink-my-profile-tags span{border-radius:999px;background:linear-gradient(135deg,#e5efff,#dff4ff);color:#175199;padding:7px 10px;font-size:12px;font-weight:900}.darlink-my-profile-cards{display:flex;flex-direction:column;gap:9px}.darlink-my-path-stack{display:flex;flex-direction:column;gap:12px;margin-top:4px;flex:1 1 auto;min-height:0;max-height:none;overflow:auto;padding-right:2px}.darlink-my-path-block{border:1px solid rgba(23,114,246,.12);border-radius:18px;background:rgba(255,255,255,.58);padding:12px 14px}.darlink-my-path-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.darlink-my-path-head strong{font-size:13px;color:#121212}.darlink-my-path-head span{font-size:11px;font-weight:900;color:#056de8}.darlink-my-path-block>p{margin:0 0 8px;color:#444444;font-size:12px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.darlink-my-profile-cards article{border-radius:18px;background:rgba(255,255,255,.64);border:1px solid rgba(23,114,246,.1);padding:12px}.darlink-my-profile-cards strong{display:block;color:#121212}.darlink-my-profile-cards em{font-style:normal;color:#056de8;font-size:12px;font-weight:850}.darlink-my-twin>.darlink-refine-btn{margin-top:auto;flex:0 0 auto}.darlink-refine-btn{margin-top:4px;border:0;border-radius:999px;background:linear-gradient(135deg,#056de8,#0084ff);color:white;min-height:52px;padding:0 18px;font-weight:950;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;box-shadow:0 18px 40px rgba(5,109,232,.22)}
       @media(max-width:1180px){.darlink-home-grid{grid-template-columns:1fr}.darlink-my-twin{position:relative;top:auto}.darlink-home-plaza-scroll{grid-template-columns:repeat(2,minmax(0,1fr))}.darlink-ranking-list{grid-template-columns:1fr}}@media(max-width:700px){.darlink-home-plaza-scroll{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.darlink-home-twin-card{padding:14px!important;min-height:0!important;height:auto!important;gap:6px!important}.darlink-home-twin-card .darlink-home-avatar{flex:0 0 46px!important;width:46px!important;height:46px!important;border-radius:15px!important;font-size:15px!important}.darlink-home-twin-card h3{font-size:15px!important}.darlink-home-tags{min-height:0!important;max-height:50px!important}.darlink-home-tags span{flex:0 1 auto!important;max-width:100%!important}.darlink-plaza-chat-btn{min-height:36px!important;font-size:12px!important}}@media(max-width:700px){.darlink-home-shell{width:calc(100vw - 28px);padding-top:22px}.darlink-section-head,.darlink-ranking-head{align-items:flex-start;flex-direction:column}.darlink-home-plaza-scroll{height:auto;min-height:0;grid-template-columns:1fr}.darlink-ranking-list{grid-template-columns:1fr}.darlink-home-hero h1{font-size:34px}}
     `;
   }
@@ -9660,24 +9848,24 @@
   function exploreChatCss() {
     return `
       .darlink-explore-chat nav.h-screen,.darlink-explore-chat body>nav{gap:14px}
-      .darlink-side-caption{margin-top:6px;font-size:12px;font-weight:800;color:#8a486f;letter-spacing:.08em;text-transform:uppercase}
+      .darlink-side-caption{margin-top:6px;font-size:12px;font-weight:800;color:#056de8;letter-spacing:.08em;text-transform:uppercase}
       .darlink-side-actions{display:flex;flex-direction:column;gap:8px;padding:0 18px;flex:1}
-      .darlink-side-item{width:100%;border:0;background:transparent;color:#4a454f;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-weight:850;text-align:left;cursor:pointer;transition:.18s ease}
-      .darlink-side-item:hover,.darlink-side-item.is-active{background:linear-gradient(135deg,rgba(216,180,254,.36),rgba(126,212,253,.22));color:#604283;transform:translateX(2px)}
+      .darlink-side-item{width:100%;border:0;background:transparent;color:#444444;border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-weight:850;text-align:left;cursor:pointer;transition:.18s ease}
+      .darlink-side-item:hover,.darlink-side-item.is-active{background:linear-gradient(135deg,rgba(196,220,255,.36),rgba(108,182,255,.22));color:#175199;transform:translateX(2px)}
       .darlink-side-item em{margin-left:auto;font-style:normal;font-size:18px;transition:transform .18s ease}
-      .darlink-guide-card,.darlink-message-history{margin:0 4px 8px 42px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.76);box-shadow:0 16px 36px rgba(111,80,146,.12);padding:14px;backdrop-filter:blur(20px)}
-      .darlink-guide-card strong{display:block;color:#111c2d;font-size:14px;margin-bottom:6px}.darlink-guide-card p{margin:0;color:#4a454f;font-size:12px;line-height:1.55}.darlink-guide-bubble{margin-top:10px;border-radius:16px;background:linear-gradient(135deg,#1fb7d0,#27bfd6);color:white;padding:12px 14px;font-size:12px;font-weight:800;box-shadow:0 12px 28px rgba(0,102,134,.18);position:relative}.darlink-guide-bubble:before{content:"";position:absolute;left:18px;top:-7px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:8px solid #1fb7d0}
-      .darlink-message-history{display:flex;flex-direction:column;gap:8px}.darlink-message-history[hidden],.darlink-guide-card[hidden]{display:none}.darlink-message-history button{border:0;border-radius:14px;background:rgba(240,243,255,.78);padding:10px 12px;text-align:left;color:#604283;font-size:12px;font-weight:850;cursor:pointer}
-      .darlink-mood-control{min-width:168px;height:42px;border:1px solid rgba(255,255,255,.62);border-radius:999px;background:rgba(255,255,255,.58);box-shadow:0 12px 28px rgba(31,42,68,.08);display:flex;align-items:center;gap:8px;padding:0 9px 0 14px;color:#604283;font-weight:900}
-      .darlink-mood-control span{font-size:12px;white-space:nowrap}.darlink-mood-control select{min-width:0;max-width:128px;border:0;background:transparent;color:#111c2d;font-size:12px;font-weight:850;outline:none;cursor:pointer}
-      .darlink-avatar-refine-body{min-height:100vh;margin:0;overflow:hidden;background:linear-gradient(135deg,#f9fbff 0%,#f7f1ff 46%,#edf8ff 100%);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#111c2d}
-      .darlink-avatar-refine-shell{height:100vh;width:min(1380px,calc(100vw - 48px));margin:0 auto;padding:28px 0;display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:24px}.darlink-avatar-refine-shell--chat-only{grid-template-columns:minmax(0,1fr);max-width:920px}.darlink-avatar-refine-shell--chat-only .darlink-avatar-chat{min-height:calc(100vh - 56px)}.darlink-avatar-refine-note{padding:0 24px 12px;color:#4a454f;font-size:13px;line-height:1.6;background:rgba(255,255,255,.28)}.darlink-inline-link{border:0;background:transparent;padding:0;color:#604283;font-weight:900;cursor:pointer;text-decoration:underline}
+      .darlink-guide-card,.darlink-message-history{margin:0 4px 8px 42px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.76);box-shadow:0 16px 36px rgba(23,114,246,.12);padding:14px;backdrop-filter:blur(20px)}
+      .darlink-guide-card strong{display:block;color:#121212;font-size:14px;margin-bottom:6px}.darlink-guide-card p{margin:0;color:#444444;font-size:12px;line-height:1.55}.darlink-guide-bubble{margin-top:10px;border-radius:16px;background:linear-gradient(135deg,#1fb7d0,#27bfd6);color:white;padding:12px 14px;font-size:12px;font-weight:800;box-shadow:0 12px 28px rgba(0,132,255,.18);position:relative}.darlink-guide-bubble:before{content:"";position:absolute;left:18px;top:-7px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:8px solid #1fb7d0}
+      .darlink-message-history{display:flex;flex-direction:column;gap:8px}.darlink-message-history[hidden],.darlink-guide-card[hidden]{display:none}.darlink-message-history button{border:0;border-radius:14px;background:rgba(240,243,255,.78);padding:10px 12px;text-align:left;color:#175199;font-size:12px;font-weight:850;cursor:pointer}
+      .darlink-mood-control{min-width:168px;height:42px;border:1px solid rgba(255,255,255,.62);border-radius:999px;background:rgba(255,255,255,.58);box-shadow:0 12px 28px rgba(31,42,68,.08);display:flex;align-items:center;gap:8px;padding:0 9px 0 14px;color:#175199;font-weight:900}
+      .darlink-mood-control span{font-size:12px;white-space:nowrap}.darlink-mood-control select{min-width:0;max-width:128px;border:0;background:transparent;color:#121212;font-size:12px;font-weight:850;outline:none;cursor:pointer}
+      .darlink-avatar-refine-body{min-height:100vh;margin:0;overflow:hidden;background:linear-gradient(135deg,#f9fbff 0%,#f0f6ff 46%,#edf8ff 100%);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#121212}
+      .darlink-avatar-refine-shell{height:100vh;width:min(1380px,calc(100vw - 48px));margin:0 auto;padding:28px 0;display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr);gap:24px}.darlink-avatar-refine-shell--chat-only{grid-template-columns:minmax(0,1fr);max-width:920px}.darlink-avatar-refine-shell--chat-only .darlink-avatar-chat{min-height:calc(100vh - 56px)}.darlink-avatar-refine-note{padding:0 24px 12px;color:#444444;font-size:13px;line-height:1.6;background:rgba(255,255,255,.28)}.darlink-inline-link{border:0;background:transparent;padding:0;color:#175199;font-weight:900;cursor:pointer;text-decoration:underline}
       .darlink-avatar-guide,.darlink-avatar-chat{border:1px solid rgba(255,255,255,.72);border-radius:34px;background:rgba(255,255,255,.58);box-shadow:0 24px 70px rgba(31,42,68,.09);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);overflow:hidden}
-      .darlink-avatar-guide{padding:24px;display:flex;flex-direction:column;gap:18px}.darlink-avatar-guide-head{display:flex;gap:14px;align-items:flex-start}.darlink-avatar-guide-head>span{width:54px;height:54px;border-radius:20px;background:linear-gradient(135deg,#6f5092,#006686);color:white;display:grid;place-items:center;flex:0 0 auto}.darlink-avatar-guide-head strong{display:block;font-size:24px;line-height:1.1;color:#111c2d}.darlink-avatar-guide-head p{margin:6px 0 0;color:#4a454f;line-height:1.65}
-      .darlink-upload-zone{min-height:168px;border:1.5px dashed rgba(111,80,146,.34);border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,.66),rgba(239,248,255,.52));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#604283;cursor:pointer;transition:.18s ease}.darlink-upload-zone:hover{transform:translateY(-2px);border-color:#6f5092;box-shadow:0 18px 38px rgba(111,80,146,.12)}.darlink-upload-zone input{display:none}.darlink-upload-zone>span{font-size:32px}.darlink-upload-zone strong{font-size:17px}.darlink-upload-zone em{font-style:normal;color:#4a454f;font-size:12px;font-weight:800}
-      .darlink-avatar-preview{min-height:230px;border-radius:28px;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.74);display:grid;place-items:center;overflow:hidden;color:#604283}.darlink-avatar-preview>div{text-align:center}.darlink-avatar-preview p{margin:8px 0 0;color:#4a454f}.darlink-avatar-preview img{width:100%;height:100%;object-fit:cover;display:block}.darlink-avatar-preview.has-image{min-height:300px}
-      .darlink-avatar-steps{display:grid;gap:10px;margin-top:auto}.darlink-avatar-steps article{display:flex;align-items:center;gap:12px;border-radius:18px;background:rgba(255,255,255,.64);border:1px solid rgba(111,80,146,.1);padding:12px}.darlink-avatar-steps b{width:28px;height:28px;border-radius:10px;background:linear-gradient(135deg,#6f5092,#006686);color:white;display:grid;place-items:center}.darlink-avatar-steps span{font-size:13px;font-weight:850;color:#4a454f}
-      .darlink-avatar-chat{display:flex;flex-direction:column}.darlink-avatar-chat header{padding:22px 24px;border-bottom:1px solid rgba(255,255,255,.64);display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(255,255,255,.4)}.darlink-avatar-chat header strong{font-size:24px}.darlink-avatar-chat header p{margin:4px 0 0;color:#4a454f}.darlink-avatar-messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:12px}.darlink-free-message{max-width:min(680px,86%);border-radius:22px;padding:14px 16px;line-height:1.58;animation:darlinkMessageIn .22s ease}.darlink-free-message.ai{align-self:flex-start;background:rgba(255,255,255,.78);border-top-left-radius:7px;color:#111c2d}.darlink-free-message.user{align-self:flex-end;background:linear-gradient(135deg,#6f5092,#006686);color:white;border-top-right-radius:7px}.darlink-free-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#8a486f;animation:darlinkDot 900ms infinite}.darlink-free-message.thinking span:nth-child(2){animation-delay:120ms}.darlink-free-message.thinking span:nth-child(3){animation-delay:240ms}.darlink-avatar-input{padding:18px 22px;display:grid;grid-template-columns:1fr 52px;gap:12px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.62))}.darlink-avatar-input input{min-width:0;border:1px solid rgba(255,255,255,.76);border-radius:999px;background:rgba(255,255,255,.72);padding:0 18px;outline:none;font-size:15px}.darlink-avatar-input button{height:52px;border:0;border-radius:999px;background:linear-gradient(135deg,#6f5092,#006686);color:white;display:grid;place-items:center;cursor:pointer}
+      .darlink-avatar-guide{padding:24px;display:flex;flex-direction:column;gap:18px}.darlink-avatar-guide-head{display:flex;gap:14px;align-items:flex-start}.darlink-avatar-guide-head>span{width:54px;height:54px;border-radius:20px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;display:grid;place-items:center;flex:0 0 auto}.darlink-avatar-guide-head strong{display:block;font-size:24px;line-height:1.1;color:#121212}.darlink-avatar-guide-head p{margin:6px 0 0;color:#444444;line-height:1.65}
+      .darlink-upload-zone{min-height:168px;border:1.5px dashed rgba(23,114,246,.34);border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,.66),rgba(239,248,255,.52));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#175199;cursor:pointer;transition:.18s ease}.darlink-upload-zone:hover{transform:translateY(-2px);border-color:#1772f6;box-shadow:0 18px 38px rgba(23,114,246,.12)}.darlink-upload-zone input{display:none}.darlink-upload-zone>span{font-size:32px}.darlink-upload-zone strong{font-size:17px}.darlink-upload-zone em{font-style:normal;color:#444444;font-size:12px;font-weight:800}
+      .darlink-avatar-preview{min-height:230px;border-radius:28px;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.74);display:grid;place-items:center;overflow:hidden;color:#175199}.darlink-avatar-preview>div{text-align:center}.darlink-avatar-preview p{margin:8px 0 0;color:#444444}.darlink-avatar-preview img{width:100%;height:100%;object-fit:cover;display:block}.darlink-avatar-preview.has-image{min-height:300px}
+      .darlink-avatar-steps{display:grid;gap:10px;margin-top:auto}.darlink-avatar-steps article{display:flex;align-items:center;gap:12px;border-radius:18px;background:rgba(255,255,255,.64);border:1px solid rgba(23,114,246,.1);padding:12px}.darlink-avatar-steps b{width:28px;height:28px;border-radius:10px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;display:grid;place-items:center}.darlink-avatar-steps span{font-size:13px;font-weight:850;color:#444444}
+      .darlink-avatar-chat{display:flex;flex-direction:column}.darlink-avatar-chat header{padding:22px 24px;border-bottom:1px solid rgba(255,255,255,.64);display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(255,255,255,.4)}.darlink-avatar-chat header strong{font-size:24px}.darlink-avatar-chat header p{margin:4px 0 0;color:#444444}.darlink-avatar-messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:12px}.darlink-free-message{max-width:min(680px,86%);border-radius:22px;padding:14px 16px;line-height:1.58;animation:darlinkMessageIn .22s ease}.darlink-free-message.ai{align-self:flex-start;background:rgba(255,255,255,.78);border-top-left-radius:7px;color:#121212}.darlink-free-message.user{align-self:flex-end;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;border-top-right-radius:7px}.darlink-free-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#056de8;animation:darlinkDot 900ms infinite}.darlink-free-message.thinking span:nth-child(2){animation-delay:120ms}.darlink-free-message.thinking span:nth-child(3){animation-delay:240ms}.darlink-avatar-input{padding:18px 22px;display:grid;grid-template-columns:1fr 52px;gap:12px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.62))}.darlink-avatar-input input{min-width:0;border:1px solid rgba(255,255,255,.76);border-radius:999px;background:rgba(255,255,255,.72);padding:0 18px;outline:none;font-size:15px}.darlink-avatar-input button{height:52px;border:0;border-radius:999px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;display:grid;place-items:center;cursor:pointer}
       @media(max-width:920px){.darlink-avatar-refine-body{overflow:auto}.darlink-avatar-refine-shell{height:auto;min-height:100vh;width:calc(100vw - 28px);grid-template-columns:1fr;padding:18px 0}.darlink-avatar-chat{min-height:640px}.darlink-avatar-chat header{align-items:flex-start;flex-direction:column}.darlink-mood-control{width:100%;justify-content:space-between}}
     `;
   }
@@ -9695,12 +9883,12 @@
     return `
       .darlink-plaza-main{width:min(1380px,calc(100vw - 48px));margin:0 auto;padding:52px 0 64px;display:flex;flex-direction:column;gap:26px}
       .darlink-plaza-hero{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:24px;align-items:end;border-radius:34px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.78);box-shadow:0 30px 90px rgba(31,42,68,.1);padding:34px;backdrop-filter:blur(24px)}
-      .darlink-plaza-hero p{margin:0 0 12px;color:#8a486f;font-size:12px;text-transform:uppercase;letter-spacing:.18em;font-weight:950}.darlink-plaza-hero h1{margin:0;max-width:880px;font-size:clamp(34px,5vw,70px);line-height:1.02;color:#111c2d}.darlink-plaza-hero span{display:block;margin-top:18px;color:#4a454f;line-height:1.7}.darlink-plaza-hero aside{border-radius:28px;background:linear-gradient(135deg,#6f5092,#006686);color:white;padding:24px;box-shadow:0 22px 44px rgba(111,80,146,.22)}.darlink-plaza-hero aside strong{display:block;font-size:52px;line-height:1}.darlink-plaza-hero aside em{font-style:normal;font-size:13px;font-weight:850;opacity:.82}
+      .darlink-plaza-hero p{margin:0 0 12px;color:#056de8;font-size:12px;text-transform:uppercase;letter-spacing:.18em;font-weight:950}.darlink-plaza-hero h1{margin:0;max-width:880px;font-size:clamp(34px,5vw,70px);line-height:1.02;color:#121212}.darlink-plaza-hero span{display:block;margin-top:18px;color:#444444;line-height:1.7}.darlink-plaza-hero aside{border-radius:28px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;padding:24px;box-shadow:0 22px 44px rgba(23,114,246,.22)}.darlink-plaza-hero aside strong{display:block;font-size:52px;line-height:1}.darlink-plaza-hero aside em{font-style:normal;font-size:13px;font-weight:850;opacity:.82}
       .darlink-plaza-scroll{height:min(68vh,760px);min-height:520px;overflow-y:auto;border-radius:34px;background:rgba(255,255,255,.36);border:1px solid rgba(255,255,255,.68);padding:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;scroll-behavior:smooth;box-shadow:inset 0 1px 0 rgba(255,255,255,.72)}
-      .darlink-plaza-person{min-height:310px;border-radius:28px;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.78);padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 48px rgba(111,80,146,.1)}
-      .darlink-plaza-avatar{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,var(--from),var(--to));color:white;font-weight:950;font-size:22px;box-shadow:0 18px 38px rgba(111,80,146,.22)}
-      .darlink-plaza-person h3{margin:0;font-size:22px;color:#111c2d}.darlink-plaza-person p{margin:0;color:#4a454f;line-height:1.62;font-size:14px}.darlink-plaza-role{color:#6f5092!important;font-weight:900}.darlink-plaza-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.darlink-plaza-tags span{border-radius:999px;background:#efdbff;color:#604283;padding:6px 10px;font-size:12px;font-weight:850}
-      .darlink-plaza-person button{margin-top:auto;border:0;border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,#6f5092,#006686);color:white;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+      .darlink-plaza-person{min-height:310px;border-radius:28px;background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.78);padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 48px rgba(23,114,246,.1)}
+      .darlink-plaza-avatar{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,var(--from),var(--to));color:white;font-weight:950;font-size:22px;box-shadow:0 18px 38px rgba(23,114,246,.22)}
+      .darlink-plaza-person h3{margin:0;font-size:22px;color:#121212}.darlink-plaza-person p{margin:0;color:#444444;line-height:1.62;font-size:14px}.darlink-plaza-role{color:#1772f6!important;font-weight:900}.darlink-plaza-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.darlink-plaza-tags span{border-radius:999px;background:#e5efff;color:#175199;padding:6px 10px;font-size:12px;font-weight:850}
+      .darlink-plaza-person button{margin-top:auto;border:0;border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
       @media(max-width:980px){.darlink-plaza-hero{grid-template-columns:1fr}.darlink-plaza-scroll{grid-template-columns:1fr 1fr}}@media(max-width:640px){.darlink-plaza-main{width:calc(100vw - 28px);padding-top:28px}.darlink-plaza-scroll{grid-template-columns:1fr;height:auto;min-height:0}.darlink-plaza-hero{padding:24px}}
     `;
   }
@@ -9708,7 +9896,7 @@
   function matchingPolishCss() {
     return `
       [data-darlink-refresh='true'].is-refreshing .darlink-material-svg,[data-darlink-refresh='true'].is-refreshing .material-symbols-outlined{animation:darlinkSpin .72s cubic-bezier(.16,1,.3,1)}
-      [data-darlink-refresh='true'].is-refreshing{box-shadow:0 0 0 8px rgba(216,180,254,.18),0 16px 34px rgba(111,80,146,.2)}
+      [data-darlink-refresh='true'].is-refreshing{box-shadow:0 0 0 8px rgba(196,220,255,.18),0 16px 34px rgba(23,114,246,.2)}
       @keyframes darlinkSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
     `;
   }
@@ -9724,7 +9912,7 @@
   function profilePolishCss() {
     return `
       aside nav a{transition:transform .18s ease,background .18s ease}aside nav a:hover{transform:translateX(2px)}
-      .darlink-profile-collapse{position:absolute;right:14px;top:18px;z-index:3;width:38px;height:38px;border:1px solid rgba(255,255,255,.62);border-radius:14px;background:rgba(255,255,255,.64);color:#604283;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 28px rgba(31,42,68,.1)}
+      .darlink-profile-collapse{position:absolute;right:14px;top:18px;z-index:3;width:38px;height:38px;border:1px solid rgba(255,255,255,.62);border-radius:14px;background:rgba(255,255,255,.64);color:#175199;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 28px rgba(31,42,68,.1)}
       body.darlink-profile-sidebar-collapsed aside{width:88px!important;padding-left:14px!important;padding-right:14px!important;align-items:center}
       body.darlink-profile-sidebar-collapsed aside nav a{justify-content:center;padding-left:0!important;padding-right:0!important;width:56px;height:52px}
       body.darlink-profile-sidebar-collapsed aside nav a span:not(.material-symbols-outlined),body.darlink-profile-sidebar-collapsed aside>div:not(:first-child) p,body.darlink-profile-sidebar-collapsed aside>div:not(:first-child) button,body.darlink-profile-sidebar-collapsed aside .font-headline-md:not(.material-symbols-outlined){display:none!important}
@@ -9736,12 +9924,12 @@
 
   function xiaodaFreeChatCss() {
     return `
-      .darlink-xiaoda-free-body{min-height:100vh;margin:0;background:linear-gradient(135deg,#f9fbff 0%,#f7f0ff 48%,#edf8ff 100%);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#111c2d;overflow:hidden}
+      .darlink-xiaoda-free-body{min-height:100vh;margin:0;background:linear-gradient(135deg,#f9fbff 0%,#f7f0ff 48%,#edf8ff 100%);font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#121212;overflow:hidden}
       .darlink-xiaoda-free-shell{height:100vh;display:grid;grid-template-columns:360px minmax(0,1fr);gap:26px;padding:28px;max-width:1280px;margin:0 auto}.darlink-xiaoda-free-rail,.darlink-xiaoda-free-chat{border-radius:34px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.72);box-shadow:0 24px 70px rgba(31,42,68,.08);backdrop-filter:blur(24px)}
-      .darlink-xiaoda-free-rail{padding:28px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,rgba(255,255,255,.68),rgba(239,248,255,.48))}.darlink-xiaoda-free-rail span{display:grid;place-items:center;width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,#6f5092,#7ed4fd);color:white}.darlink-xiaoda-free-rail h1{font-size:46px;margin:24px 0 10px}.darlink-xiaoda-free-rail p{color:#4a454f;line-height:1.7}
-      .darlink-xiaoda-free-chat{display:flex;flex-direction:column;overflow:hidden}.darlink-xiaoda-free-chat header{padding:22px 26px;border-bottom:1px solid rgba(255,255,255,.62);display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.38)}.darlink-xiaoda-free-chat header strong{font-size:24px}.darlink-xiaoda-free-chat header p{margin:4px 0 0;color:#4a454f}.darlink-xiaoda-free-chat header span{border-radius:999px;background:#e9fff5;color:#047857;padding:7px 12px;font-size:12px;font-weight:900}
-      .darlink-free-messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:12px}.darlink-free-message{max-width:min(680px,86%);border-radius:22px;padding:14px 16px;line-height:1.58;animation:darlinkMessageIn .22s ease}.darlink-free-message.ai{align-self:flex-start;background:rgba(255,255,255,.78);border-top-left-radius:7px;color:#111c2d}.darlink-free-message.user{align-self:flex-end;background:linear-gradient(135deg,#6f5092,#006686);color:white;border-top-right-radius:7px}.darlink-free-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#8a486f;animation:darlinkDot 900ms infinite}.darlink-free-message.thinking span:nth-child(2){animation-delay:120ms}.darlink-free-message.thinking span:nth-child(3){animation-delay:240ms}
-      .darlink-free-input{padding:18px 22px;display:grid;grid-template-columns:1fr 52px;gap:12px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.62))}.darlink-free-input input{border:1px solid rgba(255,255,255,.76);border-radius:999px;background:rgba(255,255,255,.72);padding:0 18px;outline:none;font-size:15px}.darlink-free-input button{height:52px;border:0;border-radius:999px;background:linear-gradient(135deg,#6f5092,#006686);color:white;display:grid;place-items:center;cursor:pointer}
+      .darlink-xiaoda-free-rail{padding:28px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,rgba(255,255,255,.68),rgba(239,248,255,.48))}.darlink-xiaoda-free-rail span{display:grid;place-items:center;width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,#1772f6,#6cb6ff);color:white}.darlink-xiaoda-free-rail h1{font-size:46px;margin:24px 0 10px}.darlink-xiaoda-free-rail p{color:#444444;line-height:1.7}
+      .darlink-xiaoda-free-chat{display:flex;flex-direction:column;overflow:hidden}.darlink-xiaoda-free-chat header{padding:22px 26px;border-bottom:1px solid rgba(255,255,255,.62);display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.38)}.darlink-xiaoda-free-chat header strong{font-size:24px}.darlink-xiaoda-free-chat header p{margin:4px 0 0;color:#444444}.darlink-xiaoda-free-chat header span{border-radius:999px;background:#e9fff5;color:#047857;padding:7px 12px;font-size:12px;font-weight:900}
+      .darlink-free-messages{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:12px}.darlink-free-message{max-width:min(680px,86%);border-radius:22px;padding:14px 16px;line-height:1.58;animation:darlinkMessageIn .22s ease}.darlink-free-message.ai{align-self:flex-start;background:rgba(255,255,255,.78);border-top-left-radius:7px;color:#121212}.darlink-free-message.user{align-self:flex-end;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;border-top-right-radius:7px}.darlink-free-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:50%;background:#056de8;animation:darlinkDot 900ms infinite}.darlink-free-message.thinking span:nth-child(2){animation-delay:120ms}.darlink-free-message.thinking span:nth-child(3){animation-delay:240ms}
+      .darlink-free-input{padding:18px 22px;display:grid;grid-template-columns:1fr 52px;gap:12px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.62))}.darlink-free-input input{border:1px solid rgba(255,255,255,.76);border-radius:999px;background:rgba(255,255,255,.72);padding:0 18px;outline:none;font-size:15px}.darlink-free-input button{height:52px;border:0;border-radius:999px;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;display:grid;place-items:center;cursor:pointer}
       @media(max-width:860px){.darlink-xiaoda-free-body{overflow:auto}.darlink-xiaoda-free-shell{height:auto;min-height:100vh;grid-template-columns:1fr;padding:18px}.darlink-xiaoda-free-chat{min-height:620px}.darlink-xiaoda-free-rail h1{margin-left:48px!important}}
     `;
   }
@@ -9760,17 +9948,17 @@
       body.darlink-contextual-chat .darlink-chat-peer-bar p{font-size:14px!important}
       body.darlink-contextual-chat .darlink-module-back{top:92px}
       @media(max-width:820px){body.darlink-contextual-chat main{height:calc(100vh - 120px)!important;padding-top:8px!important}body.darlink-contextual-chat .darlink-module-back{top:128px}}
-      body.darlink-contextual-chat .glass-bubble-user{background:linear-gradient(135deg,#6f5092,#3d5a8a)!important;color:#fff!important}
+      body.darlink-contextual-chat .glass-bubble-user{background:linear-gradient(135deg,#1772f6,#3d5a8a)!important;color:#fff!important}
       @media(max-width:640px){body.darlink-contextual-chat .darlink-friend-request-btn{white-space:nowrap!important;writing-mode:horizontal-tb!important;width:auto!important;height:auto!important;min-width:0!important;padding:8px 12px!important;font-size:13px!important;line-height:1.2!important}
         body.darlink-contextual-chat .darlink-chat-header-actions{flex:0 0 auto}
         body.darlink-contextual-chat main>div.flex.items-center.shrink-0:first-of-type{margin-left:44px!important}}
-      body.darlink-contextual-chat{background:#f9f9ff!important;color:#111c2d}
+      body.darlink-contextual-chat{background:#f6f6f6!important;color:#121212}
       body.darlink-contextual-chat #chat-messages{scroll-behavior:smooth}
-      body.darlink-contextual-chat .glass-bubble-ai,body.darlink-contextual-chat .darlink-suggestion-card,body.darlink-contextual-chat .glass-input{background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.76)!important;backdrop-filter:blur(24px);color:#111c2d!important}
-      body.darlink-contextual-chat .glass-bubble-ai p,body.darlink-contextual-chat .darlink-suggestion-card p{color:#111c2d!important}
+      body.darlink-contextual-chat .glass-bubble-ai,body.darlink-contextual-chat .darlink-suggestion-card,body.darlink-contextual-chat .glass-input{background:rgba(255,255,255,.72)!important;border:1px solid rgba(255,255,255,.76)!important;backdrop-filter:blur(24px);color:#121212!important}
+      body.darlink-contextual-chat .glass-bubble-ai p,body.darlink-contextual-chat .darlink-suggestion-card p{color:#121212!important}
       body.darlink-contextual-chat main>.darlink-chat-input-shell,body.darlink-contextual-chat main>.shrink-0:has(.glass-input){background:transparent!important;box-shadow:none!important;padding:8px 0 0!important}
       body.darlink-contextual-chat .darlink-context-message{animation:darlinkContextMessageIn .22s ease}
-      body.darlink-contextual-chat .darlink-context-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:999px;background:#8a486f;animation:darlinkContextDot 900ms infinite}
+      body.darlink-contextual-chat .darlink-context-message.thinking span{display:inline-block;width:5px;height:5px;margin-left:4px;border-radius:999px;background:#056de8;animation:darlinkContextDot 900ms infinite}
       body.darlink-contextual-chat .darlink-context-message.thinking span:nth-child(2){animation-delay:120ms}
       body.darlink-contextual-chat .darlink-context-message.thinking span:nth-child(3){animation-delay:240ms}
       body.darlink-contextual-chat .glass-input.is-sending{opacity:.86}
@@ -9780,8 +9968,8 @@
       @keyframes darlinkContextDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
 
       body.darlink-contextual-chat .darlink-chat-header-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
-      body.darlink-contextual-chat .darlink-friend-request-btn{border:0;border-radius:999px;padding:10px 16px;font-weight:900;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#6f5092,#006686);color:white;box-shadow:0 12px 28px rgba(111,80,146,.2)}
-      body.darlink-contextual-chat .darlink-friend-request-btn.is-secondary{background:rgba(255,255,255,.62);color:#604283;border:1px solid rgba(111,80,146,.18)!important;box-shadow:none;cursor:default}
+      body.darlink-contextual-chat .darlink-friend-request-btn{border:0;border-radius:999px;padding:10px 16px;font-weight:900;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#1772f6,#0084ff);color:white;box-shadow:0 12px 28px rgba(23,114,246,.2)}
+      body.darlink-contextual-chat .darlink-friend-request-btn.is-secondary{background:rgba(255,255,255,.62);color:#175199;border:1px solid rgba(23,114,246,.18)!important;box-shadow:none;cursor:default}
       body.darlink-contextual-chat .darlink-friend-request-btn:disabled{opacity:.72}
       body.darlink-contextual-chat .darlink-friend-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:300;border-radius:999px;padding:12px 18px;background:rgba(17,28,45,.88);color:white;font-weight:850;box-shadow:0 16px 40px rgba(31,42,68,.28)}
     `;
@@ -9795,13 +9983,13 @@
       .darlink-icon-normalized .darlink-material-svg{width:1.1em;height:1.1em}
       .darlink-standard-topbar{position:sticky;top:0;z-index:90;width:100%;background:rgba(255,255,255,.58);border-bottom:1px solid rgba(255,255,255,.52);box-shadow:0 10px 36px rgba(31,42,68,.08);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)}
       .darlink-standard-topbar-inner{height:80px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(22px,4vw,64px)}
-      .darlink-standard-brand{font-size:26px;line-height:1;font-weight:950;letter-spacing:0;background:linear-gradient(135deg,#6f5092,#8a486f,#006686);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none;white-space:nowrap}
+      .darlink-standard-brand{font-size:26px;line-height:1;font-weight:950;letter-spacing:0;background:linear-gradient(135deg,#1772f6,#056de8,#0084ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none;white-space:nowrap}
       .darlink-standard-tabs{display:flex;align-items:center;gap:8px;min-width:0}
-      .darlink-standard-tabs a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 13px;border-radius:999px;color:#4a454f;text-decoration:none;font-size:14px;font-weight:850;transition:background .18s ease,color .18s ease,transform .18s ease;white-space:nowrap}
-      .darlink-standard-tabs a:hover{background:rgba(255,255,255,.58);color:#604283;transform:translateY(-1px)}
-      .darlink-standard-tabs a.is-active{background:linear-gradient(135deg,rgba(216,180,254,.42),rgba(126,212,253,.28));color:#29074a;box-shadow:inset 0 0 0 1px rgba(111,80,146,.1)}
+      .darlink-standard-tabs a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 13px;border-radius:999px;color:#444444;text-decoration:none;font-size:14px;font-weight:850;transition:background .18s ease,color .18s ease,transform .18s ease;white-space:nowrap}
+      .darlink-standard-tabs a:hover{background:rgba(255,255,255,.58);color:#175199;transform:translateY(-1px)}
+      .darlink-standard-tabs a.is-active{background:linear-gradient(135deg,rgba(196,220,255,.42),rgba(108,182,255,.28));color:#0b2a5b;box-shadow:inset 0 0 0 1px rgba(23,114,246,.1)}
       .darlink-standard-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
-      .darlink-standard-avatar{border:1px solid rgba(255,255,255,.62);background:rgba(255,255,255,.58);color:#604283;box-shadow:0 10px 24px rgba(31,42,68,.08);cursor:pointer}
+      .darlink-standard-avatar{border:1px solid rgba(255,255,255,.62);background:rgba(255,255,255,.58);color:#175199;box-shadow:0 10px 24px rgba(31,42,68,.08);cursor:pointer}
       .darlink-standard-avatar{width:42px;height:42px;border-radius:999px;padding:0;overflow:hidden}
       .darlink-standard-avatar img{width:100%;height:100%;object-fit:cover;display:block}
       .darlink-standard-avatar.is-icon{display:grid;place-items:center}
@@ -10198,7 +10386,7 @@
         border-radius:17px;
         padding:0;
         background:rgba(255,255,255,.74);
-        color:#604283;
+        color:#175199;
         box-shadow:0 16px 38px rgba(31,42,68,.14),inset 0 1px 0 rgba(255,255,255,.82);
         backdrop-filter:blur(22px);
         -webkit-backdrop-filter:blur(22px);
@@ -10209,8 +10397,8 @@
       .darlink-module-back:hover{
         transform:translateY(-2px);
         background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(239,248,255,.84));
-        color:#29074a;
-        box-shadow:0 20px 46px rgba(111,80,146,.18),inset 0 1px 0 rgba(255,255,255,.9);
+        color:#0b2a5b;
+        box-shadow:0 20px 46px rgba(23,114,246,.18),inset 0 1px 0 rgba(255,255,255,.9);
       }
       .darlink-module-back:after{
         content:attr(aria-label);
@@ -10254,7 +10442,7 @@
       .dark body .darlink-module-back{
         border-color:rgba(255,255,255,.16);
         background:rgba(8,17,34,.72);
-        color:#efdbff;
+        color:#e5efff;
         box-shadow:0 18px 44px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12);
       }
       @media(max-width:767px){
@@ -10272,7 +10460,7 @@
 
   function profileModalCss() {
     return `
-      .darlink-profile-modal{position:fixed;inset:0;z-index:200;background:rgba(17,28,45,.26);backdrop-filter:blur(16px);display:grid;place-items:center;padding:28px}.darlink-profile-dialog{position:relative;width:min(920px,94vw);border-radius:34px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(240,248,255,.9));border:1px solid rgba(255,255,255,.8);box-shadow:0 32px 90px rgba(31,42,68,.24);padding:30px;overflow:hidden}.darlink-profile-close{position:absolute;right:18px;top:18px;width:42px;height:42px;border:0;border-radius:999px;background:rgba(255,255,255,.76);color:#604283;cursor:pointer}.darlink-profile-head span{color:#8a486f;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.1em}.darlink-profile-head h2{font-size:34px;margin:8px 0;color:#111c2d}.darlink-profile-head p{color:#4a454f;margin:0 0 22px}.darlink-profile-card-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.darlink-profile-card{flex:0 0 min(310px,82vw);scroll-snap-align:start;border-radius:28px;background:rgba(255,255,255,.74);border:1px solid rgba(111,80,146,.12);padding:22px;min-height:260px}.darlink-profile-card span{color:#8a486f;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.darlink-profile-card h3{font-size:24px;margin:10px 0;color:#111c2d}.darlink-profile-card p{color:#4a454f;line-height:1.6}.darlink-profile-card em{display:inline-block;font-style:normal;margin:4px 6px 0 0;border-radius:999px;background:#efdbff;color:#604283;padding:6px 10px;font-size:12px;font-weight:800}@media(max-width:640px){.darlink-profile-modal{padding:12px!important}.darlink-profile-dialog{width:100%!important;max-height:88vh;overflow-y:auto;padding:22px 18px!important;border-radius:26px!important}.darlink-profile-head h2{font-size:26px!important;padding-right:40px}.darlink-profile-close{right:12px!important;top:12px!important}}
+      .darlink-profile-modal{position:fixed;inset:0;z-index:200;background:rgba(17,28,45,.26);backdrop-filter:blur(16px);display:grid;place-items:center;padding:28px}.darlink-profile-dialog{position:relative;width:min(920px,94vw);border-radius:34px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(240,248,255,.9));border:1px solid rgba(255,255,255,.8);box-shadow:0 32px 90px rgba(31,42,68,.24);padding:30px;overflow:hidden}.darlink-profile-close{position:absolute;right:18px;top:18px;width:42px;height:42px;border:0;border-radius:999px;background:rgba(255,255,255,.76);color:#175199;cursor:pointer}.darlink-profile-head span{color:#056de8;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.1em}.darlink-profile-head h2{font-size:34px;margin:8px 0;color:#121212}.darlink-profile-head p{color:#444444;margin:0 0 22px}.darlink-profile-card-rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.darlink-profile-card{flex:0 0 min(310px,82vw);scroll-snap-align:start;border-radius:28px;background:rgba(255,255,255,.74);border:1px solid rgba(23,114,246,.12);padding:22px;min-height:260px}.darlink-profile-card span{color:#056de8;font-weight:900;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.darlink-profile-card h3{font-size:24px;margin:10px 0;color:#121212}.darlink-profile-card p{color:#444444;line-height:1.6}.darlink-profile-card em{display:inline-block;font-style:normal;margin:4px 6px 0 0;border-radius:999px;background:#e5efff;color:#175199;padding:6px 10px;font-size:12px;font-weight:800}@media(max-width:640px){.darlink-profile-modal{padding:12px!important}.darlink-profile-dialog{width:100%!important;max-height:88vh;overflow-y:auto;padding:22px 18px!important;border-radius:26px!important}.darlink-profile-head h2{font-size:26px!important;padding-right:40px}.darlink-profile-close{right:12px!important;top:12px!important}}
     `;
   }
 

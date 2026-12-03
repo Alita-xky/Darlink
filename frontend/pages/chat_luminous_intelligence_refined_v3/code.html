@@ -14,52 +14,52 @@
                 extend: {
                     "colors": {
                         "surface-variant": "#d8e3fb",
-                        "tertiary": "#8a486f",
-                        "on-tertiary-fixed-variant": "#6f3157",
+                        "tertiary": "#056de8",
+                        "on-tertiary-fixed-variant": "#175199",
                         "error": "#ba1a1a",
-                        "on-primary-fixed-variant": "#573878",
-                        "secondary-fixed-dim": "#7bd1fa",
+                        "on-primary-fixed-variant": "#175199",
+                        "secondary-fixed-dim": "#8fc1ff",
                         "inverse-on-surface": "#ecf1ff",
-                        "outline-variant": "#cdc3d0",
-                        "secondary-fixed": "#c0e8ff",
+                        "outline-variant": "#d3d8e0",
+                        "secondary-fixed": "#dcebff",
                         "surface-dim": "#cfdaf2",
-                        "on-surface": "#111c2d",
+                        "on-surface": "#121212",
                         "on-tertiary": "#ffffff",
-                        "on-secondary-container": "#005b78",
+                        "on-secondary-container": "#175199",
                         "on-primary": "#ffffff",
                         "surface-container": "#e7eeff",
-                        "on-primary-container": "#604283",
-                        "surface-bright": "#f9f9ff",
-                        "primary-fixed": "#efdbff",
+                        "on-primary-container": "#175199",
+                        "surface-bright": "#f6f6f6",
+                        "primary-fixed": "#e5efff",
                         "surface-container-lowest": "#ffffff",
-                        "secondary-container": "#7ed4fd",
-                        "on-tertiary-fixed": "#3a0329",
+                        "secondary-container": "#6cb6ff",
+                        "on-tertiary-fixed": "#0b2a5b",
                         "on-error-container": "#93000a",
                         "surface-container-highest": "#d8e3fb",
-                        "outline": "#7c7480",
+                        "outline": "#8590a6",
                         "error-container": "#ffdad6",
                         "inverse-surface": "#263143",
-                        "on-background": "#111c2d",
-                        "tertiary-fixed": "#ffd8ea",
-                        "surface": "#f9f9ff",
+                        "on-background": "#121212",
+                        "tertiary-fixed": "#dcebff",
+                        "surface": "#f6f6f6",
                         "on-secondary-fixed": "#001e2b",
                         "surface-container-low": "#f0f3ff",
-                        "secondary": "#006686",
-                        "on-surface-variant": "#4a454f",
-                        "background": "#f9f9ff",
-                        "tertiary-container": "#fcaad6",
-                        "surface-tint": "#6f5092",
-                        "primary-fixed-dim": "#dbb8ff",
-                        "primary": "#6f5092",
-                        "on-tertiary-container": "#793a60",
-                        "on-secondary-fixed-variant": "#004d66",
-                        "tertiary-fixed-dim": "#ffaeda",
-                        "primary-container": "#d8b4fe",
+                        "secondary": "#0084ff",
+                        "on-surface-variant": "#444444",
+                        "background": "#f6f6f6",
+                        "tertiary-container": "#8fc1ff",
+                        "surface-tint": "#1772f6",
+                        "primary-fixed-dim": "#a9cbff",
+                        "primary": "#1772f6",
+                        "on-tertiary-container": "#175199",
+                        "on-secondary-fixed-variant": "#175199",
+                        "tertiary-fixed-dim": "#b3d4ff",
+                        "primary-container": "#c4dcff",
                         "surface-container-high": "#dee8ff",
                         "on-secondary": "#ffffff",
-                        "inverse-primary": "#dbb8ff",
+                        "inverse-primary": "#a9cbff",
                         "on-error": "#ffffff",
-                        "on-primary-fixed": "#29074a"
+                        "on-primary-fixed": "#0b2a5b"
                     },
                     "borderRadius": {
                         "DEFAULT": "1rem",
@@ -99,10 +99,10 @@
 <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f9f9ff;
+            background-color: #f6f6f6;
             background-image: 
-                radial-gradient(circle at 15% 50%, rgba(216, 180, 254, 0.15), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(126, 212, 253, 0.15), transparent 25%);
+                radial-gradient(circle at 15% 50%, rgba(196,220,255, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(108,182,255, 0.15), transparent 25%);
             background-attachment: fixed;
             min-height: 100vh;
         }
@@ -119,11 +119,11 @@
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.4);
-            box-shadow: 0 4px 24px rgba(216, 180, 254, 0.05);
+            box-shadow: 0 4px 24px rgba(196,220,255, 0.05);
         }
 
         .glass-bubble-user {
-            background: linear-gradient(135deg, rgba(216, 180, 254, 0.9), rgba(111, 80, 146, 0.8));
+            background: linear-gradient(135deg, rgba(196,220,255, 0.9), rgba(23,114,246, 0.8));
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.2);
@@ -140,12 +140,12 @@
         
         .glass-input:focus-within {
             background: rgba(255, 255, 255, 0.4);
-            border-color: rgba(216, 180, 254, 0.8);
-            box-shadow: 0 0 20px rgba(216, 180, 254, 0.2);
+            border-color: rgba(196,220,255, 0.8);
+            box-shadow: 0 0 20px rgba(196,220,255, 0.2);
         }
 
         .gradient-text {
-            background: linear-gradient(to right, #6f5092, #8a486f, #006686);
+            background: linear-gradient(to right, #1772f6, #056de8, #0084ff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -154,8 +154,8 @@
         .darlink-suggestion-card {
             background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(32px);
-            border: 1px solid rgba(216, 180, 254, 0.5);
-            box-shadow: 0 8px 32px rgba(216, 180, 254, 0.1);
+            border: 1px solid rgba(196,220,255, 0.5);
+            box-shadow: 0 8px 32px rgba(196,220,255, 0.1);
             position: relative;
             overflow: hidden;
         }
@@ -188,7 +188,7 @@
 <div class="ambient-orb bg-primary-container w-[40vw] h-[40vw] top-[-10%] left-[-10%]"></div>
 <div class="ambient-orb bg-secondary-container w-[30vw] h-[30vw] bottom-[20%] right-[-5%] animation-delay-2000"></div>
 <!-- TopNavBar (Shared Component JSON) -->
-<header class="fixed top-0 w-full bg-white/40 dark:bg-surface-container/40 backdrop-blur-xl border-b border-white/20 dark:border-surface-variant/20 shadow-[0_0_20px_rgba(216,180,254,0.1)] z-50 transition-all duration-300">
+<header class="fixed top-0 w-full bg-white/40 dark:bg-surface-container/40 backdrop-blur-xl border-b border-white/20 dark:border-surface-variant/20 shadow-[0_0_20px_rgba(196,220,255,0.1)] z-50 transition-all duration-300">
 <div class="flex justify-between items-center px-container-padding-desktop py-4 w-full max-w-full mx-auto z-50 h-[88px]">
 <!-- Brand -->
 <a class="font-display-lg text-display-lg bg-gradient-to-r from-primary via-tertiary to-secondary bg-clip-text text-transparent tracking-tighter" href="#">
@@ -216,7 +216,7 @@
 <main class="flex-grow flex flex-col max-w-4xl mx-auto w-full px-container-padding-mobile md:px-container-padding-desktop h-[calc(100vh-88px-80px)] md:h-[calc(100vh-88px)]">
 <!-- Chat Header (Elena Info) -->
 <div class="flex items-center gap-4 py-6 border-b border-white/20 shrink-0">
-<div class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-primary-container shadow-[0_0_15px_rgba(216,180,254,0.3)]">
+<div class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-primary-container shadow-[0_0_15px_rgba(196,220,255,0.3)]">
 <img alt="Elena Avatar" class="w-full h-full object-cover" src="/files/stitch/1c007e66715b.jpg">
 <div class="absolute bottom-1 right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div>
 </div>
@@ -285,7 +285,7 @@
 </div>
 </div>
 <!-- Input Area -->
-<div class="py-4 shrink-0 bg-gradient-to-t from-[#f9f9ff] via-[#f9f9ff]/90 to-transparent">
+<div class="py-4 shrink-0 bg-gradient-to-t from-[#f6f6f6] via-[#f6f6f6]/90 to-transparent">
 <div class="glass-input rounded-full p-2 flex items-center gap-2">
 <button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-white/50 transition-colors shrink-0">
 <span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
@@ -301,7 +301,7 @@
 </div>
 </main>
 <!-- BottomNavBar (Shared Component JSON - Mobile Only) -->
-<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 md:hidden bg-white/60 dark:bg-surface-container-highest/60 backdrop-blur-3xl border-t border-white/30 dark:border-surface-variant/30 shadow-[0_-8px_32px_rgba(216,180,254,0.15)] rounded-t-lg">
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 md:hidden bg-white/60 dark:bg-surface-container-highest/60 backdrop-blur-3xl border-t border-white/30 dark:border-surface-variant/30 shadow-[0_-8px_32px_rgba(196,220,255,0.15)] rounded-t-lg">
 <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant p-2 hover:bg-white/20 dark:hover:bg-black/20 transition-all" href="#">
 <span class="material-symbols-outlined mb-1" data-icon="home">home</span>
 <span class="font-label-sm text-label-sm">Home</span>

@@ -12,53 +12,53 @@
             theme: {
                 extend: {
                     "colors": {
-                        "on-background": "#111c2d",
+                        "on-background": "#121212",
                         "error-container": "#ffdad6",
-                        "on-secondary-fixed-variant": "#004d66",
-                        "surface-tint": "#6f5092",
-                        "surface": "#f9f9ff",
-                        "tertiary-fixed": "#ffd8ea",
-                        "on-primary-container": "#604283",
-                        "secondary-fixed-dim": "#7bd1fa",
-                        "inverse-primary": "#dbb8ff",
+                        "on-secondary-fixed-variant": "#175199",
+                        "surface-tint": "#1772f6",
+                        "surface": "#f6f6f6",
+                        "tertiary-fixed": "#dcebff",
+                        "on-primary-container": "#175199",
+                        "secondary-fixed-dim": "#8fc1ff",
+                        "inverse-primary": "#a9cbff",
                         "error": "#ba1a1a",
-                        "primary-container": "#d8b4fe",
+                        "primary-container": "#c4dcff",
                         "inverse-surface": "#263143",
-                        "secondary": "#006686",
+                        "secondary": "#0084ff",
                         "inverse-on-surface": "#ecf1ff",
-                        "secondary-fixed": "#c0e8ff",
+                        "secondary-fixed": "#dcebff",
                         "on-secondary": "#ffffff",
                         "surface-container-high": "#dee8ff",
                         "on-tertiary": "#ffffff",
                         "surface-container": "#e7eeff",
-                        "primary-fixed-dim": "#dbb8ff",
-                        "surface-bright": "#f9f9ff",
-                        "on-tertiary-fixed-variant": "#6f3157",
+                        "primary-fixed-dim": "#a9cbff",
+                        "surface-bright": "#f6f6f6",
+                        "on-tertiary-fixed-variant": "#175199",
                         "on-primary": "#ffffff",
-                        "on-primary-fixed-variant": "#573878",
-                        "on-secondary-container": "#005b78",
-                        "on-tertiary-container": "#793a60",
-                        "secondary-container": "#7ed4fd",
-                        "on-primary-fixed": "#29074a",
+                        "on-primary-fixed-variant": "#175199",
+                        "on-secondary-container": "#175199",
+                        "on-tertiary-container": "#175199",
+                        "secondary-container": "#6cb6ff",
+                        "on-primary-fixed": "#0b2a5b",
                         "on-error-container": "#93000a",
-                        "primary": "#6f5092",
-                        "on-tertiary-fixed": "#3a0329",
+                        "primary": "#1772f6",
+                        "on-tertiary-fixed": "#0b2a5b",
                         "on-secondary-fixed": "#001e2b",
                         "surface-container-low": "#f0f3ff",
-                        "background": "#f9f9ff",
+                        "background": "#f6f6f6",
                         "surface-container-highest": "#d8e3fb",
-                        "outline": "#7c7480",
-                        "tertiary-fixed-dim": "#ffaeda",
-                        "tertiary-container": "#fcaad6",
+                        "outline": "#8590a6",
+                        "tertiary-fixed-dim": "#b3d4ff",
+                        "tertiary-container": "#8fc1ff",
                         "surface-container-lowest": "#ffffff",
-                        "outline-variant": "#cdc3d0",
-                        "on-surface-variant": "#4a454f",
+                        "outline-variant": "#d3d8e0",
+                        "on-surface-variant": "#444444",
                         "on-error": "#ffffff",
-                        "tertiary": "#8a486f",
+                        "tertiary": "#056de8",
                         "surface-dim": "#cfdaf2",
-                        "primary-fixed": "#efdbff",
+                        "primary-fixed": "#e5efff",
                         "surface-variant": "#d8e3fb",
-                        "on-surface": "#111c2d"
+                        "on-surface": "#121212"
                     },
                     "borderRadius": {
                         "DEFAULT": "1rem",
@@ -109,7 +109,7 @@
             -webkit-backdrop-filter: blur(40px);
             border: 1px solid transparent;
             background-clip: padding-box;
-            box-shadow: 0 0 40px rgba(216, 180, 254, 0.1);
+            box-shadow: 0 0 40px rgba(196,220,255, 0.1);
             position: relative;
         }
         .glass-floating::before {
@@ -119,18 +119,18 @@
             z-index: -1;
             margin: -1px;
             border-radius: inherit;
-            background: linear-gradient(135deg, rgba(216, 180, 254, 0.8), rgba(111, 80, 146, 0.2));
+            background: linear-gradient(135deg, rgba(196,220,255, 0.8), rgba(23,114,246, 0.2));
         }
         .inner-glow {
             box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.5);
         }
         .text-gradient {
-            background: linear-gradient(90deg, #6f5092, #8a486f, #006686);
+            background: linear-gradient(90deg, #1772f6, #056de8, #0084ff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
         .bg-ethereal {
-            background: linear-gradient(120deg, #f0f3ff 0%, #e7eeff 50%, #ffd8ea 100%);
+            background: linear-gradient(120deg, #f0f3ff 0%, #e7eeff 50%, #dcebff 100%);
             background-size: 200% 200%;
             animation: gradientMove 15s ease infinite;
         }
@@ -143,7 +143,7 @@
 </head>
 <body class="bg-background text-on-background bg-ethereal min-h-screen pb-[100px] md:pb-0 font-body-md">
 <!-- TopNavBar (Desktop) -->
-<header class="hidden md:flex bg-white/40 dark:bg-surface-container/40 backdrop-blur-xl fixed top-0 w-full border-b border-white/20 dark:border-surface-variant/20 shadow-[0_0_20px_rgba(216,180,254,0.1)] z-50">
+<header class="hidden md:flex bg-white/40 dark:bg-surface-container/40 backdrop-blur-xl fixed top-0 w-full border-b border-white/20 dark:border-surface-variant/20 shadow-[0_0_20px_rgba(196,220,255,0.1)] z-50">
 <div class="flex justify-between items-center px-container-padding-desktop py-4 w-full max-w-full mx-auto z-50">
 <div class="font-display-lg text-display-lg bg-gradient-to-r from-primary via-tertiary to-secondary bg-clip-text text-transparent">Darlink</div>
 <nav class="flex gap-element-gap">
@@ -324,7 +324,7 @@
 </aside>
 </main>
 <!-- BottomNavBar (Mobile) -->
-<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 bg-white/60 dark:bg-surface-container-highest/60 backdrop-blur-3xl rounded-t-lg border-t border-white/30 dark:border-surface-variant/30 shadow-[0_-8px_32px_rgba(216,180,254,0.15)]">
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 bg-white/60 dark:bg-surface-container-highest/60 backdrop-blur-3xl rounded-t-lg border-t border-white/30 dark:border-surface-variant/30 shadow-[0_-8px_32px_rgba(196,220,255,0.15)]">
 <a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant p-2 font-label-sm text-label-sm hover:bg-white/20 dark:hover:bg-black/20 transition-all duration-500 ease-out" href="#">
 <span class="material-symbols-outlined" data-icon="home">home</span>
 <span>Home</span>
@@ -348,7 +348,7 @@
             const createParticle = () => {
                 const particle = document.createElement('div');
                 particle.className = 'absolute pointer-events-none opacity-20';
-                particle.innerHTML = '<span class="material-symbols-outlined" style="color: #8a486f; font-size: ' + (Math.random() * 10 + 10) + 'px;">favorite</span>';
+                particle.innerHTML = '<span class="material-symbols-outlined" style="color: #056de8; font-size: ' + (Math.random() * 10 + 10) + 'px;">favorite</span>';
                 
                 // Random starting position
                 particle.style.left = Math.random() * 100 + 'vw';
@@ -378,4 +378,4 @@
     </script>
 
 
-<div class="absolute pointer-events-none opacity-20" style="left: 34.5647vw; top: -297.58px; transition: 11.068s linear; opacity: 0; transform: translateX(-35.2965px) rotate(132.081deg);"><span class="material-symbols-outlined" style="color: #8a486f; font-size: 19.891324285635946px;">favorite</span></div><div class="absolute pointer-events-none opacity-20" style="left: 98.1379vw; top: -183.122px; transition: 5.86872s linear; opacity: 0; transform: translateX(-48.6656px) rotate(172.99deg);"><span class="material-symbols-outlined" style="color: #8a486f; font-size: 16.86757568670034px;">favorite</span></div><div class="absolute pointer-events-none opacity-20" style="left: 7.18235vw; top: -108.693px; transition: 11.1942s linear; opacity: 0; transform: translateX(-29.1623px) rotate(22.9906deg);"><span class="material-symbols-outlined" style="color: #8a486f; font-size: 12.729908920770473px;">favorite</span></div><div class="absolute pointer-events-none opacity-20" style="left: 0.236617vw; top: -189.496px; transition: 10.9913s linear; opacity: 0; transform: translateX(-44.1033px) rotate(70.909deg);"><span class="material-symbols-outlined" style="color: #8a486f; font-size: 19.5810916550881px;">favorite</span></div><div class="absolute pointer-events-none opacity-20" style="left: 12.872vw; top: -60.2853px; transition: 8.89044s linear; opacity: 0; transform: translateX(-5.29279px) rotate(4.28616deg);"><span class="material-symbols-outlined" style="color: #8a486f; font-size: 16.988055282773868px;">favorite</span></div></body></html>
+<div class="absolute pointer-events-none opacity-20" style="left: 34.5647vw; top: -297.58px; transition: 11.068s linear; opacity: 0; transform: translateX(-35.2965px) rotate(132.081deg);"><span class="material-symbols-outlined" style="color: #056de8; font-size: 19.891324285635946px;">favorite</span></div><div class="absolute pointer-events-none opacity-20" style="left: 98.1379vw; top: -183.122px; transition: 5.86872s linear; opacity: 0; transform: translateX(-48.6656px) rotate(172.99deg);"><span class="material-symbols-outlined" style="color: #056de8; font-size: 16.86757568670034px;">favorite</span></div><div class="absolute pointer-events-none opacity-20" style="left: 7.18235vw; top: -108.693px; transition: 11.1942s linear; opacity: 0; transform: translateX(-29.1623px) rotate(22.9906deg);"><span class="material-symbols-outlined" style="color: #056de8; font-size: 12.729908920770473px;">favorite</span></div><div class="absolute pointer-events-none opacity-20" style="left: 0.236617vw; top: -189.496px; transition: 10.9913s linear; opacity: 0; transform: translateX(-44.1033px) rotate(70.909deg);"><span class="material-symbols-outlined" style="color: #056de8; font-size: 19.5810916550881px;">favorite</span></div><div class="absolute pointer-events-none opacity-20" style="left: 12.872vw; top: -60.2853px; transition: 8.89044s linear; opacity: 0; transform: translateX(-5.29279px) rotate(4.28616deg);"><span class="material-symbols-outlined" style="color: #056de8; font-size: 16.988055282773868px;">favorite</span></div></body></html>

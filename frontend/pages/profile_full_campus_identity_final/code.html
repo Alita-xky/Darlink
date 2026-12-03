@@ -14,53 +14,53 @@
         theme: {
           extend: {
             "colors": {
-                    "secondary": "#006686",
+                    "secondary": "#0084ff",
                     "inverse-on-surface": "#ecf1ff",
-                    "primary-container": "#d8b4fe",
+                    "primary-container": "#c4dcff",
                     "inverse-surface": "#263143",
-                    "surface-bright": "#f9f9ff",
-                    "on-tertiary-fixed-variant": "#6f3157",
+                    "surface-bright": "#f6f6f6",
+                    "on-tertiary-fixed-variant": "#175199",
                     "on-primary": "#ffffff",
                     "surface-container": "#e7eeff",
-                    "primary-fixed-dim": "#dbb8ff",
+                    "primary-fixed-dim": "#a9cbff",
                     "surface-container-high": "#dee8ff",
                     "on-tertiary": "#ffffff",
-                    "secondary-fixed": "#c0e8ff",
+                    "secondary-fixed": "#dcebff",
                     "on-secondary": "#ffffff",
-                    "surface-tint": "#6f5092",
+                    "surface-tint": "#1772f6",
                     "error-container": "#ffdad6",
-                    "on-secondary-fixed-variant": "#004d66",
-                    "on-background": "#111c2d",
-                    "secondary-fixed-dim": "#7bd1fa",
-                    "inverse-primary": "#dbb8ff",
+                    "on-secondary-fixed-variant": "#175199",
+                    "on-background": "#121212",
+                    "secondary-fixed-dim": "#8fc1ff",
+                    "inverse-primary": "#a9cbff",
                     "error": "#ba1a1a",
-                    "on-primary-container": "#604283",
-                    "surface": "#f9f9ff",
-                    "tertiary-fixed": "#ffd8ea",
-                    "tertiary-container": "#fcaad6",
+                    "on-primary-container": "#175199",
+                    "surface": "#f6f6f6",
+                    "tertiary-fixed": "#dcebff",
+                    "tertiary-container": "#8fc1ff",
                     "surface-container-lowest": "#ffffff",
-                    "outline-variant": "#cdc3d0",
-                    "tertiary-fixed-dim": "#ffaeda",
+                    "outline-variant": "#d3d8e0",
+                    "tertiary-fixed-dim": "#b3d4ff",
                     "surface-container-highest": "#d8e3fb",
-                    "outline": "#7c7480",
+                    "outline": "#8590a6",
                     "surface-variant": "#d8e3fb",
-                    "on-surface": "#111c2d",
+                    "on-surface": "#121212",
                     "surface-dim": "#cfdaf2",
-                    "primary-fixed": "#efdbff",
-                    "on-surface-variant": "#4a454f",
+                    "primary-fixed": "#e5efff",
+                    "on-surface-variant": "#444444",
                     "on-error": "#ffffff",
-                    "tertiary": "#8a486f",
-                    "on-primary-fixed": "#29074a",
+                    "tertiary": "#056de8",
+                    "on-primary-fixed": "#0b2a5b",
                     "on-error-container": "#93000a",
-                    "secondary-container": "#7ed4fd",
-                    "on-secondary-container": "#005b78",
-                    "on-tertiary-container": "#793a60",
-                    "on-primary-fixed-variant": "#573878",
+                    "secondary-container": "#6cb6ff",
+                    "on-secondary-container": "#175199",
+                    "on-tertiary-container": "#175199",
+                    "on-primary-fixed-variant": "#175199",
                     "surface-container-low": "#f0f3ff",
-                    "background": "#f9f9ff",
+                    "background": "#f6f6f6",
                     "on-secondary-fixed": "#001e2b",
-                    "on-tertiary-fixed": "#3a0329",
-                    "primary": "#6f5092"
+                    "on-tertiary-fixed": "#0b2a5b",
+                    "primary": "#1772f6"
             },
             "borderRadius": {
                     "DEFAULT": "1rem",
@@ -100,7 +100,7 @@
 <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f9f9ff;
+            background-color: #f6f6f6;
             overflow-x: hidden;
         }
         .glass-card {
@@ -108,17 +108,17 @@
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 0 20px rgba(216, 180, 254, 0.1);
+            box-shadow: 0 0 20px rgba(196,220,255, 0.1);
         }
         .glass-card-high {
             background: rgba(255, 255, 255, 0.6);
             backdrop-filter: blur(40px);
             border: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 8px 32px rgba(111, 80, 146, 0.08);
+            box-shadow: 0 8px 32px rgba(23,114,246, 0.08);
         }
         .iridescent-border {
             border: 1px solid transparent;
-            background-image: linear-gradient(white, white), linear-gradient(to right, #d8b4fe, #7ed4fd, #fcaad6);
+            background-image: linear-gradient(white, white), linear-gradient(to right, #c4dcff, #6cb6ff, #8fc1ff);
             background-origin: border-box;
             background-clip: content-box, border-box;
         }
@@ -132,7 +132,7 @@
             content: '';
             position: absolute;
             inset: -10px;
-            background: radial-gradient(circle, rgba(216, 180, 254, 0.4) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(196,220,255, 0.4) 0%, transparent 70%);
             z-index: -1;
             filter: blur(15px);
             animation: pulse-glow 4s infinite alternate;
@@ -148,7 +148,7 @@
             background: transparent;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(111, 80, 146, 0.2);
+            background: rgba(23,114,246, 0.2);
             border-radius: 10px;
         }
     </style>
@@ -207,7 +207,7 @@
 <!-- Main Content Area -->
 <main class="flex-1 md:ml-72 flex flex-col h-full overflow-y-auto custom-scrollbar">
 <!-- TopAppBar (Predicted Component) -->
-<header class="sticky top-0 w-full z-40 bg-white/40 dark:bg-inverse-surface/40 backdrop-blur-xl border-b border-white/20 flex justify-between items-center px-10 py-4 shadow-[0_0_20px_rgba(216,180,254,0.1)]">
+<header class="sticky top-0 w-full z-40 bg-white/40 dark:bg-inverse-surface/40 backdrop-blur-xl border-b border-white/20 flex justify-between items-center px-10 py-4 shadow-[0_0_20px_rgba(196,220,255,0.1)]">
 <div class="flex items-center space-x-4">
 <h1 class="font-headline-md text-headline-md text-primary">My Profile</h1>
 </div>
@@ -268,7 +268,7 @@
 <!-- Visualization Mock -->
 <div class="w-48 h-48 relative flex items-center justify-center">
 <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-primary/30 via-tertiary/20 to-secondary/30 animate-[spin_10s_linear_infinite] blur-xl"></div>
-<div class="w-32 h-32 rounded-full glass-card flex items-center justify-center border-white/50 bg-gradient-to-tr from-primary/20 to-secondary/20 shadow-[0_0_30px_rgba(111,80,146,0.2)]">
+<div class="w-32 h-32 rounded-full glass-card flex items-center justify-center border-white/50 bg-gradient-to-tr from-primary/20 to-secondary/20 shadow-[0_0_30px_rgba(23,114,246,0.2)]">
 <span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">psychology</span>
 </div>
 </div>

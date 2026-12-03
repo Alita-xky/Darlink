@@ -11,52 +11,52 @@
           theme: {
             extend: {
               "colors": {
-                      "secondary-fixed-dim": "#7bd1fa",
-                      "on-secondary-fixed-variant": "#004d66",
-                      "background": "#f9f9ff",
-                      "on-tertiary-fixed": "#3a0329",
-                      "primary-fixed-dim": "#dbb8ff",
-                      "on-tertiary-fixed-variant": "#6f3157",
+                      "secondary-fixed-dim": "#8fc1ff",
+                      "on-secondary-fixed-variant": "#175199",
+                      "background": "#f6f6f6",
+                      "on-tertiary-fixed": "#0b2a5b",
+                      "primary-fixed-dim": "#a9cbff",
+                      "on-tertiary-fixed-variant": "#175199",
                       "surface-container-high": "#dee8ff",
-                      "tertiary-fixed": "#ffd8ea",
-                      "secondary": "#006686",
-                      "outline-variant": "#cdc3d0",
-                      "on-surface": "#111c2d",
+                      "tertiary-fixed": "#dcebff",
+                      "secondary": "#0084ff",
+                      "outline-variant": "#d3d8e0",
+                      "on-surface": "#121212",
                       "on-error": "#ffffff",
                       "inverse-on-surface": "#ecf1ff",
                       "surface-container": "#e7eeff",
                       "inverse-surface": "#263143",
-                      "surface-tint": "#6f5092",
+                      "surface-tint": "#1772f6",
                       "on-primary": "#ffffff",
                       "surface-variant": "#d8e3fb",
                       "on-secondary-fixed": "#001e2b",
-                      "on-primary-fixed-variant": "#573878",
-                      "on-primary-container": "#604283",
+                      "on-primary-fixed-variant": "#175199",
+                      "on-primary-container": "#175199",
                       "surface-container-highest": "#d8e3fb",
-                      "primary-container": "#d8b4fe",
-                      "tertiary": "#8a486f",
+                      "primary-container": "#c4dcff",
+                      "tertiary": "#056de8",
                       "error": "#ba1a1a",
-                      "on-secondary-container": "#005b78",
-                      "secondary-container": "#7ed4fd",
-                      "on-primary-fixed": "#29074a",
-                      "tertiary-container": "#fcaad6",
+                      "on-secondary-container": "#175199",
+                      "secondary-container": "#6cb6ff",
+                      "on-primary-fixed": "#0b2a5b",
+                      "tertiary-container": "#8fc1ff",
                       "surface-dim": "#cfdaf2",
-                      "primary": "#6f5092",
-                      "outline": "#7c7480",
-                      "primary-fixed": "#efdbff",
-                      "on-background": "#111c2d",
-                      "on-tertiary-container": "#793a60",
-                      "tertiary-fixed-dim": "#ffaeda",
-                      "on-surface-variant": "#4a454f",
-                      "inverse-primary": "#dbb8ff",
-                      "surface-bright": "#f9f9ff",
-                      "surface": "#f9f9ff",
+                      "primary": "#1772f6",
+                      "outline": "#8590a6",
+                      "primary-fixed": "#e5efff",
+                      "on-background": "#121212",
+                      "on-tertiary-container": "#175199",
+                      "tertiary-fixed-dim": "#b3d4ff",
+                      "on-surface-variant": "#444444",
+                      "inverse-primary": "#a9cbff",
+                      "surface-bright": "#f6f6f6",
+                      "surface": "#f6f6f6",
                       "on-tertiary": "#ffffff",
                       "on-error-container": "#93000a",
                       "surface-container-lowest": "#ffffff",
                       "on-secondary": "#ffffff",
                       "error-container": "#ffdad6",
-                      "secondary-fixed": "#c0e8ff",
+                      "secondary-fixed": "#dcebff",
                       "surface-container-low": "#f0f3ff"
               },
               "borderRadius": {
@@ -96,11 +96,11 @@
     </script>
 <style>
         body {
-            background-color: #f9f9ff;
+            background-color: #f6f6f6;
             background-image: 
-                radial-gradient(circle at 15% 50%, rgba(216, 180, 254, 0.4), transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(126, 212, 253, 0.4), transparent 50%),
-                radial-gradient(circle at 50% 80%, rgba(252, 170, 214, 0.3), transparent 50%);
+                radial-gradient(circle at 15% 50%, rgba(196,220,255, 0.4), transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(108,182,255, 0.4), transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(143,193,255, 0.3), transparent 50%);
             background-attachment: fixed;
             min-height: 100vh;
             overflow-x: hidden;
@@ -117,8 +117,8 @@
             background: rgba(255, 255, 255, 0.6);
             backdrop-filter: blur(40px);
             -webkit-backdrop-filter: blur(40px);
-            border: 1px solid rgba(216, 180, 254, 0.5);
-            box-shadow: 0 0 40px rgba(216, 180, 254, 0.1);
+            border: 1px solid rgba(196,220,255, 0.5);
+            box-shadow: 0 0 40px rgba(196,220,255, 0.1);
         }
 
         .iridescent-frosted {
@@ -136,7 +136,7 @@
             z-index: -1;
             margin: -2px;
             border-radius: inherit;
-            background: linear-gradient(135deg, #d8b4fe, #7ed4fd, #fcaad6);
+            background: linear-gradient(135deg, #c4dcff, #6cb6ff, #8fc1ff);
             mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             mask-composite: xor;
@@ -144,11 +144,11 @@
         }
 
         .glowing-sphere-3d {
-            background: radial-gradient(circle at 30% 30%, #ffffff, #dbb8ff 40%, #6f5092 100%);
+            background: radial-gradient(circle at 30% 30%, #ffffff, #a9cbff 40%, #1772f6 100%);
             box-shadow: 
                 inset -5px -5px 15px rgba(0,0,0,0.3),
-                0 0 30px rgba(219, 184, 255, 0.8),
-                0 0 60px rgba(126, 212, 253, 0.4);
+                0 0 30px rgba(196,220,255, 0.8),
+                0 0 60px rgba(108,182,255, 0.4);
             animation: floating-sphere 4s infinite ease-in-out;
         }
 
@@ -158,10 +158,10 @@
         }
 
         .liquid-progress {
-            background: linear-gradient(90deg, #d8b4fe, #7ed4fd, #fcaad6);
+            background: linear-gradient(90deg, #c4dcff, #6cb6ff, #8fc1ff);
             background-size: 200% 100%;
             animation: moveGradient 4s linear infinite;
-            box-shadow: inset 0 0 10px rgba(255,255,255,0.5), 0 0 15px rgba(216,180,254,0.5);
+            box-shadow: inset 0 0 10px rgba(255,255,255,0.5), 0 0 15px rgba(196,220,255,0.5);
         }
 
         @keyframes moveGradient {
@@ -197,7 +197,7 @@
 <body class="text-on-background font-body-md antialiased pb-24 md:pb-0">
 <svg aria-hidden="true" class="inline-defs-container" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
 <!-- TopNavBar -->
-<nav class="hidden md:flex sticky top-0 z-50 justify-between items-center px-8 py-3 w-full bg-white/40 dark:bg-white/10 backdrop-blur-3xl rounded-full mt-4 mx-auto max-w-[90%] md:max-w-7xl border border-white/20 shadow-[0_0_20px_rgba(219,184,255,0.3)]">
+<nav class="hidden md:flex sticky top-0 z-50 justify-between items-center px-8 py-3 w-full bg-white/40 dark:bg-white/10 backdrop-blur-3xl rounded-full mt-4 mx-auto max-w-[90%] md:max-w-7xl border border-white/20 shadow-[0_0_20px_rgba(196,220,255,0.3)]">
 <div class="font-display-lg text-headline-md font-bold bg-gradient-to-r from-primary via-tertiary to-secondary bg-clip-text text-transparent">Darlink</div>
 <div class="flex gap-8">
 <a class="text-on-surface-variant font-medium hover:text-primary transition-all" href="#"><span class="font-label-lg text-label-lg">Discover</span></a>
@@ -239,7 +239,7 @@
 <!-- Cloud Disk Background -->
 <div class="absolute inset-0 w-full h-full opacity-60 mix-blend-overlay bg-cover bg-center" style="background-image: url(&quot;/files/stitch/e0e0eb157542.jpg&quot;);"></div>
 <!-- Network SVG Lines -->
-<svg class="absolute inset-0 w-full h-full pointer-events-none z-1" xmlns="http://www.w3.org/2000/svg"><line class="network-line" opacity="0.4" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="32%" y1="50%" y2="28%"></line><line class="network-line" opacity="0.6" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="25%" y1="50%" y2="68%"></line><line class="network-line" opacity="0.5" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="78%" y1="50%" y2="72%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="55%" y1="50%" y2="15%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="15%" y1="50%" y2="50%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="45%" y1="50%" y2="85%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="88%" y1="50%" y2="40%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="82%" y1="50%" y2="20%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="40%" y1="50%" y2="60%"></line><line class="network-line" opacity="0.2" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="10%" y1="50%" y2="10%"></line><defs><linearGradient id="lineGrad1" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#d8b4fe"></stop><stop offset="50%" stop-color="#fcaad6"></stop><stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient><linearGradient id="lineGrad2" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#7ed4fd"></stop><stop offset="50%" stop-color="#d8b4fe"></stop><stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient></defs></svg>
+<svg class="absolute inset-0 w-full h-full pointer-events-none z-1" xmlns="http://www.w3.org/2000/svg"><line class="network-line" opacity="0.4" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="32%" y1="50%" y2="28%"></line><line class="network-line" opacity="0.6" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="25%" y1="50%" y2="68%"></line><line class="network-line" opacity="0.5" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="78%" y1="50%" y2="72%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="55%" y1="50%" y2="15%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="15%" y1="50%" y2="50%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="45%" y1="50%" y2="85%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="88%" y1="50%" y2="40%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="82%" y1="50%" y2="20%"></line><line class="network-line" opacity="0.3" stroke="url(#lineGrad1)" stroke-width="1.5" x1="50%" x2="40%" y1="50%" y2="60%"></line><line class="network-line" opacity="0.2" stroke="url(#lineGrad2)" stroke-width="1.5" x1="50%" x2="10%" y1="50%" y2="10%"></line><defs><linearGradient id="lineGrad1" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#c4dcff"></stop><stop offset="50%" stop-color="#8fc1ff"></stop><stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient><linearGradient id="lineGrad2" x1="0%" x2="100%" y1="0%" y2="100%"><stop offset="0%" stop-color="#6cb6ff"></stop><stop offset="50%" stop-color="#c4dcff"></stop><stop offset="100%" stop-color="#ffffff" stop-opacity="0"></stop></linearGradient></defs></svg>
 <!-- Live match nodes are injected by prototype-engine.js -->
 <!-- Central 'You' Node - 3D Glowing Sphere -->
 <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full glowing-sphere-3d flex items-center justify-center z-30 shadow-2xl">
@@ -257,7 +257,7 @@
 <aside class="md:col-span-4 flex flex-col gap-element-gap h-full">
 <!-- Selected Match Card -->
 <div class="iridescent-frosted rounded-xl p-8 flex flex-col items-center relative overflow-hidden shadow-xl">
-<div class="darlink-match-empty" style="width:100%;text-align:center;color:#4a454f;font-size:14px;padding:22px 8px;line-height:1.6">Loading live matches...</div>
+<div class="darlink-match-empty" style="width:100%;text-align:center;color:#444444;font-size:14px;padding:22px 8px;line-height:1.6">Loading live matches...</div>
 <!-- Resonance Meter -->
 <div class="w-full mb-8 z-10">
 <div class="flex justify-between items-end mb-3">

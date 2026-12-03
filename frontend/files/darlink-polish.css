@@ -1,21 +1,26 @@
 /*
- * Darlink polish layer: Apple-style refinements on top of the existing pages.
+ * Darlink polish layer: Zhihu-style theme on top of the existing pages
+ * (Zhihu blue #1772f6, #f6f6f6 canvas, white cards, #121212 / #444 / #8590a6 text).
  * Styles only (no layout logic). To revert, delete this file; flow-router.js
  * simply skips it when it is missing.
  */
 :root {
-  --dl-ink: #1d1d1f;
-  --dl-ink-2: #424245;
-  --dl-ink-3: #6e6e73;
-  --dl-hairline: rgba(0, 0, 0, 0.08);
-  --dl-fill: rgba(118, 118, 128, 0.12);
-  --dl-fill-2: rgba(118, 118, 128, 0.08);
-  --dl-accent: #5b3d8a;
-  --dl-accent-hover: #4d3277;
-  --dl-accent-tint: rgba(91, 61, 138, 0.1);
-  --dl-card: rgba(255, 255, 255, 0.9);
-  --dl-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
-  --dl-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.06), 0 14px 34px rgba(0, 0, 0, 0.08);
+  --dl-ink: #121212;
+  --dl-ink-2: #444444;
+  --dl-ink-3: #8590a6;
+  --dl-hairline: rgba(18, 18, 18, 0.08);
+  --dl-fill: rgba(133, 144, 166, 0.14);
+  --dl-fill-2: #f6f6f6;
+  --dl-accent: #1772f6;
+  --dl-accent-hover: #0e5fd8;
+  --dl-accent-tint: rgba(23, 114, 246, 0.08);
+  --dl-link: #175199;
+  --dl-hot: #f1403c;
+  --dl-canvas: #f6f6f6;
+  --dl-card: #ffffff;
+  --dl-radius: 8px;
+  --dl-shadow: 0 1px 3px rgba(18, 18, 18, 0.1);
+  --dl-shadow-hover: 0 2px 10px rgba(18, 18, 18, 0.12);
   --dl-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
@@ -38,7 +43,7 @@ body:not(#dl-polish) :is(h3, h4) { letter-spacing: -0.012em; font-weight: 650 !i
 body :is(button, .darlink-chip, .darlink-lang-btn, .darlink-standard-tabs a, .darlink-plaza-tags span) {
   font-weight: 600 !important;
 }
-::selection { background: rgba(91, 61, 138, 0.18); }
+::selection { background: rgba(23,114,246, 0.18); }
 
 /* ---------- top bar: translucent material + segmented tabs ---------- */
 .darlink-standard-topbar {
@@ -126,8 +131,8 @@ body :is(button, .darlink-chip, .darlink-lang-btn, .darlink-standard-tabs a, .da
   border: 0.5px solid rgba(0, 0, 0, 0.12) !important;
   box-shadow: none !important;
 }
-:is(.darlink-textarea, .darlink-auth-input):focus { border-color: rgba(91, 61, 138, 0.5) !important; box-shadow: 0 0 0 4px rgba(91, 61, 138, 0.12) !important; }
-:focus-visible { outline: 2px solid rgba(91, 61, 138, 0.55); outline-offset: 2px; }
+:is(.darlink-textarea, .darlink-auth-input):focus { border-color: rgba(23,114,246, 0.5) !important; box-shadow: 0 0 0 4px rgba(23,114,246, 0.12) !important; }
+:focus-visible { outline: 2px solid rgba(23,114,246, 0.55); outline-offset: 2px; }
 
 /* ---------- phone ---------- */
 @media (max-width: 640px) {
@@ -183,3 +188,74 @@ body:not(#dl-polish) .darlink-community-composer::before { opacity: 0 !important
 @media (max-width: 640px) {
   .darlink-module-back { width: 40px !important; height: 40px !important; border-radius: 12px !important; }
 }
+
+
+/* =================== Zhihu theme =================== */
+/* canvas: Zhihu grey page, no purple orbs or gradient washes */
+html, body:not(#dl-polish) { background: var(--dl-canvas) !important; background-image: none !important; }
+body:not(#dl-polish) :is(.darlink-orb, .darlink-ambient, [class*="darlink-bg-"]) { display: none !important; }
+body:not(#dl-polish) { color: var(--dl-ink); }
+
+/* header: white bar, blue wordmark, text tabs with a blue underline (like zhihu.com) */
+body:not(#dl-polish) .darlink-standard-topbar {
+  background: #fff !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-bottom: 0 !important;
+  box-shadow: 0 1px 3px rgba(18, 18, 18, 0.1) !important;
+}
+body:not(#dl-polish) .darlink-standard-topbar-inner { height: 64px !important; }
+body:not(#dl-polish) .darlink-standard-brand {
+  background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
+  color: var(--dl-accent) !important; -webkit-text-fill-color: var(--dl-accent) !important;
+  font-weight: 800 !important; letter-spacing: -0.01em !important;
+}
+body:not(#dl-polish) .darlink-standard-tabs { background: transparent !important; padding: 0 !important; gap: 4px !important; }
+body:not(#dl-polish) .darlink-standard-tabs a {
+  position: relative; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+  min-height: 64px !important; padding: 0 14px !important; font-size: 15px !important; color: var(--dl-ink-2) !important;
+}
+body:not(#dl-polish) .darlink-standard-tabs a:hover { background: transparent !important; color: var(--dl-ink) !important; }
+body:not(#dl-polish) .darlink-standard-tabs a.is-active { background: transparent !important; box-shadow: none !important; color: var(--dl-ink) !important; font-weight: 700 !important; }
+body:not(#dl-polish) .darlink-standard-tabs a.is-active::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 0; height: 3px; border-radius: 2px; background: var(--dl-accent);
+}
+body:not(#dl-polish) .darlink-lang-switch { background: var(--dl-fill-2) !important; border-radius: 4px !important; }
+body:not(#dl-polish) .darlink-lang-btn { border-radius: 3px !important; }
+
+/* cards: white, small radius, single soft shadow */
+body:not(#dl-polish) :is(.darlink-plaza-person, .darlink-home-twin-card, .darlink-ranking-row, .darlink-profile-card, .darlink-profile-hero-card,
+    .darlink-profile-campus-card, .darlink-path-profile-card, .darlink-profile-friends-card, .darlink-suggestion-card,
+    .darlink-friend-hub, .darlink-my-twin, .darlink-zhihu-hot, .darlink-community-composer) {
+  background: var(--dl-card) !important; border: 0 !important; border-radius: var(--dl-radius) !important; box-shadow: var(--dl-shadow) !important;
+}
+body:not(#dl-polish) .darlink-plaza-person { border-radius: var(--dl-radius) !important; }
+
+/* buttons: Zhihu blue, 4px corners; secondary = blue tint */
+body:not(#dl-polish) :is(.darlink-primary-btn, .darlink-plaza-person button, .darlink-plaza-chat-btn, .darlink-path-start-btn,
+    .darlink-community-composer-submit, button[class*="bg-gradient-to-"]) { border-radius: 4px !important; }
+body:not(#dl-polish) :is(.darlink-secondary-btn, .darlink-chip) {
+  background: var(--dl-accent-tint) !important; color: var(--dl-accent) !important; border-radius: 4px !important;
+}
+body:not(#dl-polish) :is(.darlink-plaza-filters button, .darlink-plaza-refresh) { border-radius: 4px !important; }
+body:not(#dl-polish) .darlink-plaza-filters button.is-active { background: var(--dl-accent-tint) !important; color: var(--dl-accent) !important; }
+body:not(#dl-polish) .darlink-plaza-tags span, body:not(#dl-polish) .darlink-home-tags span {
+  background: var(--dl-accent-tint) !important; color: var(--dl-accent) !important; border-radius: 3px !important;
+}
+
+/* links and focus */
+body:not(#dl-polish) a:not([class]) { color: var(--dl-link); }
+::selection { background: rgba(23, 114, 246, 0.18); }
+:focus-visible { outline: 2px solid rgba(23, 114, 246, 0.55); outline-offset: 2px; }
+body:not(#dl-polish) :is(.darlink-textarea, .darlink-auth-input):focus { border-color: var(--dl-accent) !important; box-shadow: 0 0 0 3px rgba(23, 114, 246, 0.12) !important; }
+@media (max-width: 640px) {
+  body:not(#dl-polish) .darlink-standard-topbar-inner { height: auto !important; }
+  body:not(#dl-polish) .darlink-standard-tabs a { min-height: 40px !important; padding: 0 8px !important; }
+  body:not(#dl-polish) .darlink-standard-tabs a.is-active::after { left: 30%; right: 30%; }
+}
+
+/* big home / profile containers: Zhihu cards are flat, white, small-radius */
+body:not(#dl-polish) :is(.dtp-card, .dtd, .darlink-home-plaza, .darlink-plaza-empty, .darlink-home-twin-card, .darlink-my-twin,
+    .darlink-profile-hero-card, .darlink-path-profile-card, .dtp-match, .dnb) {
+  border-radius: var(--dl-radius) !important;
+}
+body:not(#dl-polish) :is(.dtd, .darlink-home-plaza) { background: #fff !important; border: 0 !important; box-shadow: var(--dl-shadow) !important; }
