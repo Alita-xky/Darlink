@@ -37,6 +37,8 @@ app.add_middleware(
         "http://127.0.0.1:54113",
         "http://localhost:54114",
         "http://127.0.0.1:54114",
+        # hosted frontends that call this backend cross-origin (comma-separated, set in .env)
+        *[o.strip().rstrip("/") for o in os.getenv("DARLINK_CORS_ORIGINS", "https://darlink2026.github.io").split(",") if o.strip()],
     ],
     allow_origin_regex=r"^http://(localhost|127\.0\.0\.1):\d+$",
     allow_methods=["*"],

@@ -26,7 +26,7 @@ def _allowed_return(url: str) -> bool:
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         return False
     hosts = {"127.0.0.1", "localhost"}
-    hosts.update(h.strip() for h in os.getenv("DARLINK_ALLOWED_RETURN_HOSTS", "alitaxky.icu").split(",") if h.strip())
+    hosts.update(h.strip() for h in os.getenv("DARLINK_ALLOWED_RETURN_HOSTS", "alitaxky.icu,darlink2026.github.io").split(",") if h.strip())
     host = parsed.hostname
     return host in hosts or any(host.endswith("." + h) for h in hosts)
 
@@ -126,9 +126,8 @@ async def zhihu_profile(user_token: str = Query("")):
     data = zhihu_oauth.load_zhihu(user.id)
     if not data:
         return {"ok": True, "linked": False}
-    digest = data.get("digest") or {}
-    counts = digest.get("counts") or {}
-    rich = (counts.get("contents") or 0) + (counts.get("collections") or 0) >= 3
+    digest = zhihu_oauth.current_digest(user.id)
+    rich = zhihu_oauth.is_rich(digest)
     return {
         "ok": True,
         "linked": True,

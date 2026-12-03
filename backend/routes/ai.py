@@ -10,6 +10,9 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+import crud
+import zhihu_oauth
+
 
 router = APIRouter(prefix="/api/ai")
 logger = logging.getLogger(__name__)
@@ -46,6 +49,7 @@ class XiaodaAnalyzeRequest(BaseModel):
     intent: str
     questionnaire: Dict[str, Any] = {}
     persona: Dict[str, Any] = {}
+    user_token: str = ""  # when set and the user signed in with Zhihu, their Zhihu digest feeds the cards
 
 
 async def init_http_client() -> None:
@@ -324,6 +328,7 @@ def _analysis_prompt(req: XiaodaAnalyzeRequest) -> str:
         "zhHant": "所有卡片文字使用繁體中文。",
     }.get(req.lang, "所有卡片文字使用简体中文。")
     scoped_questionnaire = _questionnaire_for_intent(req.questionnaire, req.intent)
+    zhihu_md = zhihu_oauth.digest_markdown(_zhihu_digest(req)[0])
     return (
         f"{lang_rule}\n"
         "Based on the following onboarding data, generate exactly 3 persona profile cards for Darlink.\n"
@@ -334,6 +339,7 @@ def _analysis_prompt(req: XiaodaAnalyzeRequest) -> str:
         f"intent: {req.intent}\n"
         f"questionnaire: {json.dumps(scoped_questionnaire, ensure_ascii=False)}\n"
         f"persona: {json.dumps(req.persona, ensure_ascii=False)}"
+        + (f"\n\n{zhihu_md}\nUse these Zhihu interests as real evidence for the cards; do not invent anything beyond them." if zhihu_md else "")
     )
 
 
@@ -945,6 +951,22 @@ async def ai_chat_stream(req: XiaodaChatRequest):
     return StreamingResponse(generator, media_type="text/event-stream", headers=SSE_HEADERS)
 
 
+def _zhihu_digest(req: XiaodaAnalyzeRequest):
+    user = crud.get_user_by_token(req.user_token) if req.user_token else None
+    if not user:
+        return {}, {}
+    data = zhihu_oauth.load_zhihu(user.id)
+    return (zhihu_oauth.current_digest(user.id) if data else {}), (data.get("snapshot") or {})
+
+
+def _zhihu_fallback_cards(req: XiaodaAnalyzeRequest):
+    digest, snapshot = _zhihu_digest(req)
+    if not digest:
+        return None
+    cards = zhihu_oauth.rule_cards(digest, snapshot, (req.intent or "").strip().lower(), req.questionnaire or {})
+    return {"ok": True, "provider": "zhihu-rule", "cards": cards} if cards else None
+
+
 @router.post("/analyze")
 async def ai_analyze(req: XiaodaAnalyzeRequest):
     try:
@@ -969,6 +991,6 @@ async def ai_analyze(req: XiaodaAnalyzeRequest):
         return {"ok": True, "provider": provider, "cards": cards[:3]}
     except RuntimeError as exc:
         reason = str(exc)
-        return {"ok": False, "provider": "volcengine-ark", "reason": reason, "error": _localized_error(req.lang, reason)}
+        return _zhihu_fallback_cards(req) or {"ok": False, "provider": "volcengine-ark", "reason": reason, "error": _localized_error(req.lang, reason)}
     except Exception as exc:
-        return {"ok": False, "provider": "volcengine-ark", "reason": str(exc), "error": _localized_error(req.lang)}
+        return _zhihu_fallback_cards(req) or {"ok": False, "provider": "volcengine-ark", "reason": str(exc), "error": _localized_error(req.lang)}

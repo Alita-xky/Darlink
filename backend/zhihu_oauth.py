@@ -220,7 +220,7 @@ async def import_snapshot(oauth_token: str) -> dict:
 
 
 # ---------------- digest ----------------
-_FILLER = re.compile(r"如何|什么|为什么|怎么|怎样|看待|是否|哪些|有没有|可以|觉得|一个|我们|你们|他们|自己|这个|那个|现在|时候|大家|应该|问题|评价|体验|感受|公众号|全网|分享|关注|知乎|回答|作者|博主|主页|欢迎|合作|同名|私信|签约|很多|其实|还是|就是|因为|所以|但是|然后|不过|已经|真的|没有|不是|一下|一直|最近|今天|为什|一种|好看|有什|这样|哪个|有哪|样的|一家|打算|无人")
+_FILLER = re.compile(r"如何|什么|为什么|怎么|怎样|看待|是否|哪些|有没有|可以|觉得|一个|我们|你们|他们|自己|这个|那个|现在|时候|大家|应该|问题|评价|体验|感受|公众号|全网|分享|关注|知乎|回答|作者|博主|主页|欢迎|合作|同名|私信|签约|很多|其实|还是|就是|因为|所以|但是|然后|不过|已经|真的|没有|不是|一下|一直|最近|今天|为什|一种|好看|有什|这样|哪个|有哪|样的|一家|打算|无人|干货|攻略|经验|公司")
 
 
 def _keywords(texts: List[str], top: int = 6) -> List[str]:
@@ -336,6 +336,66 @@ def digest_markdown(digest: dict) -> str:
         parts.append("- 关注的人：" + "；".join(f"{f['name']}（{f['headline']}）" if f.get("headline") else f["name"] for f in digest["followed"][:5]))
     parts.append("说话时可以自然带出这些兴趣和观点，但不要逐条复述，也不要提“知乎数据”这几个字。")
     return "\n".join(parts)
+
+
+def current_digest(user_id: int) -> dict:
+    """The stored digest; a rule digest is rebuilt from the snapshot so topic fixes apply to old logins."""
+    data = load_zhihu(user_id)
+    digest = data.get("digest") or {}
+    if digest and digest.get("by") != "llm" and data.get("snapshot"):
+        digest = rule_digest(data.get("user") or {}, data["snapshot"])
+    return digest
+
+
+def is_rich(digest: dict) -> bool:
+    """Enough on Zhihu to draft the profile card without the questionnaire chats."""
+    c = digest.get("counts") or {}
+    written = sum(int(c.get(k) or 0) for k in ("answers", "articles", "pins", "questions"))
+    saved = int(c.get("collections") or 0)
+    return len(digest.get("topics") or []) >= 3 and (written >= 3 or saved >= 10)
+
+
+_INTENT_CARD = {
+    "study": ("学习搭子", "想找一起准备{t}的搭子", "希望找到能一起学、互相督促的人，从{t}聊起最自然。"),
+    "social": ("社交搭子", "想找能聊{t}的朋友", "比起尬聊，更想和对{t}也有兴趣的人边聊边玩。"),
+    "romance": ("恋爱对象", "希望遇到也在意{t}的人", "想慢慢认识一个聊得来的人，能从{t}一路聊到生活里的小事。"),
+}
+
+
+def _quoted(items: List[str]) -> str:
+    return "".join(f"「{x}」" for x in items)
+
+
+def rule_cards(digest: dict, snapshot: dict, intent: str, questionnaire: dict) -> List[dict]:
+    """Three profile cards from Zhihu alone, for when the model is unavailable."""
+    topics = [t for t in digest.get("topics") or [] if t]
+    if not topics:
+        return []
+    c = digest.get("counts") or {}
+    written = [h["title"] for h in digest.get("highlights") or [] if h.get("title")]
+    saved = list(dict.fromkeys(x["title"] for x in (snapshot or {}).get("collections") or [] if x.get("title")))
+    # the titles that best show the top topics
+    pool = written or saved
+    evidence = sorted(pool, key=lambda t: -sum(k in t for k in topics[:4]))[:2]
+    school = str(questionnaire.get("school") or "").strip()
+    words = str(questionnaire.get("selfWords") or digest.get("self_words") or "").strip()
+
+    if digest.get("summary"):
+        first_body = digest["summary"]
+    elif written:
+        first_body = f"在知乎写过 {c.get('answers', 0)} 个回答、{c.get('articles', 0)} 篇文章，常写{_quoted(topics[:3])}。"
+    else:
+        first_body = f"在知乎更多是看和收藏，收藏过 {c.get('collections') or len(saved)} 条内容，最常出现的是{_quoted(topics[:3])}。"
+    second_body = ("最近在看：" + "；".join(f"「{t[:30]}」" for t in evidence) + "。") if evidence else f"对「{topics[0]}」有自己的想法。"
+    if digest.get("voice"):
+        second_body += digest["voice"]
+    label, title_tpl, body_tpl = _INTENT_CARD.get(intent, _INTENT_CARD["social"])
+    third_body = body_tpl.format(t=_quoted(topics[:2])) + (f"在{school}。" if school else "") + (f"用三个词形容自己：{words}。" if words else "")
+    return [
+        {"label": "知乎上的我", "title": digest.get("headline") or f"常在知乎看{_quoted(topics[:2])}", "body": first_body, "tags": topics[:3]},
+        {"label": "最近关心", "title": f"也常看{_quoted(topics[2:4] or topics[:1])}", "body": second_body, "tags": topics[3:6] or topics[:2]},
+        {"label": label, "title": title_tpl.format(t=_quoted(topics[:2])), "body": third_body, "tags": [x for x in (school, label) if x]},
+    ]
 
 
 # ---------------- storage ----------------

@@ -237,7 +237,7 @@ async def onboarding_complete(req: OnboardingCompleteReq):
         req.twinTags,
     )
     # Zhihu login: the imported Zhihu portrait seeds the twin and the matching text.
-    zhihu_md = zhihu_oauth.digest_markdown((zhihu_oauth.load_zhihu(user.id) or {}).get("digest") or {})
+    zhihu_md = zhihu_oauth.digest_markdown(zhihu_oauth.current_digest(user.id))
     if zhihu_md:
         skill_md = f"{skill_md.rstrip()}\n\n{zhihu_md}\n"
         profile_text = f"{profile_text}\n{zhihu_md}"

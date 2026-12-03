@@ -25,6 +25,7 @@
     pathInlineEdit: "darlink-path-inline-edit",
     selfChatSession: "darlink-self-chat-session",
     zhihu: "darlink-zhihu-import",
+    zhihuRefine: "darlink-zhihu-refine",
   };
 
   const DARLINK_TEST_AUTH_CODE = "000000";
@@ -2958,7 +2959,9 @@
     const name = session.zhihu_name || "";
     setStatus(destination === "home"
       ? copy(`Welcome back${name ? `, ${name}` : ""}.`, `欢迎回来${name ? `，${name}` : ""}，正在进入首页。`, `歡迎回來${name ? `，${name}` : ""}，正在進入首頁。`)
-      : copy("Got your Zhihu profile. A few quick questions next.", "已读取你的知乎，接下来只需补几个问题。", "已讀取你的知乎，接下來只需補幾個問題。"), "success");
+      : prof?.rich
+        ? copy("Got your Zhihu. Three basics and your card is ready.", "已读取你的知乎，补三项基本信息就能生成名片。", "已讀取你的知乎，補三項基本資訊就能生成名片。")
+        : copy("Got your Zhihu profile. A few quick questions next.", "已读取你的知乎，接下来只需补几个问题。", "已讀取你的知乎，接下來只需補幾個問題。"), "success");
     window.setTimeout(() => api.navigate(destination === "home" ? api.page.home : api.page.onboard1, { replace: true }), 600);
   }
 
@@ -2977,7 +2980,7 @@
     ].filter(Boolean).join(" · ");
     const topics = (digest.topics || []).slice(0, 5).map((x) => `<em>${escapeHtml(x)}</em>`).join("");
     const body = data.rich
-      ? copy("Your nickname and three words are filled in from Zhihu. Edit anything; your twin will also carry these interests.", "昵称和「三个词」已按你的知乎预填，可以直接改；你的分身也会带上这些兴趣。", "暱稱和「三個詞」已按你的知乎預填，可以直接改；你的分身也會帶上這些興趣。")
+      ? copy("There is enough on your Zhihu to draft your profile card. Fill in the three basics below; if the card feels off, you can answer a few questions later to refine it.", "你的知乎内容够多，填好下面三项就能直接生成名片。觉得不够准，之后可以再回答几个问题完善。", "你的知乎內容夠多，填好下面三項就能直接生成名片。覺得不夠準，之後可以再回答幾個問題完善。")
       : copy("Your Zhihu has little public content, so please fill in the questions below.", "你的知乎公开内容不多，下面的问题还需要你自己填一下。", "你的知乎公開內容不多，下面的問題還需要你自己填一下。");
     return `
       <div class="darlink-zhihu-import">
@@ -3089,6 +3092,8 @@
     };
   }
 
+  const ZHIHU_FAST_FIELDS = ["nickname", "school", "goal"];
+
   function step1FormFields() {
     const cfgFields = onboardingCfg().step1Fields;
     if (Array.isArray(cfgFields) && cfgFields.length) {
@@ -3152,6 +3157,10 @@
     const authEmail = currentUserEmail();
     if (authEmail && !saved.email) saved.email = authEmail;
     if (!saved.school) saved.school = schoolFromEmail(authEmail);
+    // enough Zhihu content: ask only what Zhihu cannot tell us, then draft the card right away
+    const zhihuFast = Boolean(read(STORAGE.zhihu, null)?.rich);
+    let fullQuestions = false;
+    const fields = step1FormFields().map((field) => (zhihuFast && !ZHIHU_FAST_FIELDS.includes(field.id) ? { ...field, required: false, optional: true } : field));
     doc.body.className = "darlink-onboarding-body darlink-step1-form-body";
     doc.body.innerHTML = `
       ${onboardingBackdrop()}
@@ -3169,14 +3178,20 @@
             ${zhihuImportBanner()}
             <form id="darlinkStep1Form" class="darlink-step1-form" novalidate>
               <div class="darlink-step1-fields" id="darlinkStep1Fields">
-                ${step1FormFields().map((field) => renderStep1Field(field, saved[field.id] || "")).join("")}
+                ${zhihuFast
+                  ? `${fields.filter((f) => ZHIHU_FAST_FIELDS.includes(f.id)).map((field) => renderStep1Field(field, saved[field.id] || "")).join("")}
+                    <details class="darlink-zhihu-more"><summary>${copy("More about you (optional)", "更多信息（选填）", "更多資訊（選填）")}</summary>
+                      ${fields.filter((f) => !ZHIHU_FAST_FIELDS.includes(f.id)).map((field) => renderStep1Field(field, saved[field.id] || "")).join("")}
+                    </details>`
+                  : fields.map((field) => renderStep1Field(field, saved[field.id] || "")).join("")}
               </div>
               <div class="darlink-form-status" role="status"></div>
               <div class="darlink-chat-actions">
                 <div class="darlink-chat-action-left">
                   <button type="button" class="darlink-secondary-btn" data-action="previous">${icon("arrow_back")} ${t.previous}</button>
+                  ${zhihuFast ? `<button type="button" class="darlink-secondary-btn" data-action="full-questions">${copy("Answer the full questions", "我想一步步回答", "我想一步步回答")}</button>` : ""}
                 </div>
-                <button type="submit" class="darlink-primary-btn">${t.next1} ${icon("arrow_forward")}</button>
+                <button type="submit" class="darlink-primary-btn">${zhihuFast ? copy("Create my card", "直接生成我的名片", "直接生成我的名片") : t.next1} ${icon("arrow_forward")}</button>
               </div>
             </form>
           </section>
@@ -3213,24 +3228,30 @@
     form.addEventListener("change", saveStep1Draft);
     syncRomanceFields();
     doc.querySelector("[data-action='previous']")?.addEventListener("click", () => api.navigate(api.page.login, { immediate: true, fromBack: true }));
+    doc.querySelector("[data-action='full-questions']")?.addEventListener("click", () => {
+      fullQuestions = true;
+      form.requestSubmit();
+    });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const fields = {};
+      const askEverything = fullQuestions;
+      fullQuestions = false;
+      const answers = {};
       let missing = "";
-      step1FormFields().forEach((field) => {
+      fields.forEach((field) => {
         if (field.romanceOnly) {
           const goal = form.querySelector('input[name="goal"]:checked')?.value || "";
           if (!isRomanceGoal(goal)) return;
         }
         if (field.type === "choice") {
-          fields[field.id] = form.querySelector(`input[name="${field.id}"]:checked`)?.value || "";
+          answers[field.id] = form.querySelector(`input[name="${field.id}"]:checked`)?.value || "";
         } else if (field.type === "multi") {
-          fields[field.id] = Array.from(form.querySelectorAll(`input[name="${field.id}"]:checked`)).map((node) => node.value).join("、");
+          answers[field.id] = Array.from(form.querySelectorAll(`input[name="${field.id}"]:checked`)).map((node) => node.value).join("、");
         } else {
-          fields[field.id] = form.elements[field.id]?.value || "";
+          answers[field.id] = form.elements[field.id]?.value || "";
         }
-        const normalized = normalizeQuestionnaireAnswer(field.id, fields[field.id]);
-        fields[field.id] = normalized;
+        const normalized = normalizeQuestionnaireAnswer(field.id, answers[field.id]);
+        answers[field.id] = normalized;
         if (field.required && !normalized) missing = qText(field.id);
       });
       if (missing) {
@@ -3240,9 +3261,15 @@
       }
       status.textContent = copy("Saving...", "正在保存...", "正在保存...");
       status.dataset.tone = "info";
-      if (authEmail) fields.email = authEmail;
-      await saveProfileQuestionnaire(doc, fields);
-      write(STORAGE.chat1, { lang: lang(), complete: true, answers: fields, messages: [] });
+      if (authEmail) answers.email = authEmail;
+      await saveProfileQuestionnaire(doc, answers);
+      write(STORAGE.chat1, { lang: lang(), complete: true, answers, messages: [] });
+      if (zhihuFast && !askEverything) {
+        const intent = normalizePathKey(answers.goal);
+        write(STORAGE.intent, intent);
+        await generateProfile(doc, api, status, form.querySelector("button[type='submit']"), { fromZhihu: true });
+        return;
+      }
       status.textContent = copy("Saved. Continuing...", "已保存，正在进入下一步...", "已保存，正在進入下一步...");
       status.dataset.tone = "success";
       window.setTimeout(() => api.navigate(api.page.onboard2), 320);
@@ -3250,12 +3277,18 @@
   }
 
   function enhanceChatOnboarding(doc, api, phase) {
-    const profilePathSession = phase === 3 && isProfilePathStep3Session();
+    // "完善名片": a card drafted from Zhihu, now refined with the step 2 and 3 questions
+    const refinePath = phase === 3 ? normalizePathKey(read(STORAGE.zhihuRefine, "")) : "";
+    const profilePathSession = phase === 3 && (Boolean(refinePath) || isProfilePathStep3Session());
     if (phase === 3 && read(STORAGE.profile) && !profilePathSession) {
       api.navigate(api.page.home, { replace: true, immediate: true });
       return;
     }
-    if (profilePathSession) {
+    if (refinePath) {
+      const chat3 = read(STORAGE.chat3, null);
+      if (!chat3 || normalizePathKey(chat3.answers?.intent) !== refinePath) prepareProfilePathStep3State(refinePath);
+      else write(STORAGE.pathEditTarget, refinePath);
+    } else if (profilePathSession) {
       prepareProfilePathStep3State(profilePathSessionTarget());
     }
     injectStyle(doc, sharedCss() + onboardingCss());
@@ -3947,7 +3980,7 @@
     };
   }
 
-  async function generateProfile(doc, api, status, button) {
+  async function generateProfile(doc, api, status, button, opts = {}) {
     const t = tr();
     const intent = read(STORAGE.intent, "") || read(STORAGE.chat3, { answers: {} }).answers?.intent;
     if (!intent) {
@@ -3964,6 +3997,7 @@
       intent: normalizePathKey(intent),
       questionnaire: questionnaireForPathAnalyze(intent, chat3Answers),
       persona: read(STORAGE.persona, {}),
+      user_token: authUserToken() || "",
     };
     const res = await postJSON("/api/ai/analyze", payload);
     if (!res.ok || !Array.isArray(res.cards) || !res.cards.length) {
@@ -3971,7 +4005,7 @@
       button.disabled = false;
       return;
     }
-    const profilePayload = enrichProfilePayload(res.provider, res.cards);
+    const profilePayload = { ...enrichProfilePayload(res.provider, res.cards), fromZhihu: Boolean(opts.fromZhihu) };
     write(STORAGE.profile, profilePayload);
     savePathProfile(intent, profilePayload);
     persistUserProgress(currentUserEmail());
@@ -4005,8 +4039,9 @@
         return;
       }
     }
-    const fromProfilePath = profilePathSessionTarget();
+    const fromProfilePath = profilePathSessionTarget() || (opts.fromZhihu ? normalizePathKey(intent) : "");
     localStorage.removeItem(STORAGE.pathEditTarget);
+    localStorage.removeItem(STORAGE.zhihuRefine);
     const destination = fromProfilePath ? api.page.profile : api.page.home;
     finishProgress(
       "success",
@@ -8904,6 +8939,7 @@
         </div>
         <button type="button" class="darlink-path-edit-btn${editing ? " is-active" : ""}" data-darlink-path-edit="${key}" data-darlink-local-control="true">${editing ? copy("Done", "完成", "完成") : copy("Edit", "编辑", "編輯")}</button>
       </div>
+      ${data.fromZhihu && !editing ? `<div class="darlink-zhihu-refine"><span>${copy("Drafted from your Zhihu. Not quite you?", "这张名片根据你的知乎生成。觉得不够准？", "這張名片根據你的知乎生成。覺得不夠準？")}</span><button type="button" data-darlink-path-refine="${key}" data-darlink-local-control="true">${copy("Answer a few questions to refine it", "回答几个问题完善", "回答幾個問題完善")} →</button></div>` : ""}
       ${pathProfileCardsMarkup(cards, key, editing)}
     </article>`;
   }
@@ -8990,6 +9026,17 @@
     if (!doc.body || doc.body.dataset.darlinkPathActionsBound === "true") return;
     doc.body.dataset.darlinkPathActionsBound = "true";
     doc.addEventListener("click", (event) => {
+      const refine = event.target.closest("[data-darlink-path-refine]");
+      if (refine) {
+        event.preventDefault();
+        event.stopPropagation();
+        const path = normalizePathKey(refine.getAttribute("data-darlink-path-refine"));
+        if (!path) return;
+        write(STORAGE.zhihuRefine, path);
+        write(STORAGE.intent, path);
+        navigateFromFrame(doc, api, api?.page?.onboard2 || "onboarding_xiaoda_interactive_ai_guidance_step_2_progress_updated", { replace: false });
+        return;
+      }
       const button = event.target.closest("[data-darlink-path-start]");
       if (!button) return;
       event.preventDefault();
@@ -9335,6 +9382,7 @@
 
   function enhanceProfile(doc, api) {
     injectStyle(doc, communityFriendsCss() + profilePageCss());
+    appendStyle(doc, "zhihu-import", zhihuImportCss());
     removeMobileBottomNavigation(doc);
     doc.querySelector("aside")?.remove();
     const main = doc.querySelector("main");
@@ -10263,6 +10311,11 @@
       .darlink-zhihu-import-topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
       .darlink-zhihu-import-topics em{font-style:normal;padding:3px 10px;border-radius:999px;background:#fff;color:#175199;font-size:12px;font-weight:600}
       .darlink-zhihu-import p{margin:10px 0 0;color:#444;font-size:13px;line-height:1.6}
+      .darlink-zhihu-more{grid-column:1/-1;border-top:1px solid rgba(18,18,18,.08);padding-top:12px}
+      .darlink-zhihu-more>summary{cursor:pointer;color:#175199;font-size:14px;font-weight:600;margin-bottom:12px}
+      .darlink-zhihu-more[open]{display:grid;gap:inherit}
+      body .darlink-zhihu-refine{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 0 4px!important;padding:10px 14px!important;border-radius:8px!important;background:rgba(23,114,246,.07)!important;color:#444!important;font-size:13px!important}
+      body .darlink-zhihu-refine button{border:0!important;background:none!important;padding:0!important;color:#1772f6!important;font-weight:700!important;font-size:13px!important;cursor:pointer;box-shadow:none!important}
     `;
   }
 
