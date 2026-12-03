@@ -1882,7 +1882,7 @@
       name: item.name,
       initials: item.initials && item.initials !== "DT" ? item.initials : displayInitials(item.name || "", "DT"),
       subtitle: copy("AI twin · speaks in their voice", "AI 分身 · 用本人的口吻聊天", "AI 分身 · 用本人的口吻聊天"),
-      colors: item.colors || ["#1772f6", "#8fc1ff"],
+      colors: peerColors(item.id),
       opener: item.body || copy(
         "Hey! What have you been up to lately?",
         "嗨～最近在忙啥呀？",
@@ -1895,8 +1895,49 @@
         `向 ${item.name} 聊聊校园节奏和兴趣。`,
         `向 ${item.name} 聊聊校園節奏和興趣。`
       ),
-      avatar: profileAvatarSrc(item, item.name),
+      avatar: profileAvatarSrc({ ...item, initials: displayInitials(item.name || "", "TA"), colors: peerColors(item.id) }, item.name),
     };
+  }
+
+  // a steady colour per person, so initials avatars tell people apart
+  const PEER_COLORS = [["#1772f6", "#6cb6ff"], ["#f2994a", "#f8c77e"], ["#27ae60", "#7bd89b"], ["#9b51e0", "#c79cf2"], ["#eb5757", "#f5a3a3"], ["#2d9cdb", "#8fd3f7"], ["#d4a017", "#f0d36b"], ["#e05297", "#f3a6c9"]];
+
+  function peerColors(id) {
+    let h = 0;
+    for (const ch of String(id || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return PEER_COLORS[h % PEER_COLORS.length];
+  }
+
+  function utcStamp(iso) {
+    if (!iso) return null;
+    const text = String(iso);
+    const t = Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(text) ? text : `${text}Z`);
+    return Number.isNaN(t) ? null : t;
+  }
+
+  function chatTimeLabel(stamp) {
+    const d = new Date(stamp);
+    const now = new Date();
+    const hm = d.toLocaleTimeString(lang() === "en" ? "en-US" : "zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+    if (d.toDateString() === now.toDateString()) return hm;
+    const y = new Date(now); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === y.toDateString()) return `${copy("Yesterday", "昨天", "昨天")} ${hm}`;
+    return lang() === "en" ? `${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })} ${hm}` : `${d.getMonth() + 1}月${d.getDate()}日 ${hm}`;
+  }
+
+  function chatRowsCss() {
+    return `
+      #chat-messages .darlink-context-message{align-items:flex-start !important}
+      #chat-messages .darlink-context-message.is-cont{margin-top:-10px}
+      #chat-messages .dcm-av{position:relative;flex:none;width:36px;height:36px}
+      #chat-messages .dcm-av img{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 1px rgba(18,18,18,.06)}
+      #chat-messages .dcm-av i{position:absolute;right:-4px;bottom:-3px;font-style:normal;font-size:9px;font-weight:800;line-height:1;color:#fff;background:#1772f6;border:2px solid #fff;border-radius:999px;padding:2px 4px}
+      #chat-messages .is-cont .dcm-av{visibility:hidden;height:0}
+      #chat-messages .darlink-context-message.owner .glass-bubble-ai{box-shadow:0 0 0 1.5px rgba(23,114,246,.35) !important}
+      #chat-messages .dcm-time{margin:14px auto 6px;text-align:center;font-size:12px;color:#8590a6}
+      #chat-messages .dcm-owner-note{margin:4px auto 8px;text-align:center;font-size:12px;color:#1772f6;font-weight:600}
+      .dcm-twin-pill{display:inline-block;vertical-align:3px;margin-left:6px;font-size:11px;font-weight:700;color:#1772f6;background:rgba(23,114,246,.1);border-radius:999px;padding:2px 8px}
+    `;
   }
 
   function plazaTwinModalMarkup(card, api) {
@@ -9756,6 +9797,7 @@
     }
 
     doc.querySelectorAll("img[alt*='Elena']").forEach((image) => {
+      image.classList.add("darlink-peer-avatar");
       image.src = profile.avatar;
       image.alt = `${profile.name} Avatar`;
     });
@@ -9770,8 +9812,12 @@
         const realName = card.twinName || card.name || card.nickname;
         if (realName) profile.name = realName;
         const where = [card.school, card.majorDirection].filter(Boolean).join(" · ");
-        profile.subtitle = where ? `${escapeHtml(where)} · ${copy("AI twin", "AI 分身", "AI 分身")}` : profile.subtitle;
-        if (title) title.innerHTML = `${escapeHtml(profile.name)} ${title.querySelector(".material-symbols-outlined")?.outerHTML || ""}`;
+        profile.subtitle = where ? escapeHtml(where) : profile.subtitle;
+        const photo = isAvatarImageSrc(card.avatar) && !String(card.avatar).startsWith("data:image/svg") ? card.avatar : "";
+        profile.avatar = photo || avatarDataUri(displayInitials(profile.name, "TA"), peerColors(profile.id));
+        profile.ownerAvatar = profile.avatar;
+        refreshPeerAvatars();
+        if (title) title.innerHTML = `${escapeHtml(profile.name)} <span class="dcm-twin-pill">${copy("AI twin", "AI 分身", "AI 分身")}</span>`;
         if (subtitle) subtitle.innerHTML = `<span class="material-symbols-outlined text-sm" data-icon="bolt">bolt</span>${profile.subtitle}`;
         const box = doc.querySelector("input[placeholder]");
         if (box) box.placeholder = copy(`Message ${profile.name}...`, `给 ${profile.name} 发消息...`, `給 ${profile.name} 發消息...`);
@@ -9926,38 +9972,48 @@
         }))
         .filter((item) => item.content);
     };
-    const appendMessage = (role, text, thinking = false) => {
-      if (role === "owner") {
-        appendStyle(doc, "owner-tag", `.darlink-owner-tag{display:inline-block;margin:0 0 4px;padding:2px 8px;border-radius:999px;background:#1d1d1f;color:#fff;font-size:11px;font-weight:700}
-          .darlink-twin-note{margin:6px auto 10px;max-width:90%;text-align:center;font-size:12px;line-height:1.5;color:#6e6e73}`);
-        const node = appendMessage("assistant", text);
-        node?.classList.add("owner");
-        node?.querySelector(".glass-bubble-ai")?.insertAdjacentHTML("afterbegin", `<span class="darlink-owner-tag">${escapeHtml(copy(`${profile.name} in person`, `${profile.name} 本人`, `${profile.name} 本人`))}</span>`);
-        return node;
-      }
+    // Avatars sit at the top of a bubble and show once per run of messages from the same
+    // side; a gap of 5+ minutes starts a new run under a small time line.
+    let lastRun = { side: "", at: 0 };
+    const peerAvatarHtml = (owner = false) => `<span class="dcm-av${owner ? " is-owner" : ""}"><img alt="${escapeHtml(profile.name)}" src="${escapeHtml(owner ? (profile.ownerAvatar || profile.avatar) : profile.avatar)}" data-dcm-peer="${owner ? "owner" : "twin"}">${owner ? "" : `<i>AI</i>`}</span>`;
+    const selfAvatarHtml = () => `<span class="dcm-av is-self"><img alt="" src="${escapeHtml(currentUserAvatarSrc() || avatarDataUri(currentUserInitials(), ["#1772f6", "#6cb6ff"]))}"></span>`;
+    const appendMessage = (role, text, thinking = false, at = null) => {
       if (!chatMessages) return null;
+      appendStyle(doc, "chat-rows", chatRowsCss());
+      const side = role === "user" ? "user" : role === "owner" ? "owner" : "ai";
+      const when = at ? new Date(at) : new Date();
+      const stamp = Number.isNaN(when.getTime()) ? Date.now() : when.getTime();
+      const gap = !lastRun.at || stamp - lastRun.at > 5 * 60 * 1000;
+      if (gap) chatMessages.insertAdjacentHTML("beforeend", `<div class="dcm-time">${escapeHtml(chatTimeLabel(stamp))}</div>`);
+      if (side === "owner" && (gap || lastRun.side !== "owner")) {
+        chatMessages.insertAdjacentHTML("beforeend", `<div class="darlink-twin-note dcm-owner-note">${escapeHtml(copy(`${profile.name} is here in person`, `${profile.name} 本人来了`, `${profile.name} 本人來了`))}</div>`);
+      }
+      const cont = !gap && lastRun.side === side;
+      lastRun = { side, at: stamp };
       const textHtml = thinking
         ? `${escapeHtml(text)}<span></span><span></span><span></span>`
         : escapeHtml(text);
-      const share = role === "user" && !thinking ? parseZhihuShare(text) : null;
-      if (share && chatMessages) {
-        chatMessages.insertAdjacentHTML("beforeend", `<div class="flex items-end gap-3 max-w-[80%] ml-auto justify-end darlink-context-message user">
-            <div class="glass-bubble-user dzs-bubble rounded-2xl rounded-br-sm shadow-md">${zhihuShareBubbleHtml(share, text)}</div>
-          </div>`);
-        scrollMessages();
-        return chatMessages.lastElementChild;
-      }
-      const html = role === "user"
-        ? `<div class="flex items-end gap-3 max-w-[80%] ml-auto justify-end darlink-context-message user">
-            <div class="glass-bubble-user rounded-2xl rounded-br-sm p-4 font-body-md text-body-md shadow-md"><p>${textHtml}</p></div>
+      const share = side === "user" && !thinking ? parseZhihuShare(text) : null;
+      const html = side === "user"
+        ? `<div class="flex items-start gap-3 max-w-[80%] ml-auto justify-end darlink-context-message user${cont ? " is-cont" : ""}">
+            ${share
+              ? `<div class="glass-bubble-user dzs-bubble rounded-2xl shadow-md">${zhihuShareBubbleHtml(share, text)}</div>`
+              : `<div class="glass-bubble-user rounded-2xl p-4 font-body-md text-body-md shadow-md"><p>${textHtml}</p></div>`}
+            ${selfAvatarHtml()}
           </div>`
-        : `<div class="flex items-end gap-3 max-w-[80%] darlink-context-message ai${thinking ? " thinking" : ""}">
-            <div class="w-8 h-8 rounded-full overflow-hidden shrink-0 shadow-sm border border-white/40"><img alt="${escapeHtml(profile.name)} Avatar Small" class="w-full h-full object-cover" src="${escapeHtml(profile.avatar)}"></div>
-            <div class="glass-bubble-ai rounded-2xl rounded-bl-sm p-4 text-on-surface font-body-md text-body-md"><p>${textHtml}</p></div>
+        : `<div class="flex items-start gap-3 max-w-[80%] darlink-context-message ai${side === "owner" ? " owner" : ""}${thinking ? " thinking" : ""}${cont ? " is-cont" : ""}">
+            ${peerAvatarHtml(side === "owner")}
+            <div class="glass-bubble-ai rounded-2xl p-4 text-on-surface font-body-md text-body-md"><p>${textHtml}</p></div>
           </div>`;
       chatMessages.insertAdjacentHTML("beforeend", html);
       scrollMessages();
       return chatMessages.lastElementChild;
+    };
+    const refreshPeerAvatars = () => {
+      doc.querySelectorAll("img[data-dcm-peer]").forEach((img) => {
+        img.src = img.dataset.dcmPeer === "owner" ? (profile.ownerAvatar || profile.avatar) : profile.avatar;
+      });
+      doc.querySelectorAll("img.darlink-peer-avatar").forEach((img) => { img.src = profile.avatar; });
     };
     const submitMessage = async (override = "") => {
       if (sending) return;
@@ -10024,7 +10080,6 @@
       input?.focus();
     };
 
-    const historySavedHint = () => copy("Chat history saved", "聊天记录已保存", "聊天記錄已保存");
     const finishContextualBootstrap = () => {
       doc.body.classList.remove("darlink-context-chat-booting");
       doc.body.classList.add("darlink-contextual-chat-ready");
@@ -10119,9 +10174,6 @@
         } else if (cached?.session_id) {
           sessionId = cached.session_id;
         }
-        if (sessionId && subtitle) {
-          subtitle.innerHTML = `<span class="material-symbols-outlined text-sm" data-icon="bolt">bolt</span>${profile.subtitle} · ${historySavedHint()}`;
-        }
         if (!sessionId) {
           renderSeedConversation();
           return;
@@ -10138,7 +10190,7 @@
             if (key === lastKey) return;
             lastKey = key;
             const role = item.role === "user" ? "user" : item.role === "owner" ? "owner" : "assistant";
-            appendMessage(role, content);
+            appendMessage(role, content, false, utcStamp(item.created_at));
           });
           const lastItem = historyRes.messages[historyRes.messages.length - 1];
           if (profile.type === "user_twin" && lastItem && lastItem.role === "user") {
@@ -10151,7 +10203,7 @@
               const fresh = (again.messages || []).filter((m) => m.id && !seenMessageIds.has(m.id) && m.role !== "user");
               if (fresh.length) {
                 waiting?.remove();
-                fresh.forEach((m) => { seenMessageIds.add(m.id); appendMessage(m.role === "owner" ? "owner" : "assistant", normalize(m.content || "")); });
+                fresh.forEach((m) => { seenMessageIds.add(m.id); appendMessage(m.role === "owner" ? "owner" : "assistant", normalize(m.content || ""), false, utcStamp(m.created_at)); });
               } else if (tries < 8) {
                 (doc.defaultView || window).setTimeout(waitReply, 4000);
               } else {
@@ -10179,7 +10231,7 @@
         res.messages.forEach((item) => {
           if (!item.id || seenMessageIds.has(item.id)) return;
           seenMessageIds.add(item.id);
-          if (item.role === "owner" && item.content) appendMessage("owner", normalize(item.content));
+          if (item.role === "owner" && item.content) appendMessage("owner", normalize(item.content), false, utcStamp(item.created_at));
         });
       }, 15000);
     }
