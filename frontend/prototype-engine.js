@@ -1903,9 +1903,12 @@
   // a steady colour per person, so initials avatars tell people apart
   const PEER_COLORS = [["#1772f6", "#6cb6ff"], ["#f2994a", "#f8c77e"], ["#27ae60", "#7bd89b"], ["#9b51e0", "#c79cf2"], ["#eb5757", "#f5a3a3"], ["#2d9cdb", "#8fd3f7"], ["#d4a017", "#f0d36b"], ["#e05297", "#f3a6c9"]];
 
+  const SELF_COLORS = ["#1772f6", "#6cb6ff"];
+
   function peerColors(id) {
+    const key = String(id || "").match(/^user-\d+/)?.[0] || String(id || "");
     let h = 0;
-    for (const ch of String(id || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    for (const ch of key) h = (h * 31 + ch.codePointAt(0)) >>> 0;
     return PEER_COLORS[h % PEER_COLORS.length];
   }
 
@@ -4505,7 +4508,7 @@
     const avatar = String(item.avatar || "").trim();
     const avatarHtml = isAvatarImageSrc(avatar)
       ? `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(item.name || "Avatar")}">`
-      : escapeHtml(String(item.name || "同").slice(0, 1));
+      : escapeHtml(displayInitials(item.name || "", "TA"));
     const tp = item.tongpin && item.tongpin.shared >= 3 ? item.tongpin : null;
     const shared = item.shared_tags || [];
     const badge = item.explore ? `<span class="dpc-tp ex">${copy("Random encounter", "随机遇见", "隨機遇見")}</span>`
@@ -4514,7 +4517,7 @@
       : tp ? copy(`Same answer on ${tp.agree} of ${tp.shared} questions`, `${tp.shared} 道题里 ${tp.agree} 道答案一样`, `${tp.shared} 道題裡 ${tp.agree} 道答案一樣`) : "";
     const on = (t) => shared.some((x) => String(t).includes(x) || x.includes(String(t)));
     return `<article class="darlink-home-twin-card dpc ${isUserTwin ? "is-user-twin" : ""}" data-category="${item.category}" data-darlink-plaza-card="true" ${actionAttrs}>
-      <div class="dpc-top"><div class="darlink-home-avatar dpc-av" style="--from:${item.colors[0]};--to:${item.colors[1]}">${avatarHtml}</div>${badge}</div>
+      <div class="dpc-top"><div class="darlink-home-avatar dpc-av" style="--from:${peerColors(item.id)[0]};--to:${peerColors(item.id)[1]}">${avatarHtml}</div>${badge}</div>
       <h3 class="dpc-name">${escapeHtml(item.name || "")}</h3>
       <p class="dpc-role">${escapeHtml(item.title || "")}</p>
       ${item.body && isUserTwin ? `<p class="dpc-bio">${escapeHtml(item.body)}</p>` : ""}
@@ -4887,7 +4890,7 @@
             </div>
           </section>
           <aside class="darlink-my-twin">
-            <div class="darlink-my-twin-orb">${icon("auto_awesome")}</div>
+            <div class="darlink-my-twin-orb is-avatar"><img alt="" src="${escapeHtml(currentUserAvatarSrc() || avatarDataUri(currentUserInitials(), SELF_COLORS))}"></div>
             <span>${copy("Digital human alias", "分身代号", "分身代號")}</span>
             <h2>${escapeHtml(twinName)}</h2>
             <div class="darlink-my-profile-tags">${sidebar.tagsMarkup}</div>
@@ -7736,7 +7739,8 @@
       .darlink-home-twin-card.dpc>*{flex-shrink:0}
       .darlink-home-twin-card.dpc:hover{transform:translateY(-2px);box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 16px 36px rgba(31,42,68,.1)!important}
       .dpc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
-      .darlink-home-twin-card.dpc .dpc-av{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:50%!important;font-size:19px!important;box-shadow:none!important}
+      .darlink-home-twin-card.dpc .dpc-av{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:50%!important;font-size:16px!important;letter-spacing:0!important;white-space:nowrap;box-shadow:none!important}
+      .darlink-my-twin-orb.is-avatar{background:none;overflow:hidden;padding:0}.darlink-my-twin-orb.is-avatar img{width:100%;height:100%;object-fit:cover;display:block}
       .dpc-tp{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:rgba(23,114,246,.1);color:#1772f6;font-size:12px;font-weight:700;white-space:nowrap}
       .dpc-tp.hi{background:#1772f6;color:#fff}
       .darlink-home-twin-card.dpc h3.dpc-name{margin:0!important;font-size:17px!important;font-weight:700;letter-spacing:-.01em;color:#1d1d1f}
@@ -7750,7 +7754,7 @@
       .darlink-home-twin-card.dpc .dpc-btn{align-self:flex-start;width:auto!important;min-height:34px!important;height:34px;padding:0 15px!important;border-radius:999px!important;background:#1d1d1f!important;color:#fff!important;font-size:13px!important;font-weight:650!important;box-shadow:none!important;border:0!important;gap:6px}
       .darlink-home-twin-card.dpc .dpc-btn svg{width:15px;height:15px}
       @media(max-width:700px){.darlink-home-twin-card.dpc{padding:13px!important;border-radius:18px!important}
-        .darlink-home-twin-card.dpc .dpc-av{width:44px!important;height:44px!important;flex-basis:44px!important;font-size:17px!important}
+        .darlink-home-twin-card.dpc .dpc-av{width:44px!important;height:44px!important;flex-basis:44px!important;font-size:14px!important}
         .dpc-tp{font-size:11px;padding:3px 7px}.darlink-home-twin-card.dpc h3.dpc-name{font-size:15px!important}.dpc-bio{font-size:12px}
         .dpc-tags{max-height:48px}.dpc-tags span{font-size:11px;padding:2px 7px}.darlink-home-twin-card.dpc .dpc-btn{height:32px;min-height:32px!important;font-size:12px!important}}
       /* community: search, buddy nudge */
@@ -10099,7 +10103,7 @@
     // side; a gap of 5+ minutes starts a new run under a small time line.
     let lastRun = { side: "", at: 0 };
     const peerAvatarHtml = (owner = false) => `<span class="dcm-av${owner ? " is-owner" : ""}"><img alt="${escapeHtml(profile.name)}" src="${escapeHtml(owner ? (profile.ownerAvatar || profile.avatar) : profile.avatar)}" data-dcm-peer="${owner ? "owner" : "twin"}">${owner ? "" : `<i>AI</i>`}</span>`;
-    const selfAvatarHtml = () => `<span class="dcm-av is-self"><img alt="" src="${escapeHtml(currentUserAvatarSrc() || avatarDataUri(currentUserInitials(), ["#1772f6", "#6cb6ff"]))}"></span>`;
+    const selfAvatarHtml = () => `<span class="dcm-av is-self"><img alt="" src="${escapeHtml(currentUserAvatarSrc() || avatarDataUri(currentUserInitials(), SELF_COLORS))}"></span>`;
     const appendMessage = (role, text, thinking = false, at = null) => {
       if (!chatMessages) return null;
       appendStyle(doc, "chat-rows", chatRowsCss());
@@ -11003,7 +11007,7 @@
       .darlink-standard-avatar img{width:100%;height:100%;object-fit:cover;display:block}
       .darlink-standard-avatar.is-icon{display:grid;place-items:center}
       .darlink-standard-avatar.is-icon .darlink-material-svg{width:22px;height:22px}
-      .darlink-standard-avatar.is-initials{display:grid;place-items:center;font-size:13px;font-weight:950;letter-spacing:0}
+      .darlink-standard-avatar.is-initials{display:grid;place-items:center;font-size:13px;font-weight:900;letter-spacing:0;background:linear-gradient(135deg,#1772f6,#6cb6ff)!important;color:#fff;border-color:transparent!important}
       @media(min-width:768px){
         body.darlink-page-polished>nav:first-of-type:not(.darlink-unpolished-nav){display:flex;align-items:center}
       }
