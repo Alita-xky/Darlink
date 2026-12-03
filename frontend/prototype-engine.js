@@ -8986,13 +8986,93 @@
     });
   }
 
+  const PATH_CARD_LABELS = [
+    () => copy("In one line", "一句话认识 TA", "一句話認識 TA"),
+    () => copy("With people", "和人相处", "和人相處"),
+    () => copy("Looking for", "想找的人", "想找的人"),
+  ];
+  const OPENER_RE = /[，。；;\s]*(?:开口可以问|可以这样开口|开场可以聊|开场可以问|可以问问\s*TA|可以问\s*TA|可以从这里聊起)[：:]\s*(.+)$/;
+
+  function pathCardLabel(card, index) {
+    const label = normalize(card?.label);
+    return label && !/^(画像卡|畫像卡|signal)\s*\d/i.test(label) ? label : (PATH_CARD_LABELS[index] || PATH_CARD_LABELS[0])();
+  }
+
+  function stripQuotes(text) {
+    return normalize(text).replace(/^[「“"']+|[」”"']+$/g, "").trim();
+  }
+
+  function pathCardOpener(card) {
+    if (normalize(card?.opener)) return stripQuotes(card.opener);
+    const m = String(card?.body || "").match(OPENER_RE);
+    return m ? stripQuotes(m[1]) : "";
+  }
+
+  function pathCardBody(card) {
+    const body = normalize(String(card?.body || "").replace(OPENER_RE, normalize(card?.opener) ? "$&" : "")).replace(/[，；;：:]$/, "");
+    return body && !/[。！？.!?」…]$/.test(body) ? `${body}。` : body;
+  }
+
+  function pathCardTags(cards) {
+    const seen = new Set();
+    const out = [];
+    [cards[0], cards[2], cards[1]].forEach((card) => (card?.tags || []).forEach((tag) => {
+      const t = normalize(tag).replace(/^#/, "");
+      if (t && !seen.has(t)) { seen.add(t); out.push(t); }
+    }));
+    return out.slice(0, 6);
+  }
+
+  function pathOneCardMarkup(cards, key, data) {
+    const [lead, ...rest] = cards;
+    const opener = pathCardOpener(cards[2] || {});
+    const side = rest.map((card, i) => `<section>
+        <small>${escapeHtml(pathCardLabel(card, i + 1))}</small>
+        <h5>${escapeHtml(card.title || "")}</h5>
+        <p>${escapeHtml(pathCardBody(card))}</p>
+      </section>`).join("");
+    const tags = pathCardTags(cards);
+    return `<div class="dpx">
+      ${lead ? `<div class="dpx-lead"><h4>${escapeHtml(lead.title || "")}</h4><p>${escapeHtml(pathCardBody(lead))}</p></div>` : ""}
+      ${side ? `<div class="dpx-two">${side}</div>` : ""}
+      ${opener ? `<div class="dpx-opener"><div><small>${copy("Say hi like this", "可以这样开口", "可以這樣開口")}</small><p>「${escapeHtml(opener)}」</p></div><button type="button" data-dpx-copy="${escapeHtml(opener)}" data-darlink-local-control="true">${copy("Copy", "复制", "複製")}</button></div>` : ""}
+      ${tags.length ? `<div class="dpx-tags">${tags.map((t) => `<em>${escapeHtml(t)}</em>`).join("")}</div>` : ""}
+      ${data.fromZhihu ? `<div class="dpx-foot"><span><i>知</i>${copy("Drafted from your Zhihu", "根据你的知乎生成", "根據你的知乎生成")}</span><button type="button" data-darlink-path-refine="${key}" data-darlink-local-control="true">${copy("Not quite you? Answer a few questions →", "不够准？回答几个问题完善 →", "不夠準？回答幾個問題完善 →")}</button></div>` : ""}
+    </div>`;
+  }
+
+  function pathOneCardCss() {
+    return `
+      body .dpx{margin-top:16px}
+      body .dpx-lead h4{font-size:22px;line-height:1.4;font-weight:700;color:#121212;margin:0}
+      body .dpx-lead p{margin:10px 0 0;font-size:15px;line-height:1.75;color:#2b2f36}
+      body .dpx-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+      body .dpx-two section{background:#f6f7f9;border-radius:10px;padding:14px 16px}
+      body .dpx-two small{display:block;font-size:12px;color:#8590a6;letter-spacing:.04em}
+      body .dpx-two h5{margin:6px 0 0;font-size:15px;line-height:1.45;font-weight:600;color:#121212}
+      body .dpx-two p{margin:6px 0 0;font-size:13.5px;line-height:1.7;color:#535861}
+      body .dpx-opener{display:flex;align-items:center;gap:12px;margin-top:14px;border-left:3px solid #1772f6;background:rgba(23,114,246,.07);border-radius:0 10px 10px 0;padding:12px 14px}
+      body .dpx-opener div{flex:1;min-width:0}
+      body .dpx-opener small{font-size:12px;color:#1772f6;font-weight:600}
+      body .dpx-opener p{margin:4px 0 0;font-size:14.5px;line-height:1.6;color:#121212}
+      body .dpx-opener button{flex:none;border:0;background:#fff;color:#1772f6;font-size:13px;border-radius:999px;padding:6px 12px;cursor:pointer;box-shadow:none}
+      body .dpx-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+      body .dpx-tags em{font-style:normal;font-size:13px;color:#1772f6;background:rgba(23,114,246,.08);border-radius:999px;padding:4px 11px}
+      body .dpx-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid rgba(18,18,18,.08);font-size:13px;color:#8590a6}
+      body .dpx-foot span{display:inline-flex;align-items:center;gap:6px}
+      body .dpx-foot i{font-style:normal;font-weight:800;color:#fff;background:#1772f6;border-radius:4px;font-size:11px;padding:1px 4px}
+      body .dpx-foot button{border:0;background:none;padding:0;color:#1772f6;font-size:13px;font-weight:600;cursor:pointer;box-shadow:none}
+      @media(max-width:640px){body .dpx-two{grid-template-columns:1fr}body .dpx-lead h4{font-size:19px}}
+    `;
+  }
+
   function pathProfileCardsMarkup(cards = [], pathKey = "", editing = false) {
     if (!cards.length) return "";
     return `<div class="darlink-profile-page-rail">${cards.map((card, index) => {
       if (editing && pathKey) {
         const tagsText = (card.tags || []).slice(0, 4).join("、");
         return `<article class="darlink-profile-card darlink-profile-page-card is-path-editable">
-          <span>${copy(`Signal ${index + 1}`, `画像卡 ${index + 1}`, `畫像卡 ${index + 1}`)}</span>
+          <span>${escapeHtml(pathCardLabel(card, index))}</span>
           ${pathProfileEditableFieldMarkup(pathKey, index, "title", card.title || copy("Profile signal", "画像信号", "畫像信號"), { displayTag: "h4", className: "darlink-path-signal-title" })}
           ${pathProfileEditableFieldMarkup(pathKey, index, "body", card.body || "", { displayTag: "p", className: "darlink-path-signal-body", multiline: true })}
           ${pathProfileEditableFieldMarkup(pathKey, index, "tags", tagsText, { displayTag: "div", className: "darlink-path-signal-tags" })}
@@ -9040,8 +9120,7 @@
         </div>
         <button type="button" class="darlink-path-edit-btn${editing ? " is-active" : ""}" data-darlink-path-edit="${key}" data-darlink-local-control="true">${editing ? copy("Done", "完成", "完成") : copy("Edit", "编辑", "編輯")}</button>
       </div>
-      ${data.fromZhihu && !editing ? `<div class="darlink-zhihu-refine"><span>${copy("Drafted from your Zhihu. Not quite you?", "这张名片根据你的知乎生成。觉得不够准？", "這張名片根據你的知乎生成。覺得不夠準？")}</span><button type="button" data-darlink-path-refine="${key}" data-darlink-local-control="true">${copy("Answer a few questions to refine it", "回答几个问题完善", "回答幾個問題完善")} →</button></div>` : ""}
-      ${pathProfileCardsMarkup(cards, key, editing)}
+      ${editing ? pathProfileCardsMarkup(cards, key, editing) : pathOneCardMarkup(cards, key, data)}
     </article>`;
   }
 
@@ -9127,6 +9206,16 @@
     if (!doc.body || doc.body.dataset.darlinkPathActionsBound === "true") return;
     doc.body.dataset.darlinkPathActionsBound = "true";
     doc.addEventListener("click", (event) => {
+      const copyBtn = event.target.closest("[data-dpx-copy]");
+      if (copyBtn) {
+        event.preventDefault();
+        const text = copyBtn.getAttribute("data-dpx-copy") || "";
+        (navigator.clipboard?.writeText(text) || Promise.reject()).catch(() => {}).finally(() => {
+          copyBtn.textContent = copy("Copied", "已复制", "已複製");
+          window.setTimeout(() => { copyBtn.textContent = copy("Copy", "复制", "複製"); }, 1500);
+        });
+        return;
+      }
       const refine = event.target.closest("[data-darlink-path-refine]");
       if (refine) {
         event.preventDefault();
@@ -9485,7 +9574,7 @@
 
   function enhanceProfile(doc, api) {
     injectStyle(doc, communityFriendsCss() + profilePageCss());
-    appendStyle(doc, "zhihu-import", zhihuImportCss());
+    appendStyle(doc, "zhihu-import", zhihuImportCss() + pathOneCardCss());
     removeMobileBottomNavigation(doc);
     doc.querySelector("aside")?.remove();
     const main = doc.querySelector("main");
