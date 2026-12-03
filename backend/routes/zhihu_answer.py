@@ -18,6 +18,8 @@ from pydantic import BaseModel, Field
 
 import crud
 import stances
+import zhihu_oauth
+import zhihu_reco
 from routes import zhihu as zhihu_routes
 
 router = APIRouter()
@@ -75,6 +77,13 @@ async def answer_targets(user_token: str = Query(""), session_id: str = Query(""
     session, msgs = _chat(session_id, user_token)
     partner = _partner_id(session) if session else 0
     targets = _stance_targets(user.id, "你") + (_stance_targets(partner, "TA") if partner else [])
+    # questions on Zhihu about what the two of them actually talked about
+    secret = os.getenv("ZHIHU_ACCESS_SECRET", "").strip()
+    for kw in zhihu_oauth._keywords([m["text"] for m in msgs], 2):
+        for it in (await zhihu_reco.search(kw, secret))[:6]:
+            url = question_url(it.get("url") or "")
+            if url and not any(t["url"] == url for t in targets):
+                targets.append({"title": it.get("title"), "url": url, "why": f"知乎上在聊「{kw}」"})
     chat_grams = _grams(" ".join(m["text"] for m in msgs))
     hot = (await zhihu_routes.zhihu_hot()).get("items") or []
     scored = []
@@ -83,10 +92,9 @@ async def answer_targets(user_token: str = Query(""), session_id: str = Query(""
         if not url:
             continue
         overlap = len(chat_grams & _grams(item.get("title", "") + item.get("summary", "")))
-        scored.append((overlap, item.get("rank") or 99, {"title": item.get("title"), "url": url,
-                                                          "why": "和你们聊的有关" if overlap >= 3 else "知乎热榜"}))
+        scored.append((overlap, item.get("rank") or 99, {"title": item.get("title"), "url": url, "why": "知乎热榜"}))
     scored.sort(key=lambda x: (-x[0], x[1]))
-    targets += [t for _, _, t in scored[:6]]
+    targets += [t for _, _, t in scored[:3]]
     seen, unique = set(), []
     for t in targets:
         if t["url"] not in seen:

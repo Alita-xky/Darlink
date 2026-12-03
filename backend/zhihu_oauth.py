@@ -118,16 +118,22 @@ def _first(d: dict, *keys, default=""):
 
 
 def normalize_user(raw: dict) -> dict:
-    print(f"zhihu user info fields: {sorted(raw.keys())}")
-    uid = str(_first(raw, "uid", "id", "user_id", "url_token", "urlToken", "hash_id"))
+    # /user returns: uid, hash_id, fullname, headline, description, avatar_path, url, gender, email, phone…
+    # We keep only public profile fields; never email or phone.
+    uid = str(_first(raw, "uid", "id", "user_id", "hash_id", "url_token"))
+    url = str(_first(raw, "url"))
+    token = str(_first(raw, "url_token", "urlToken"))
+    if not token:
+        match = re.search(r"/people/([^/?#]+)", url)
+        token = match.group(1) if match else ""
     return {
         "uid": uid,
-        "name": str(_first(raw, "fullname", "name", "nickname", "Fullname", default="知乎用户")),
-        "headline": str(_first(raw, "headline", "Headline", "description")),
-        "avatar": str(_first(raw, "avatar_url", "avatar", "AvatarUrl")),
-        "url_token": str(_first(raw, "url_token", "urlToken", "UrlToken")),
-        "gender": _first(raw, "gender", "Gender", default=None),
-        "email": str(_first(raw, "email")),
+        "name": str(_first(raw, "fullname", "name", "nickname", default="知乎用户")),
+        "headline": str(_first(raw, "headline", "description")),
+        "avatar": str(_first(raw, "avatar_path", "avatar_url", "avatar")),
+        "url_token": token,
+        "url": url if url.startswith("https://") else (f"https://www.zhihu.com/people/{token}" if token else ""),
+        "gender": _first(raw, "gender", default=None),
     }
 
 
@@ -139,14 +145,17 @@ async def _open_api(client: httpx.AsyncClient, path: str, oauth_token: str, para
     if oauth_token:
         headers["X-OAuth-Token"] = oauth_token
     data = None
-    for attempt in range(3):
+    for attempt in range(4):
         try:
             res = await client.get(f"{API}/{path}", params=params, headers=headers)
             data = res.json()
+            if isinstance(data, dict) and data.get("Code") == 30001:  # per-second limit: wait and retry
+                await asyncio.sleep(1.2 * (attempt + 1))
+                continue
             break
         except Exception as exc:  # one missing source must not break login
             print(f"⚠ zhihu {path} (try {attempt + 1}): {type(exc).__name__}: {exc}")
-            await asyncio.sleep(0.6 * (attempt + 1))
+            await asyncio.sleep(0.8 * (attempt + 1))
     if not isinstance(data, dict):
         return {}
     if data.get("Code") != 0:
@@ -164,9 +173,14 @@ async def import_snapshot(oauth_token: str) -> dict:
     # one at a time: parallel calls got their connections dropped (EndOfStream) in testing
     async with httpx.AsyncClient(timeout=10.0) as client:
         contents = await _open_api(client, "user/contents", oauth_token, {"ContentType": "all", "Limit": 50})
-        liked = await _open_api(client, "user/contents", oauth_token, {"ContentType": "all", "Limit": 20, "SortField": "like_count"})
+        await asyncio.sleep(1.1)  # the platform allows about one call per second
         followees = await _open_api(client, "user/followees", oauth_token, {"Limit": 50})
+        await asyncio.sleep(1.1)
         saves = await _open_api(client, "user/collections", oauth_token, {"Limit": 30})
+        liked = {}
+        if ((contents.get("Paging") or {}).get("Totals") or 0) > 50:  # top-liked only adds something for big accounts
+            await asyncio.sleep(1.1)
+            liked = await _open_api(client, "user/contents", oauth_token, {"ContentType": "all", "Limit": 20, "SortField": "like_count"})
     seen = set()
     items = []
     for raw in (contents.get("Items") or []) + (liked.get("Items") or []):
@@ -206,13 +220,13 @@ async def import_snapshot(oauth_token: str) -> dict:
 
 
 # ---------------- digest ----------------
-_FILLER = re.compile(r"如何|什么|为什么|怎么|怎样|看待|是否|哪些|有没有|可以|觉得|一个|我们|你们|他们|自己|这个|那个|现在|时候|大家|应该|问题|评价|体验|感受|公众号|全网|分享|关注|知乎|回答|作者|博主|主页|欢迎|合作|同名|私信|签约")
+_FILLER = re.compile(r"如何|什么|为什么|怎么|怎样|看待|是否|哪些|有没有|可以|觉得|一个|我们|你们|他们|自己|这个|那个|现在|时候|大家|应该|问题|评价|体验|感受|公众号|全网|分享|关注|知乎|回答|作者|博主|主页|欢迎|合作|同名|私信|签约|很多|其实|还是|就是|因为|所以|但是|然后|不过|已经|真的|没有|不是|一下|一直|最近|今天|为什|一种|好看|有什|这样|哪个|有哪|样的|一家|打算|无人")
 
 
 def _keywords(texts: List[str], top: int = 6) -> List[str]:
     """Topics without a segmenter: 2-4 character pieces that show up in at least two items."""
     df: Counter = Counter()
-    for text in texts:
+    for text in dict.fromkeys(t for t in texts if t):  # the same title saved twice counts once
         grams = set()
         for run in re.findall(r"[\u4e00-\u9fff]+", text or ""):
             for n in (4, 3, 2):
@@ -225,8 +239,8 @@ def _keywords(texts: List[str], top: int = 6) -> List[str]:
     ranked = sorted((g for g, c in df.items() if c >= 2), key=lambda g: (-df[g] * min(len(g), 4), -len(g)))
     picked: List[str] = []
     for g in ranked:
-        if any(g in p or p in g for p in picked):
-            continue
+        if any(g in p or p in g or any(g[i:i + 2] in p for i in range(len(g) - 1)) for p in picked):
+            continue  # skip pieces that overlap a picked topic (转让定价 / 事转让定)
         picked.append(g)
         if len(picked) >= top:
             break
