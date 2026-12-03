@@ -1,3 +1,6 @@
+import asyncio
+import logging
+import os
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
@@ -219,7 +222,7 @@ async def onboarding_complete(req: OnboardingCompleteReq):
         return {"ok": False, "reason": "auth_required"}
 
     onboarding = build_onboarding_payload(req)
-    skill_md = await user_skill_builder.build_onboarding_skill(
+    skill_args = dict(
         intent=req.intent,
         questionnaire=req.questionnaire,
         persona=_normalize_persona(req.persona),
@@ -228,6 +231,14 @@ async def onboarding_complete(req: OnboardingCompleteReq):
         twin_tags=req.twinTags,
         lang=req.lang,
     )
+    skill_in_background = os.getenv("AI_USER_SKILL_SYNC", "0") != "1"
+    if skill_in_background:
+        # The full skill takes ~35s of model time; publish with the instant one and swap later.
+        skill_md = user_skill_builder.quick_onboarding_skill(
+            req.intent, req.questionnaire, skill_args["persona"], req.cards, req.twinName
+        )
+    else:
+        skill_md = await user_skill_builder.build_onboarding_skill(**skill_args)
     profile_text = user_skill_builder.build_profile_text(
         req.intent,
         req.questionnaire,
@@ -296,6 +307,8 @@ async def onboarding_complete(req: OnboardingCompleteReq):
         path_onboarding=path_onboarding or None,
     )
     invalidate_user_twin_cache(user.id)
+    if skill_in_background:
+        _spawn(_write_full_skill(user.id, skill_args, zhihu_md, published_at))
 
     return {
         "ok": True,
@@ -304,6 +317,27 @@ async def onboarding_complete(req: OnboardingCompleteReq):
         "category": category,
         "published_paths": sorted(plaza_listings.keys()),
     }
+
+
+_background_tasks: set = set()
+logger = logging.getLogger(__name__)
+
+
+def _spawn(coro) -> None:
+    task = asyncio.create_task(coro)
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
+
+
+async def _write_full_skill(user_id: int, skill_args: dict, zhihu_md: str, generation: str) -> None:
+    try:
+        skill_md = await user_skill_builder.build_onboarding_skill(**skill_args)
+        if zhihu_md:
+            skill_md = f"{skill_md.rstrip()}\n\n{zhihu_md}\n"
+        if crud.set_onboarding_skill(user_id, skill_md, generation):
+            invalidate_user_twin_cache(user_id)
+    except Exception as exc:
+        logger.warning("background_skill_failed user=%s: %s", user_id, exc)
 
 
 @router.post("/avatar")

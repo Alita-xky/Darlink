@@ -452,6 +452,7 @@ def upsert_onboarding_profile(
         merged_meta = dict(existing_meta)
         merged_meta["onboarding"] = onboarding
         merged_meta["onboarding_skill"] = skill_md
+        merged_meta["onboarding_skill_gen"] = (plaza_listing or {}).get("published_at", "")
         merged_meta["plaza_listing"] = plaza_listing
         if plaza_listings is not None:
             merged_paths = dict(resolve_plaza_listings(existing_meta))
@@ -476,6 +477,24 @@ def upsert_onboarding_profile(
         db.commit()
         db.refresh(prof)
         return prof
+    finally:
+        db.close()
+
+
+def set_onboarding_skill(user_id: int, skill_md: str, generation: str) -> bool:
+    """Swap in the full twin skill written in the background, unless a newer onboarding replaced it."""
+    db = SessionLocal()
+    try:
+        prof = db.query(UserProfile).filter_by(user_id=user_id).first()
+        if not prof:
+            return False
+        meta = dict(prof.meta or {})
+        if meta.get("onboarding_skill_gen", "") != generation:
+            return False
+        meta["onboarding_skill"] = skill_md
+        prof.meta = meta
+        db.commit()
+        return True
     finally:
         db.close()
 

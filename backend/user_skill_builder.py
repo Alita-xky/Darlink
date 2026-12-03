@@ -152,6 +152,17 @@ async def build_onboarding_skill(
         return _fallback_skill(intent, questionnaire, persona, cards, twin_name)
 
 
+def quick_onboarding_skill(
+    intent: str,
+    questionnaire: dict,
+    persona: dict,
+    cards: list,
+    twin_name: str = "",
+) -> str:
+    """Instant, model-free skill so the card page never waits on the long LLM write-up."""
+    return _fallback_skill(intent, public_questionnaire(questionnaire), persona, cards, twin_name)
+
+
 def build_profile_text(
     intent: str,
     questionnaire: dict,
