@@ -141,14 +141,16 @@ async def _refresh() -> dict:
 
 
 @router.get("/api/community/zhihu-hot")
-async def zhihu_hot():
+async def zhihu_hot(fresh: int = 0):
+    # The refresh button asks for fresh=1: refetch unless the list is under a minute old.
+    max_age = 60 if fresh else _cache_seconds()
     now = time.time()
     cached = _cache["payload"]
-    if cached and now - _cache["at"] < _cache_seconds():
+    if cached and now - _cache["at"] < max_age:
         return cached
     async with _lock:
         cached = _cache["payload"]
-        if cached and time.time() - _cache["at"] < _cache_seconds():
+        if cached and time.time() - _cache["at"] < max_age:
             return cached
         try:
             fresh = await _refresh()
@@ -179,8 +181,8 @@ def _user_from_token(token: str):
 
 
 @router.get("/api/community/zhihu-feed")
-async def zhihu_feed(user_token: str = "", tab: str = "foryou"):
-    hot = await zhihu_hot()
+async def zhihu_feed(user_token: str = "", tab: str = "foryou", fresh: int = 0):
+    hot = await zhihu_hot(1 if fresh else 0)
     hot_items = (hot.get("items") or []) if hot.get("ok") else []
     zhihu_reco.ensure_classified(hot_items)
 

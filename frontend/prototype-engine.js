@@ -6340,10 +6340,10 @@
       }
     };
 
-    const load = async () => {
+    const load = async (fresh = false) => {
       window.clearTimeout(retryTimer);
       refresh.classList.add("is-spinning");
-      const query = `tab=${tab}${token ? `&user_token=${encodeURIComponent(token)}` : ""}`;
+      const query = `tab=${tab}${token ? `&user_token=${encodeURIComponent(token)}` : ""}${fresh === true ? "&fresh=1" : ""}`;
       const res = await getJSON(`/api/community/zhihu-feed?${query}`);
       refresh.classList.remove("is-spinning");
       setSub(res);
@@ -6397,7 +6397,7 @@
       expanded = true;
       render();
     });
-    refresh.addEventListener("click", load);
+    refresh.addEventListener("click", () => load(true));
     load();
   }
 
@@ -7104,9 +7104,10 @@
         </li>`;
       }).join("");
     };
-    const load = async () => {
+    const load = async (fresh = false) => {
       const params = new URLSearchParams({ tab: "hot" });
       if (token) params.set("user_token", token);
+      if (fresh === true) params.set("fresh", "1");
       const res = await getJSON(`/api/community/zhihu-feed?${params}`);
       if (!res || !res.ok) { list.innerHTML = `<li class="dlz-state">${copy("Zhihu is unavailable right now.", "知乎热榜暂时打不开，稍后再试。", "知乎熱榜暫時打不開，稍後再試。")}</li>`; return; }
       loaded = true;
@@ -7125,7 +7126,7 @@
       render();
     });
     root.addEventListener("click", (e) => {
-      if (e.target.closest('[data-act="refresh"]')) { load(); return; }
+      if (e.target.closest('[data-act="refresh"]')) { load(true); return; }
       const twinBtn = e.target.closest('[data-act="twin"]');
       if (twinBtn) {
         const it = items[Number(twinBtn.closest("[data-i]").dataset.i)];
