@@ -11,6 +11,7 @@
   --dl-hairline: rgba(18, 18, 18, 0.08);
   --dl-fill: rgba(133, 144, 166, 0.14);
   --dl-fill-2: #f6f6f6;
+  --dl-brand-gradient: linear-gradient(135deg, #6f5092, #8a486f, #006686);
   --dl-accent: #1772f6;
   --dl-accent-hover: #0e5fd8;
   --dl-accent-tint: rgba(23, 114, 246, 0.08);
@@ -204,11 +205,15 @@ body:not(#dl-polish) .darlink-standard-topbar {
   box-shadow: 0 1px 3px rgba(18, 18, 18, 0.1) !important;
 }
 body:not(#dl-polish) .darlink-standard-topbar-inner { height: 64px !important; }
-body:not(#dl-polish) .darlink-standard-brand {
-  background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
-  color: var(--dl-accent) !important; -webkit-text-fill-color: var(--dl-accent) !important;
-  font-weight: 800 !important; letter-spacing: -0.01em !important;
+/* the Darlink wordmark keeps its own colours (purple → plum → teal), whatever the theme */
+body:not(#dl-polish) .darlink-standard-brand,
+body:not(#dl-polish) .bg-clip-text.text-transparent,
+body:not(#dl-polish) .darlink-brand-text {
+  background-image: var(--dl-brand-gradient) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  color: transparent !important; -webkit-text-fill-color: transparent !important;
 }
+body:not(#dl-polish) .darlink-standard-brand { font-weight: 800 !important; letter-spacing: -0.01em !important; }
 body:not(#dl-polish) .darlink-standard-tabs { background: transparent !important; padding: 0 !important; gap: 4px !important; }
 body:not(#dl-polish) .darlink-standard-tabs a {
   position: relative; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;

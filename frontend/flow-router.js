@@ -455,7 +455,7 @@
 
   // Apple-style polish layer (frontend/files/darlink-polish.css). Re-appended after the page
   // enhancers have injected their own <style> tags so it stays last in the cascade.
-  const POLISH_CSS_HREF = "/files/darlink-polish.css?v=20261203-zhihu-4";
+  const POLISH_CSS_HREF = "/files/darlink-polish.css?v=20261203-zhihu-5";
   function ensurePolishCss(doc) {
     try {
       if (!doc || !doc.head) return;
