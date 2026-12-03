@@ -1250,6 +1250,11 @@
     return `<button type="button" class="darlink-profile-field-pen" data-darlink-profile-field-edit="${field}" data-darlink-local-control="true" aria-label="${editLabel}">${materialIconSvg("edit")}</button>`;
   }
 
+  function profileFieldPlaceholder(field) {
+    const label = profileFieldLabel(field);
+    return copy(`Add ${label.toLowerCase()}`, `${label}：未填写`, `${label}：未填寫`);
+  }
+
   function profileEditableFieldMarkup(field, value, options = {}) {
     const { variant = "inline", className = "" } = options;
     const safe = escapeHtml(value || "");
@@ -1262,9 +1267,11 @@
       campus: "darlink-profile-field--campus",
     }[variant] || "";
     const heroSpacing = variant === "hero" ? " mb-2" : "";
-    return `<div class="darlink-profile-field ${variantClass}" data-darlink-profile-field-wrap="${field}">
-      <${displayTag} class="darlink-profile-field-value ${className}${heroSpacing}">${safe}</${displayTag}>
-      <input type="text" class="darlink-profile-field-input ${className}" data-darlink-profile-field="${field}" data-darlink-local-control="true" aria-label="${label}" value="${safe}" />
+    const empty = !String(value || "").trim();
+    const shown = empty ? escapeHtml(profileFieldPlaceholder(field)) : safe;
+    return `<div class="darlink-profile-field ${variantClass}${empty ? " is-empty" : ""}" data-darlink-profile-field-wrap="${field}">
+      <${displayTag} class="darlink-profile-field-value ${className}${heroSpacing}">${shown}</${displayTag}>
+      <input type="text" class="darlink-profile-field-input ${className}" data-darlink-profile-field="${field}" data-darlink-local-control="true" aria-label="${label}" placeholder="${escapeHtml(label)}" value="${safe}" />
       ${profileEditPenButton(field)}
     </div>`;
   }
@@ -1316,12 +1323,13 @@
     if (save) {
       if (field === "email") return;
       const normalized = normalizeQuestionnaireAnswer(field, input.value);
-      display.textContent = normalized;
+      display.textContent = normalized || profileFieldPlaceholder(field);
+      wrap.classList.toggle("is-empty", !normalized);
       input.value = normalized;
       await saveProfileQuestionnaire(doc, { [field]: normalized });
       return;
     }
-    input.value = display.textContent.trim();
+    input.value = wrap.classList.contains("is-empty") ? "" : display.textContent.trim();
   }
 
   function startProfileFieldEdit(doc, wrap) {
@@ -1329,7 +1337,7 @@
     const input = wrap.querySelector("[data-darlink-profile-field]");
     const display = wrap.querySelector(".darlink-profile-field-value");
     if (!input || !display) return;
-    input.value = display.textContent.trim();
+    input.value = wrap.classList.contains("is-empty") ? "" : display.textContent.trim();
     wrap.classList.add("is-editing");
     input.focus();
     input.select();
@@ -2947,6 +2955,11 @@
     const prof = await getJSON(`/api/user/zhihu-profile?user_token=${encodeURIComponent(session.token)}`);
     if (prof?.ok && prof.linked) {
       write(STORAGE.zhihu, { digest: prof.digest || {}, rich: Boolean(prof.rich) });
+      const zhihuAvatar = zhihuAvatarSrc(prof.digest?.avatar);
+      if (zhihuAvatar && !userUploadedAvatarSrc()) {
+        write(STORAGE.avatarDraft, { name: "zhihu", src: zhihuAvatar, fromZhihu: true, updatedAt: Date.now() });
+        syncAvatarToServer(zhihuAvatar);
+      }
       if (destination !== "home") {
         const questionnaire = { ...(read(STORAGE.questionnaire, {}) || {}) };
         Object.entries(prof.prefill || {}).forEach(([key, value]) => {
@@ -8751,9 +8764,9 @@
     return {
       displayName: nickname || twinDisplayName(active?.twinName) || nicknameFromQuestionnaire(),
       nickname,
-      school: school || copy("Campus", "校园", "校園"),
-      major: major || copy("Undeclared", "未填写", "未填寫"),
-      grade: grade || copy("Class of 2026", "2026 届", "2026 屆"),
+      school,
+      major,
+      grade,
       email,
       tags: (twinTags.length ? twinTags : tags).slice(0, 4),
       cards,
@@ -9325,6 +9338,8 @@
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field:hover .darlink-profile-field-pen,body.darlink-page-profile-full-campus-identity-final .darlink-profile-field.is-editing .darlink-profile-field-pen{opacity:1}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field-pen:hover{color:#175199;background:rgba(23,114,246,.08)}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--tag .darlink-profile-field-pen{margin-left:2px}
+      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field.is-empty:not(.is-editing) .darlink-profile-field-value{color:#8590a6 !important;font-weight:500}
+      body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--tag.is-empty:not(.is-editing) .darlink-profile-field-value{border:1px dashed rgba(133,144,166,.55);background:transparent !important;box-shadow:none !important}
       body.darlink-page-profile-full-campus-identity-final .darlink-profile-field--tag.is-editing{background:rgba(255,255,255,.5);border-radius:999px;padding-right:8px}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profiles-stack{padding:24px!important;border-radius:28px!important;grid-column:1/-1}
       body.darlink-page-profile-full-campus-identity-final .darlink-path-profile-list{display:flex;flex-direction:column;gap:16px}
@@ -10740,6 +10755,13 @@
         }
       });
     });
+  }
+
+  function zhihuAvatarSrc(url) {
+    // Zhihu hands out the 100px "_l" size; "_xll" is the 480px one.
+    const src = String(url || "").trim().replace(/^http:\/\//, "https://");
+    if (!/^https:\/\/[a-z0-9-]+\.zhimg\.com\//i.test(src)) return "";
+    return src.replace(/_(l|xl|m|s|is)\.(jpe?g|png|webp)(\?.*)?$/i, "_xll.$2");
   }
 
   function userUploadedAvatarSrc() {

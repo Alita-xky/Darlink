@@ -123,7 +123,7 @@ def _merge_existing_avatar(public_card: dict, user_id: int) -> dict:
                 if avatar:
                     existing_public["avatar"] = avatar
                     break
-    avatar = existing_public.get("avatar") or existing_public.get("avatar_url")
+    avatar = existing_public.get("avatar") or existing_public.get("avatar_url") or zhihu_oauth.avatar_url(user_id)
     if avatar and "avatar" not in public_card:
         public_card["avatar"] = avatar
     return public_card

@@ -247,6 +247,16 @@ def _keywords(texts: List[str], top: int = 6) -> List[str]:
     return picked
 
 
+def avatar_url(user_id: int) -> str:
+    """The linked Zhihu account's avatar at 480px, or "" (zhimg hands out the 100px "_l" size)."""
+    data = load_zhihu(user_id) or {}
+    url = str(((data.get("user") or {}).get("avatar")) or ((data.get("digest") or {}).get("avatar")) or "").strip()
+    url = re.sub(r"^http://", "https://", url)
+    if not re.match(r"^https://[a-z0-9-]+\.zhimg\.com/", url, re.I):
+        return ""
+    return re.sub(r"_(l|xl|m|s|is)\.(jpe?g|png|webp)(\?.*)?$", r"_xll.\2", url, flags=re.I)
+
+
 def rule_digest(user: dict, snap: dict) -> dict:
     contents = snap.get("contents") or []
     titles = [c["title"] for c in contents if c.get("title")]

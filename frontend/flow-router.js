@@ -24,6 +24,37 @@
   };
 
   const PAGES = new Set(Object.values(PAGE));
+  // Short, readable hashes (#/plaza). The long screen ids still work as aliases for old links.
+  const ROUTE_SLUG = {
+    [PAGE.login]: "login",
+    [PAGE.onboard1]: "start",
+    [PAGE.onboard2]: "start/chat",
+    [PAGE.onboard3]: "start/path",
+    [PAGE.home]: "plaza",
+    [PAGE.digitalPlaza]: "plaza",
+    [PAGE.exploreChat]: "twin-chat",
+    [PAGE.xiaodaChat]: "xiaoda",
+    [PAGE.study]: "study",
+    [PAGE.culinary]: "social",
+    [PAGE.romance]: "romance",
+    [PAGE.matching]: "match",
+    [PAGE.matchChat]: "chat",
+    [PAGE.community]: "community",
+    [PAGE.profile]: "me",
+  };
+  const SLUG_PAGE = {};
+  Object.entries(ROUTE_SLUG).forEach(([page, slug]) => {
+    if (!SLUG_PAGE[slug]) SLUG_PAGE[slug] = page;
+  });
+  SLUG_PAGE.plaza = PAGE.home;
+
+  function hashFor(page) {
+    return ROUTE_SLUG[page] ? `#/${ROUTE_SLUG[page]}` : `#${encodeURIComponent(page)}`;
+  }
+
+  function rawHash() {
+    return decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim().replace(/^\/+|\/+$/g, "");
+  }
   const ONBOARD_PAGES = new Set([PAGE.login, PAGE.onboard1, PAGE.onboard2, PAGE.onboard3]);
   const BACK_PARENT = {
     [PAGE.matchChat]: PAGE.home,
@@ -275,7 +306,8 @@
   }
 
   function pageFromHash() {
-    const raw = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim();
+    const raw = rawHash();
+    if (SLUG_PAGE[raw]) return normalizeRoutePage(SLUG_PAGE[raw]);
     if (raw === "events_campus_resonance_hub" || raw === "events") return PAGE.home;
     if (raw === "hall_of_fame_legendary_pioneers_gallery" || raw === "hall") return PAGE.home;
     if (raw === "hall_fame_liquid_glass_challenge") return PAGE.home;
@@ -298,8 +330,7 @@
   }
 
   function hashMatchesPage(page) {
-    const raw = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim();
-    return raw === page;
+    return window.location.hash === hashFor(page);
   }
 
   // The iframe is navigated with location.replace (no extra browser-history entry),
@@ -377,7 +408,7 @@
   }
 
   function syncHash(page, replace) {
-    const target = `#${encodeURIComponent(page)}`;
+    const target = hashFor(page);
     let idx = historyIndex();
     if (replace || window.location.hash === target) {
       window.history.replaceState({ darlink: PAGE_ASSET_VERSION, darlinkIdx: idx, page }, "", target);
@@ -2276,7 +2307,7 @@
   });
 
   function resolveInitialPage() {
-    const hashRaw = decodeURIComponent((window.location.hash || "").replace(/^#/, "")).trim();
+    const hashRaw = rawHash();
     const hashPage = pageFromHash();
     if (hashRaw && PAGES.has(hashPage)) return hashPage;
     const sessionPage = window.DarlinkSession?.resolveInitialPage?.();
@@ -2292,8 +2323,8 @@
   // so browser back walks back to home before leaving the app
   if (historyIndex() === 0 && currentPage && currentPage !== PAGE.home && !ONBOARD_PAGES.has(currentPage)
       && window.DarlinkSession?.isOnboarded?.()) {
-    window.history.replaceState({ darlink: PAGE_ASSET_VERSION, darlinkIdx: 0, page: PAGE.home }, "", `#${encodeURIComponent(PAGE.home)}`);
-    window.history.pushState({ darlink: PAGE_ASSET_VERSION, darlinkIdx: 1, page: currentPage }, "", `#${encodeURIComponent(currentPage)}`);
+    window.history.replaceState({ darlink: PAGE_ASSET_VERSION, darlinkIdx: 0, page: PAGE.home }, "", hashFor(PAGE.home));
+    window.history.pushState({ darlink: PAGE_ASSET_VERSION, darlinkIdx: 1, page: currentPage }, "", hashFor(currentPage));
     historyPages = [PAGE.home, currentPage];
     saveHistoryPages();
   }
