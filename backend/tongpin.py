@@ -445,7 +445,7 @@ def search(q: str, viewer: Optional[User], limit: int = 20) -> dict:
                 seen.add(uid)
                 people.append({"profile_id": listing.get("profile_id") or f"user-{uid}", "name": card.get("name") or ob.get("twinName") or "同学",
                                "title": card.get("title") or "", "school": qn.get("school") or "", "tags": (card.get("tags") or [])[:3],
-                               "colors": card.get("colors") or ["#6f5092", "#fcaad6"], "avatar": card.get("avatar") or ""})
+                               "colors": card.get("colors") or ["#1772f6", "#6cb6ff"], "avatar": card.get("avatar") or ""})
         posts, tags = [], {}
         liked = set()
         viewer_school = v2._school(v2._profile_meta(db, viewer_id)) if viewer_id else ""

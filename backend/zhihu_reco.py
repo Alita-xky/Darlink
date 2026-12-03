@@ -306,6 +306,8 @@ def _search_item(raw: Dict, query: str) -> Optional[Dict]:
         "votes": int(raw.get("VoteUpCount") or 0),
         "comments": int(raw.get("CommentCount") or 0),
         "author": str(raw.get("AuthorName") or "")[:30],
+        "author_avatar": str(raw.get("AuthorAvatar") or ""),
+        "author_badge": str(raw.get("AuthorBadgeText") or "")[:40],
         "time": int(raw.get("EditTime") or raw.get("CreateTime") or 0),
         "query": query,
     }

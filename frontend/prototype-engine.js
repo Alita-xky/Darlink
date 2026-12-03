@@ -5275,10 +5275,228 @@
     write(STORAGE.plazaFeed, { real_users: Array.from(byId.values()), demo_users: cache.demo_users || [], fetchedAt: cache.fetchedAt || Date.now() });
   }
 
+  // 「你和TA的契合度」: a picture card (canvas → PNG) people can save or share.
+  function fitCardCss() {
+    return `
+      .darlink-fitcard-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;height:40px;margin:0 0 12px;border-radius:4px;border:1px solid #1772f6;background:#fff;color:#1772f6;font-size:14px;font-weight:600;cursor:pointer}
+      .darlink-fitcard-btn:hover{background:rgba(23,114,246,.06)}
+      .dfc-modal{position:fixed;inset:0;z-index:300;background:rgba(18,18,18,.55);display:grid;place-items:center;padding:20px}
+      .dfc-box{background:#fff;border-radius:8px;padding:16px;max-width:min(420px,94vw);max-height:94vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+      .dfc-box img{width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:6px;border:1px solid #ebebeb}
+      .dfc-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+      .dfc-acts a,.dfc-acts button{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;border:1px solid #1772f6}
+      .dfc-acts .is-primary{background:#1772f6;color:#fff}.dfc-acts .is-ghost{background:#fff;color:#1772f6}.dfc-acts .is-plain{border-color:#ebebeb;background:#fff;color:#444}
+      .dfc-tip{margin:0;color:#8590a6;font-size:12px}
+    `;
+  }
+
+  function drawFitCard(self, m) {
+    const W = 1080, H = 1350;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const g = canvas.getContext("2d");
+    const font = (size, weight = 400) => `${weight} ${size}px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif`;
+    const wrap = (text, x, y, maxW, lineH, maxLines) => {
+      const chars = Array.from(String(text || ""));
+      let line = "", lines = 0;
+      for (let i = 0; i < chars.length; i += 1) {
+        const test = line + chars[i];
+        if (g.measureText(test).width > maxW && line) {
+          lines += 1;
+          if (lines === maxLines) { g.fillText(`${line.slice(0, -1)}…`, x, y); return y + lineH; }
+          g.fillText(line, x, y);
+          y += lineH;
+          line = chars[i];
+        } else line = test;
+      }
+      if (line) { g.fillText(line, x, y); y += lineH; }
+      return y;
+    };
+    const round = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+    // background
+    g.fillStyle = "#f6f6f6"; g.fillRect(0, 0, W, H);
+    const top = g.createLinearGradient(0, 0, W, 420);
+    top.addColorStop(0, "#0b2a5b"); top.addColorStop(1, "#1772f6");
+    g.fillStyle = top; g.fillRect(0, 0, W, 460);
+    g.fillStyle = "rgba(255,255,255,.85)"; g.font = font(34, 600); g.textAlign = "left";
+    g.fillText("Darlink", 80, 110);
+    g.font = font(30); g.fillStyle = "rgba(255,255,255,.7)";
+    g.fillText(copy("Our twins talked first", "我们的分身先聊过了", "我們的分身先聊過了"), 80, 160);
+    // card
+    g.fillStyle = "#fff"; round(60, 230, W - 120, H - 330, 16); g.fill();
+    // avatars
+    const avatar = (cx, name, colors) => {
+      const grad = g.createLinearGradient(cx - 80, 320, cx + 80, 480);
+      grad.addColorStop(0, colors?.[0] || "#1772f6"); grad.addColorStop(1, colors?.[1] || "#6cb6ff");
+      g.fillStyle = grad; g.beginPath(); g.arc(cx, 400, 80, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#fff"; g.lineWidth = 8; g.stroke();
+      g.fillStyle = "#fff"; g.font = font(58, 700); g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(Array.from(String(name || "?")).slice(0, 2).join(""), cx, 404);
+      g.textBaseline = "alphabetic";
+    };
+    avatar(W / 2 - 120, self.name, self.colors);
+    avatar(W / 2 + 120, m.card?.name, m.card?.colors);
+    g.fillStyle = "#1772f6"; g.font = font(52, 700); g.textAlign = "center";
+    g.fillText("×", W / 2, 418);
+    g.fillStyle = "#121212"; g.font = font(42, 700);
+    g.fillText(`${self.name}  ×  ${m.card?.name || ""}`, W / 2, 548);
+    // score
+    const score = Math.max(0, Math.min(100, Math.round(Number(m.score || 0))));
+    g.fillStyle = "#1772f6"; g.font = font(130, 800);
+    g.fillText(`${score}%`, W / 2, 698);
+    g.fillStyle = "#8590a6"; g.font = font(30, 500);
+    g.fillText(copy("match", "契合度", "契合度"), W / 2, 746);
+    g.fillStyle = "#ebebeb"; round(160, 772, W - 320, 16, 8); g.fill();
+    g.fillStyle = "#1772f6"; round(160, 772, Math.max(16, (W - 320) * score / 100), 16, 8); g.fill();
+    // an easy first line for the two of them
+    const sharedTag = (m.reasons || []).find((r) => String(r).startsWith("shared_tags:"));
+    const topic = sharedTag ? String(sharedTag).slice(12).split("、")[0] : (m.card?.tags || [])[0];
+    let y = 900;
+    if (topic) {
+      g.fillStyle = "rgba(23,114,246,.08)"; round(140, 820, W - 280, 86, 12); g.fill();
+      g.fillStyle = "#175199"; g.font = font(32, 600); g.textAlign = "center";
+      g.fillText(copy(`Start with: ${topic}`, `第一句可以从「${topic}」聊起`, `第一句可以從「${topic}」聊起`), W / 2, 875);
+      y = 980;
+    }
+    // reasons
+    const insights = (m.reasons || []).map(matchReasonInsight).filter(Boolean).slice(0, 3);
+    if (!insights.length) insights.push({ title: copy("Similar profiles", "画像相近", "畫像相近"), desc: copy("Your profiles read alike overall.", "你们的整体画像比较接近。", "你們的整體畫像比較接近。") });
+    g.textAlign = "left";
+    insights.forEach((c) => {
+      g.fillStyle = "#1772f6"; g.beginPath(); g.arc(160, y - 11, 8, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#121212"; g.font = font(32, 700); g.fillText(c.title, 188, y);
+      g.fillStyle = "#444"; g.font = font(28);
+      wrap(c.desc, 188, y + 44, W - 360, 40, 1);
+      y += 104;
+    });
+    // footer
+    g.textAlign = "center"; g.fillStyle = "#8590a6"; g.font = font(28);
+    g.fillText(copy("Darlink · meet real classmates through AI", "Darlink · 用 AI 认识真实的同学", "Darlink · 用 AI 認識真實的同學"), W / 2, H - 50);
+    return canvas;
+  }
+
+  function openFitCard(doc, self, m) {
+    if (!m) return;
+    appendStyle(doc, "fit-card", fitCardCss());
+    const canvas = drawFitCard(self || {}, m);
+    const url = canvas.toDataURL("image/png");
+    const fileName = `darlink-${(m.card?.name || "match").replace(/[\\/:*?"<>|\s]+/g, "")}.png`;
+    const modal = doc.createElement("div");
+    modal.className = "dfc-modal";
+    modal.innerHTML = `
+      <div class="dfc-box" role="dialog" aria-label="${escapeHtml(copy("Match card", "契合度卡片", "契合度卡片"))}">
+        <img alt="" src="${url}">
+        <p class="dfc-tip">${copy("Save it, or share it with them to say hi.", "保存下来，或者发给TA当作打招呼。", "保存下來，或者發給TA當作打招呼。")}</p>
+        <div class="dfc-acts">
+          <button type="button" class="is-plain" data-dfc-close>${copy("Close", "关闭", "關閉")}</button>
+          <button type="button" class="is-ghost" data-dfc-share hidden>${copy("Share", "分享", "分享")}</button>
+          <a class="is-primary" href="${url}" download="${escapeHtml(fileName)}">${copy("Save image", "保存图片", "保存圖片")}</a>
+        </div>
+      </div>`;
+    doc.body.appendChild(modal);
+    const close = () => modal.remove();
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+    modal.querySelector("[data-dfc-close]").addEventListener("click", close);
+    const shareBtn = modal.querySelector("[data-dfc-share]");
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const file = new File([blob], fileName, { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        shareBtn.hidden = false;
+        shareBtn.addEventListener("click", () => navigator.share({ files: [file], title: copy("Our match", "我们的契合度", "我們的契合度") }).catch(() => {}));
+      }
+    }, "image/png");
+  }
+
+  // 知乎同好: classmates who care about the same things, and Zhihu authors writing about them.
+  function zhihuPeopleCss() {
+    return `
+      .dzp{margin:24px 0 8px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(18,18,18,.1);padding:20px 22px}
+      .dzp-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .dzp-head h2{margin:0;font-size:18px;font-weight:700;color:#121212;display:flex;align-items:center;gap:8px}
+      .dzp-head h2 i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#1772f6;color:#fff;font-size:13px}
+      .dzp-head p{margin:0;color:#8590a6;font-size:13px}
+      .dzp-topics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+      .dzp-topics span{padding:3px 10px;border-radius:999px;background:rgba(23,114,246,.08);color:#175199;font-size:12px;font-weight:600}
+      .dzp-sec{margin-top:16px}.dzp-sec h3{margin:0 0 10px;font-size:14px;font-weight:700;color:#444}
+      .dzp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+      .dzp-card{border:1px solid #ebebeb;border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+      .dzp-who{display:flex;align-items:center;gap:10px;min-width:0}
+      .dzp-av{flex:0 0 40px;width:40px;height:40px;border-radius:6px;object-fit:cover;background:linear-gradient(135deg,#1772f6,#6cb6ff);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;overflow:hidden}
+      .dzp-who b{display:block;color:#121212;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .dzp-who small{display:block;color:#8590a6;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .dzp-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:3px;background:rgba(23,114,246,.1);color:#1772f6;font-size:11px;font-weight:600;vertical-align:middle}
+      .dzp-why{margin:0;color:#444;font-size:13px;line-height:1.6}
+      .dzp-why a{color:#175199;text-decoration:none}.dzp-why a:hover{text-decoration:underline}
+      .dzp-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+      .dzp-acts a,.dzp-acts button{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;border:1px solid #1772f6}
+      .dzp-acts .is-primary{background:#1772f6;color:#fff}.dzp-acts .is-ghost{background:#fff;color:#1772f6}
+      .dzp-empty{color:#8590a6;font-size:13px;margin:0}
+    `;
+  }
+
+  async function mountZhihuPeople(doc, api, network) {
+    const token = authUserToken();
+    const main = network.closest("main");
+    if (!token || !main || main.querySelector(".dzp")) return;
+    appendStyle(doc, "zhihu-people", zhihuPeopleCss());
+    const box = doc.createElement("section");
+    box.className = "dzp";
+    box.innerHTML = `<div class="dzp-head"><h2><i>知</i>${copy("People who talk about what you care about", "知乎同好", "知乎同好")}</h2><p>${copy("Loading…", "正在找和你聊同样话题的人…", "正在找和你聊同樣話題的人…")}</p></div>`;
+    main.appendChild(box);
+    const res = await getJSON(`/api/matching/zhihu-people?user_token=${encodeURIComponent(token)}`);
+    if (!res?.ok) {
+      box.remove();
+      return;
+    }
+    const initials = (name) => escapeHtml(Array.from(String(name || "?")).slice(0, 2).join(""));
+    const avatar = (src, name) => src
+      ? `<img class="dzp-av" src="${escapeHtml(src)}" alt="" referrerpolicy="no-referrer" loading="lazy">`
+      : `<span class="dzp-av">${initials(name)}</span>`;
+    const classmates = (res.classmates || []).map((p, i) => `
+      <div class="dzp-card">
+        <div class="dzp-who">${avatar(p.avatar, p.name)}<div><b>${escapeHtml(p.name)}${p.same_school ? `<span class="dzp-tag">${copy("Same school", "同校", "同校")}</span>` : ""}</b><small>${escapeHtml(p.school || "")}</small></div></div>
+        <p class="dzp-why">${p.shared?.length ? copy(`You both care about ${p.shared.join(", ")}`, `你们都关心：${escapeHtml(p.shared.join("、"))}`, `你們都關心：${escapeHtml(p.shared.join("、"))}`) : copy("From your school", "和你同校", "和你同校")}</p>
+        <div class="dzp-acts">
+          <button type="button" class="is-primary" data-dzp-chat="${i}">${copy("Chat with their twin", "先和TA的分身聊聊", "先和TA的分身聊聊")}</button>
+          ${p.zhihu_url ? `<a class="is-ghost" href="${escapeHtml(p.zhihu_url)}" target="_blank" rel="noopener">${copy("Their Zhihu", "TA的知乎", "TA的知乎")}</a>` : ""}
+        </div>
+      </div>`).join("");
+    const authors = (res.authors || []).map((a) => `
+      <div class="dzp-card">
+        <div class="dzp-who">${avatar(a.avatar, a.name)}<div><b>${escapeHtml(a.name)}</b><small>${escapeHtml(a.badge || copy(`Writes about ${a.topic}`, `在聊「${a.topic}」`, `在聊「${a.topic}」`))}</small></div></div>
+        ${a.best ? `<p class="dzp-why"><a href="${escapeHtml(a.best.url)}" target="_blank" rel="noopener">${escapeHtml(a.best.title)}</a> · ${copy(`${a.best.votes} upvotes`, `${a.best.votes} 赞同`, `${a.best.votes} 贊同`)}</p>` : ""}
+        <div class="dzp-acts">
+          <a class="is-ghost" href="${escapeHtml(a.profile_url)}" target="_blank" rel="noopener">${copy("Find on Zhihu", "去知乎看TA", "去知乎看TA")}</a>
+        </div>
+      </div>`).join("");
+    const topics = (res.topics || []).map((t) => `<span>${escapeHtml(t)}</span>`).join("");
+    box.innerHTML = `
+      <div class="dzp-head">
+        <h2><i>知</i>${copy("People who talk about what you care about", "知乎同好", "知乎同好")}</h2>
+        <p>${copy("Classmates on the same topics, and Zhihu authors writing about them.", "按你的话题找人：同学可以先让分身聊，知乎作者可以去看TA的回答。", "按你的話題找人：同學可以先讓分身聊，知乎作者可以去看TA的回答。")}</p>
+      </div>
+      ${topics ? `<div class="dzp-topics">${topics}</div>` : ""}
+      <div class="dzp-sec"><h3>${copy("Classmates", "同校 / 同好同学", "同校 / 同好同學")}</h3>
+        ${classmates ? `<div class="dzp-grid">${classmates}</div>` : `<p class="dzp-empty">${copy("No classmates on these topics yet.", "暂时还没有聊同样话题的同学。", "暫時還沒有聊同樣話題的同學。")}</p>`}
+      </div>
+      <div class="dzp-sec"><h3>${copy("On Zhihu", "知乎上在聊这些的人", "知乎上在聊這些的人")}</h3>
+        ${authors ? `<div class="dzp-grid">${authors}</div>` : `<p class="dzp-empty">${copy("Nothing found on Zhihu yet. Try again later.", "知乎上暂时没找到，稍后再看看。", "知乎上暫時沒找到，稍後再看看。")}</p>`}
+      </div>`;
+    box.querySelectorAll("[data-dzp-chat]").forEach((btn) => btn.addEventListener("click", () => {
+      const p = (res.classmates || [])[Number(btn.dataset.dzpChat)];
+      if (!p) return;
+      storeChatContext("user_twin", p.profile_id);
+      api?.navigate?.(api.page.matchChat, { immediate: true });
+    }));
+  }
+
   function enhanceMatching(doc, api) {
     removeMobileBottomNavigation(doc);  // the template's phone tab bar only had dead links
     appendStyle(doc, "matching-polish", matchingPolishCss());
     appendStyle(doc, "matching-live", matchingLiveCss());
+    appendStyle(doc, "fit-card", fitCardCss());
     normalizeStandardTopBar(doc, "matches");
     replaceTextSnippets(doc, pageSnippetTranslations("matching"));
 
@@ -5287,6 +5505,7 @@
       || doc.querySelector("main section");
     const sidebarCard = doc.querySelector("aside .iridescent-frosted") || doc.querySelector("aside > div");
     if (!network || !sidebarCard) return;
+    mountZhihuPeople(doc, api, network);
 
     const state = { matches: [], selected: -1, mode: "similar", self: selfSummaryFromProfile(null), loading: true, error: "" };
 
@@ -5373,6 +5592,10 @@
           </h3>
           ${buildMatchInsights(m)}
         </div>
+        <button type="button" data-darlink-local-control="true" data-match-fitcard="true" class="darlink-fitcard-btn">
+          <span class="material-symbols-outlined text-[18px]" data-icon="ios_share">ios_share</span>
+          ${copy("Make a match card to share", "生成「你和TA的契合度」卡片", "生成「你和TA的契合度」卡片")}
+        </button>
         <div class="w-full flex gap-3">
           <button type="button" data-darlink-local-control="true" data-match-connect="true" class="flex-1 bg-gradient-to-r from-primary via-secondary to-tertiary text-on-primary font-label-lg text-label-lg py-4 rounded-full shadow-lg hover:shadow-2xl hover:scale-[1.02] transition-all flex items-center justify-center gap-2">
             <span class="material-symbols-outlined text-[20px]" data-icon="chat_bubble">chat_bubble</span>
@@ -5392,6 +5615,11 @@
     };
 
     const bindSidebar = () => {
+      sidebarCard.querySelector("[data-match-fitcard]")?.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        openFitCard(doc, state.self || selfSummaryFromProfile(null), state.matches[state.selected]);
+      });
       sidebarCard.querySelector("[data-match-connect]")?.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();

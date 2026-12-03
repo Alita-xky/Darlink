@@ -25,7 +25,7 @@ def _real_card(item: dict) -> dict:
         "body": public.get("body") or "",
         "tags": public.get("tags") or [],
         "initials": public.get("initials") or "DT",
-        "colors": public.get("colors") or ["#6f5092", "#fcaad6"],
+        "colors": public.get("colors") or ["#1772f6", "#6cb6ff"],
         "avatar": public.get("avatar") or "",
     }
 
@@ -101,7 +101,7 @@ async def plaza_card(profile_id: str):
         "body": public.get("body") or "",
         "tags": public.get("tags") or [],
         "initials": public.get("initials") or "DT",
-        "colors": public.get("colors") or ["#6f5092", "#fcaad6"],
+        "colors": public.get("colors") or ["#1772f6", "#6cb6ff"],
         "avatar": public.get("avatar") or "",
         "cards": card.get("cards") or onboarding.get("cards") or [],
         "school": card.get("school"),
