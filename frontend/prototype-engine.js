@@ -13,6 +13,7 @@
     chat2: "darlink-chat-step-2",
     chat3: "darlink-chat-step-3",
     chatContext: "darlink-chat-context",
+    zhihuSharePending: "darlink-zhihu-share-pending",
     registration: "darlink-registration-session",
     userProgress: "darlink-user-progress",
     plazaSeed: "darlink-plaza-seed",
@@ -1625,6 +1626,76 @@
     if (isAvatarImageSrc(avatar)) return avatar;
     const initials = profile.initials || displayInitials(fallbackName || profile.name || "DT");
     return avatarDataUri(initials, profile.colors || ["#1772f6", "#6cb6ff"]);
+  }
+
+  // ---------- Zhihu links shared into a twin chat ----------
+  // The share travels as one plain chat message, so history, the twin and the owner all see it:
+  //   【知乎】title / summary / url / 回答摘录：… / 附言：…
+  const ZHIHU_SHARE_PREFIX = "【知乎】";
+  const ZHIHU_URL_RE = /https:\/\/(?:www\.|zhuanlan\.)?zhihu\.com\/[^\s，。、]+/;
+
+  function zhihuShareText(item, note = "") {
+    const lines = [`${ZHIHU_SHARE_PREFIX}${normalize(item.title) || copy("A Zhihu question", "一个知乎问题", "一個知乎問題")}`];
+    const summary = normalize(item.summary).replace(/\s+/g, " ");
+    if (summary) lines.push(summary.slice(0, 160));
+    lines.push(item.url);
+    (item.answers || []).slice(0, 3).forEach((a) => lines.push(`回答摘录：${normalize(a).replace(/\s+/g, " ")}`));
+    if (normalize(note)) lines.push(`附言：${normalize(note)}`);
+    return lines.join("\n");
+  }
+
+  function parseZhihuShare(text) {
+    const raw = String(text || "");
+    if (!raw.startsWith(ZHIHU_SHARE_PREFIX)) return null;
+    const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
+    const urlIdx = lines.findIndex((l) => /^https:\/\/(?:www\.|zhuanlan\.)?zhihu\.com\//.test(l));
+    if (urlIdx < 1) return null;
+    return {
+      title: lines[0].slice(ZHIHU_SHARE_PREFIX.length),
+      summary: lines.slice(1, urlIdx).join(" "),
+      url: lines[urlIdx],
+      note: (lines.find((l) => l.startsWith("附言：")) || "").slice(3),
+    };
+  }
+
+  function zhihuShareBubbleHtml(share, raw) {
+    const kind = /\/question\//.test(share.url) ? copy("Zhihu question", "知乎问题", "知乎問題") : copy("Zhihu", "知乎", "知乎");
+    return `<a class="dzs-card" href="${escapeHtml(share.url)}" target="_blank" rel="noopener noreferrer">
+        <span class="dzs-src"><i>知</i>${kind}</span>
+        <b>${escapeHtml(share.title)}</b>
+        ${share.summary ? `<em>${escapeHtml(share.summary)}</em>` : ""}
+      </a>${share.note ? `<div class="dzs-note">${escapeHtml(share.note)}</div>` : ""}<p class="dzs-raw" hidden>${escapeHtml(raw)}</p>`;
+  }
+
+  async function zhihuShareFromUrl(url, note = "") {
+    const res = await getJSON(`/api/zhihu/share-preview?url=${encodeURIComponent(url)}&user_token=${encodeURIComponent(authUserToken() || "")}`);
+    if (!res || !res.ok) return "";
+    const fallbackTitle = res.kind === "question" ? copy("A Zhihu question", "一个知乎问题", "一個知乎問題") : copy("A Zhihu post", "一篇知乎内容", "一篇知乎內容");
+    return zhihuShareText({ title: res.title || fallbackTitle, summary: res.summary || (res.answers || [])[0] || "", url, answers: res.answers }, note);
+  }
+
+  function zhihuShareCss() {
+    return `
+      .darlink-context-message.user .dzs-bubble{background:#fff !important;color:#121212 !important;border:1px solid rgba(18,18,18,.08);padding:0 !important;overflow:hidden;max-width:340px}
+      .dzs-card{display:block;padding:12px 14px;text-decoration:none;color:#121212}
+      .dzs-card:hover{background:#f6f8fb}
+      .dzs-src{display:flex;align-items:center;gap:6px;font-size:12px;color:#8590a6;margin-bottom:6px}
+      .dzs-src i{font-style:normal;font-weight:800;font-size:11px;color:#fff;background:#1772f6;border-radius:4px;padding:1px 4px}
+      .dzs-card b{display:block;font-size:15px;line-height:1.45;font-weight:600}
+      .dzs-card em{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:normal;font-size:13px;line-height:1.6;color:#646464;margin-top:4px}
+      .dzs-note{border-top:1px solid rgba(18,18,18,.06);padding:10px 14px;font-size:14px;line-height:1.6;background:#1772f6;color:#fff}
+      .dzs-btn{flex:none;border:0;border-radius:999px;padding:6px 10px;margin-right:6px;background:rgba(23,114,246,.08);color:#1772f6;font-size:13px;font-weight:700;cursor:pointer}
+      .dzs-panel{position:absolute;left:0;right:0;bottom:calc(100% + 8px);background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(18,18,18,.14);padding:12px;z-index:30;max-height:360px;overflow:auto}
+      .dzs-panel form{display:flex;gap:8px;margin-bottom:10px}
+      .dzs-panel input{flex:1;border:1px solid rgba(18,18,18,.12);border-radius:8px;padding:8px 10px;font-size:14px;outline:none}
+      .dzs-panel form button{border:0;border-radius:8px;background:#1772f6;color:#fff;font-size:13px;font-weight:600;padding:0 14px;cursor:pointer}
+      .dzs-panel h5{font-size:12px;color:#8590a6;font-weight:500;margin:4px 2px 6px}
+      .dzs-panel li{list-style:none}
+      .dzs-panel li button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:8px;cursor:pointer;font-size:14px;line-height:1.45;color:#121212}
+      .dzs-panel li button:hover{background:#f6f8fb}
+      .dzs-panel li span{flex:none;width:18px;color:#8590a6;font-weight:700}
+      .dzs-panel .dzs-hint{font-size:12px;color:#8590a6;margin:6px 2px 0}
+    `;
   }
 
   function chatProfileFromContext() {
@@ -7026,6 +7097,7 @@
             ${it.summary ? `<p class="dlz-sum">${escapeHtml(it.summary)}</p>` : ""}
             <div class="dlz-meta">${it.heat ? `<span class="dlz-heat">${flame}${escapeHtml(it.heat)}</span>` : ""}
               ${it.category && it.category !== "其他" ? `<span class="dlz-cat">${escapeHtml(it.category)}</span>` : ""}
+              <button type="button" data-act="twin">${copy("Chat with a twin", "发给分身聊聊", "發給分身聊聊")}</button>
               <button type="button" data-act="discuss">${copy("Discuss on campus", "在校园里聊聊", "在校園裡聊聊")}</button></div>
           </div>
           ${it.thumbnail ? `<img class="dlz-thumb" src="${escapeHtml(it.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
@@ -7054,6 +7126,21 @@
     });
     root.addEventListener("click", (e) => {
       if (e.target.closest('[data-act="refresh"]')) { load(); return; }
+      const twinBtn = e.target.closest('[data-act="twin"]');
+      if (twinBtn) {
+        const it = items[Number(twinBtn.closest("[data-i]").dataset.i)];
+        if (!it || (requireLogin && !requireLogin())) return;
+        write(STORAGE.zhihuSharePending, { item: { title: it.title, summary: it.summary || "", url: it.url }, at: Date.now() });
+        // straight into the last twin chat; with none yet, pick a twin on the plaza and it goes on opening
+        if (read(STORAGE.chatContext, null)) {
+          navigateFromFrame(doc, null, "chat_luminous_intelligence_refined_v3", { immediate: true });
+        } else {
+          twinBtn.disabled = true;
+          twinBtn.textContent = copy("Pick a twin on the plaza…", "去广场挑一个分身，打开聊天就会发过去…", "去廣場挑一個分身，打開聊天就會發過去…");
+          window.setTimeout(() => navigateFromFrame(doc, null, "home_luminous_dashboard_refined_v4", { immediate: true }), 1100);
+        }
+        return;
+      }
       const discuss = e.target.closest('[data-act="discuss"]');
       if (!discuss) return;
       const it = items[Number(discuss.closest("[data-i]").dataset.i)];
@@ -9762,6 +9849,14 @@
       const textHtml = thinking
         ? `${escapeHtml(text)}<span></span><span></span><span></span>`
         : escapeHtml(text);
+      const share = role === "user" && !thinking ? parseZhihuShare(text) : null;
+      if (share && chatMessages) {
+        chatMessages.insertAdjacentHTML("beforeend", `<div class="flex items-end gap-3 max-w-[80%] ml-auto justify-end darlink-context-message user">
+            <div class="glass-bubble-user dzs-bubble rounded-2xl rounded-br-sm shadow-md">${zhihuShareBubbleHtml(share, text)}</div>
+          </div>`);
+        scrollMessages();
+        return chatMessages.lastElementChild;
+      }
       const html = role === "user"
         ? `<div class="flex items-end gap-3 max-w-[80%] ml-auto justify-end darlink-context-message user">
             <div class="glass-bubble-user rounded-2xl rounded-br-sm p-4 font-body-md text-body-md shadow-md"><p>${textHtml}</p></div>
@@ -9774,13 +9869,15 @@
       scrollMessages();
       return chatMessages.lastElementChild;
     };
-    const submitMessage = async () => {
+    const submitMessage = async (override = "") => {
       if (sending) return;
-      const value = normalize(input?.value);
+      let value = typeof override === "string" && override ? override : normalize(input?.value);
       if (!value) return;
       sending = true;
       setSending(true);
-      input.value = "";
+      if (!override && input) input.value = "";
+      const link = !value.startsWith(ZHIHU_SHARE_PREFIX) && value.match(ZHIHU_URL_RE);
+      if (link) value = (await zhihuShareFromUrl(link[0], value.replace(link[0], " "))) || value;
       appendMessage("user", value);
       let streamParagraph = null;
       let streamHost = appendMessage("assistant", copy(`${profile.name} is thinking`, `${profile.name} 正在思考`, `${profile.name} 正在思考`), true);
@@ -9841,7 +9938,69 @@
     const finishContextualBootstrap = () => {
       doc.body.classList.remove("darlink-context-chat-booting");
       doc.body.classList.add("darlink-contextual-chat-ready");
+      const pending = read(STORAGE.zhihuSharePending, null);
+      if (pending && pending.item && Date.now() - (pending.at || 0) < 10 * 60 * 1000) {
+        localStorage.removeItem(STORAGE.zhihuSharePending);
+        sendZhihuItem(pending.item);
+      }
     };
+    const sendZhihuItem = async (item) => {
+      if (!item || !item.url) return;
+      const text = /\/question\//.test(item.url)
+        ? (await zhihuShareFromUrl(item.url).then((t) => {
+          const fresh = parseZhihuShare(t);
+          // keep the hot-list title/summary we already have; take the answer excerpts from the API
+          return fresh ? zhihuShareText({ ...item, answers: t.split("\n").filter((l) => l.startsWith("回答摘录：")).map((l) => l.slice(5)) }) : "";
+        }))
+        : "";
+      submitMessage(text || zhihuShareText(item));
+    };
+    if (inputWrap && sendButton) {
+      appendStyle(doc, "zhihu-share", zhihuShareCss());
+      inputWrap.style.position = "relative";
+      const zBtn = doc.createElement("button");
+      zBtn.type = "button";
+      zBtn.className = "dzs-btn";
+      zBtn.dataset.darlinkLocalControl = "true";
+      zBtn.textContent = copy("Zhihu", "知乎", "知乎");
+      zBtn.title = copy("Share a Zhihu question", "分享一个知乎问题", "分享一個知乎問題");
+      sendButton.before(zBtn);
+      let panel = null;
+      const closePanel = () => { panel?.remove(); panel = null; };
+      zBtn.addEventListener("click", async (event) => {
+        event.preventDefault();
+        if (panel) { closePanel(); return; }
+        panel = doc.createElement("div");
+        panel.className = "dzs-panel";
+        panel.dataset.darlinkLocalControl = "true";
+        panel.innerHTML = `<form><input type="url" placeholder="${escapeHtml(copy("Paste a Zhihu question link", "粘贴知乎问题链接", "貼上知乎問題連結"))}"><button type="submit">${copy("Send", "发送", "發送")}</button></form>
+          <h5>${copy("Trending on Zhihu", "知乎热榜", "知乎熱榜")}</h5><ul><li class="dzs-hint">${copy("Loading…", "正在加载…", "正在載入…")}</li></ul>
+          <p class="dzs-hint">${copy("Question links bring a few answers along; articles show as a plain link.", "问题链接会带上几条回答给分身看；文章链接只能显示标题。", "問題連結會帶上幾條回答給分身看；文章連結只能顯示標題。")}</p>`;
+        inputWrap.appendChild(panel);
+        panel.querySelector("form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const url = (normalize(panel.querySelector("input").value).match(ZHIHU_URL_RE) || [])[0];
+          if (!url) { panel.querySelector("input").focus(); return; }
+          closePanel();
+          submitMessage(url);
+        });
+        const params = new URLSearchParams({ tab: "hot" });
+        if (userToken) params.set("user_token", userToken);
+        const res = await getJSON(`/api/community/zhihu-feed?${params}`);
+        const list = panel?.querySelector("ul");
+        if (!list) return;
+        const items = (res && res.ok && res.items || []).slice(0, 8);
+        list.innerHTML = items.length
+          ? items.map((it, i) => `<li><button type="button" data-i="${i}"><span>${i + 1}</span>${escapeHtml(it.title)}</button></li>`).join("")
+          : `<li class="dzs-hint">${copy("Trending is unavailable right now.", "热榜暂时打不开，可以直接粘贴链接。", "熱榜暫時打不開，可以直接貼上連結。")}</li>`;
+        list.addEventListener("click", (e) => {
+          const b = e.target.closest("[data-i]");
+          if (!b) return;
+          closePanel();
+          sendZhihuItem(items[Number(b.dataset.i)]);
+        });
+      });
+    }
     const seenMessageIds = new Set();
     const addTwinNote = () => {
       if (profile.type !== "user_twin" || !chatMessages || chatMessages.querySelector(".darlink-twin-note.top")) return;

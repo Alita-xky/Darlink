@@ -16,6 +16,7 @@ import httpx
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
+import community_v2 as v2
 import crud
 import stances
 import zhihu_oauth
@@ -125,6 +126,28 @@ async def _existing_answers(url: str) -> List[str]:
         return hit["items"] if hit else []
     _answers_cache[url] = {"at": time.time(), "items": items}
     return items
+
+
+@router.get("/api/zhihu/share-preview")
+async def share_preview(url: str = Query(""), user_token: str = Query("")):
+    """A Zhihu link dropped into a twin chat: title/summary when we know them, and for question
+    links a few answer excerpts so the twin has something to talk about. Article and single-answer
+    pages can't be read (no open API, zhihu.com returns 403 to servers)."""
+    if not crud.get_user_by_token(user_token):
+        return {"ok": False, "reason": "auth_required"}
+    url = (url or "").strip()
+    if not re.match(r"^https://(www\.|zhuanlan\.)?zhihu\.com/", url) or len(url) > 300:
+        return {"ok": False, "reason": "not_zhihu"}
+    preview = await v2.link_preview(url)
+    out = {"ok": True, "url": url, "title": preview.get("title", "") if preview.get("ok") else "",
+           "summary": preview.get("summary", "") if preview.get("ok") else "", "answers": []}
+    qurl = question_url(url)
+    if qurl:
+        out["kind"] = "question"
+        out["answers"] = [a[:160] for a in (await _existing_answers(qurl))[:3]]
+    else:
+        out["kind"] = "article" if "zhuanlan." in url or "/p/" in url else "other"
+    return out
 
 
 class DraftBody(BaseModel):

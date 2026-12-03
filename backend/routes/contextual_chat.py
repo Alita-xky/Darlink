@@ -143,7 +143,19 @@ def _user_twin_fallback_prompt(req: ContextualChatReq, name: str) -> str:
     )
 
 
+ZHIHU_SHARE_HINT = (
+    "\n\n对方可能会用「【知乎】标题 / 摘要 / 链接 / 回答摘录 / 附言」的格式分享一个知乎问题。"
+    "回答摘录是知乎上别人写的，不是对方的观点。像朋友看到对方转来的链接那样接话："
+    "说说你自己怎么看、和你自己的经历有什么关系，或者问对方为什么在意这个；不要复述摘要，也不要逐条点评回答。"
+)
+
+
 def _build_system_prompt(req: ContextualChatReq) -> str:
+    base = _build_base_system_prompt(req)
+    return base + ZHIHU_SHARE_HINT if "【知乎】" in (req.message or "") else base
+
+
+def _build_base_system_prompt(req: ContextualChatReq) -> str:
     profile_id = (req.profile_id or "").strip()
     known = PROFILE_PROMPTS.get(profile_id, {})
     name = req.profile_name or known.get("name") or "Digital Human"
