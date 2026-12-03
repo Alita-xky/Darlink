@@ -275,8 +275,8 @@
 
   const TEXT = {
     en: {
-      loginTitle: "Student Email Gate",
-      loginBody: "Verify your official university email before creating your Darlink identity.",
+      loginTitle: "Sign in to Darlink",
+      loginBody: "Continue with Zhihu, or sign up with your university email.",
       email: "University email",
       code: "Verification code",
       sendCode: "Send code",
@@ -333,8 +333,8 @@
       staticMap: {},
     },
     zhHans: {
-      loginTitle: "学校邮箱验证",
-      loginBody: "使用学校官方邮箱接收验证码，完成注册并设置登录密码。",
+      loginTitle: "登录 Darlink",
+      loginBody: "用知乎一键登录，或用学校邮箱注册。",
       email: "学校邮箱",
       code: "验证码",
       sendCode: "发送验证码",
@@ -570,8 +570,8 @@
       },
     },
     zhHant: {
-      loginTitle: "學校郵箱驗證",
-      loginBody: "使用學校官方郵箱接收驗證碼，完成註冊並設定登入密碼。",
+      loginTitle: "登入 Darlink",
+      loginBody: "用知乎一鍵登入，或用學校郵箱註冊。",
       email: "學校郵箱",
       code: "驗證碼",
       sendCode: "發送驗證碼",
@@ -2855,6 +2855,7 @@
         <h2 class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">${t.loginTitle}</h2>
         <p class="font-body-md text-body-md text-on-surface-variant font-medium">${t.loginBody}</p>
       </div>
+      ${zhihuLoginMarkup()}
       <form id="darlinkAuthForm" class="darlink-auth-form relative z-10">
         <label class="darlink-auth-label">${t.email}</label>
         <input class="input-glass darlink-auth-input" name="email" placeholder="name@university.edu" required type="email" value="${initialEmail}">
@@ -2877,10 +2878,10 @@
           ${icon("arrow_forward")}
         </button>
       </form>
-      ${zhihuLoginMarkup()}
       <p class="text-center text-xs text-on-surface-variant/60 relative z-10">${useTestAuth ? testAuthCopy("notice") : t.emailHint}</p>
     `;
     localizeStatic(doc, "login");
+    mountLoginPitch(doc, card);
     const form = card.querySelector("#darlinkAuthForm");
     const status = card.querySelector(".darlink-auth-status");
     const setStatus = (message, tone = "info") => {
@@ -2984,6 +2985,60 @@
     form.addEventListener("submit", handleLoginSubmit);
     form.querySelector("button[type='submit']").addEventListener("click", handleLoginSubmit);
     bindZhihuLogin(card, api, setStatus, zhihuReturn);
+    bindGuestLogin(card, api, setStatus);
+  }
+
+  // Desktop: brand and a short pitch on the left, the sign-in card on the right.
+  // Phones keep the single column (the pitch is hidden there by CSS).
+  function mountLoginPitch(doc, card) {
+    const main = card.closest("main");
+    if (!main || main.querySelector(".darlink-login-pitch")) return;
+    main.classList.add("darlink-login-main");
+    doc.body.classList.add("darlink-login-body");
+    const brand = main.querySelector("h1")?.parentElement;
+    if (!brand || brand === main) return;
+    brand.classList.add("darlink-login-brand");
+    const points = [
+      ["知", copy("Sign in with Zhihu", "知乎一键登录", "知乎一鍵登入"), copy("We read what you made public on Zhihu and draft your card in about 10 seconds.", "读取你公开的回答、收藏和关注，10 秒左右生成你的名片。", "讀取你公開的回答、收藏和關注，10 秒左右生成你的名片。")],
+      ["AI", copy("Your twin talks first", "分身先替你聊", "分身先替你聊"), copy("Chat with other people's twins in the plaza; step in yourself when it clicks.", "在广场和别人的分身先聊，合拍了再本人上场。", "在廣場和別人的分身先聊，合拍了再本人上場。")],
+      ["同", copy("Matched by Zhihu interests", "知乎同好匹配", "知乎同好匹配"), copy("Find study buddies and friends on your campus who care about the same questions.", "按知乎上的共同兴趣，找同校的学习搭子和朋友。", "按知乎上的共同興趣，找同校的學習搭子和朋友。")],
+    ];
+    const pitch = doc.createElement("div");
+    pitch.className = "darlink-login-pitch";
+    pitch.innerHTML = `
+      <p class="darlink-login-tagline">${copy("Grow an AI twin that knows you, from your Zhihu.", "用你的知乎，养一个懂你的 AI 分身。", "用你的知乎，養一個懂你的 AI 分身。")}</p>
+      <ul>${points.map(([mark, title, body]) => `<li><span>${mark}</span><div><b>${title}</b><small>${body}</small></div></li>`).join("")}</ul>`;
+    brand.appendChild(pitch);
+  }
+
+  // 游客进入: one shared demo account for judges and showcases. The server hands out its
+  // session (only when DARLINK_GUEST_LOGIN=1), so no password lives in the page.
+  function bindGuestLogin(card, api, setStatus) {
+    const button = card.querySelector("[data-action='guest-login']");
+    if (!button) return;
+    getJSON("/api/auth/guest").then((res) => {
+      if (!res?.enabled) return;
+      button.hidden = false;
+      card.querySelector("[data-quick-login]")?.removeAttribute("hidden");
+    });
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      setStatus(copy("Opening the demo account…", "正在进入游客账号…", "正在進入遊客帳號…"));
+      const res = await postJSON("/api/auth/guest", {});
+      if (!res?.ok || !res.session?.email) {
+        button.disabled = false;
+        setStatus(copy("Guest entry is not available right now.", "游客入口暂时不可用，请用知乎或邮箱登录。", "遊客入口暫時不可用，請用知乎或郵箱登入。"), "error");
+        return;
+      }
+      const session = res.session;
+      persistCurrentUserProgressBeforeSwitch(session.email);
+      write(STORAGE.auth, session);
+      let destination = prepareLoginForEmail(session.email);
+      if (destination === "home") await syncOnboardingProfileFromServer();
+      else if ((await syncOnboardingProfileFromServer()) && hasCompletedOnboarding(session.email)) destination = "home";
+      setStatus(loginSuccessCopy(destination), "success");
+      window.setTimeout(() => api.navigate(destination === "home" ? api.page.home : api.page.onboard1, { replace: true }), 450);
+    });
   }
 
   // ---- 用知乎账号登录 ----
@@ -3013,17 +3068,22 @@
 
   function zhihuLoginMarkup() {
     return `
-      <div class="darlink-zhihu-login relative z-10" data-zhihu-login hidden>
-        <div class="darlink-auth-or"><span>${copy("or", "或", "或")}</span></div>
-        <button type="button" class="darlink-zhihu-btn" data-action="zhihu-login">
-          <span class="darlink-zhihu-mark" aria-hidden="true">知</span>
-          ${copy("Continue with Zhihu", "用知乎账号登录", "用知乎帳號登入")}
+      <div class="darlink-quick-login relative z-10" data-quick-login hidden>
+        <div class="darlink-zhihu-login" data-zhihu-login hidden>
+          <button type="button" class="darlink-zhihu-btn" data-action="zhihu-login">
+            <span class="darlink-zhihu-mark" aria-hidden="true">知</span>
+            ${copy("Continue with Zhihu", "用知乎账号登录", "用知乎帳號登入")}
+          </button>
+          <p class="darlink-zhihu-note">${copy(
+            "We read the answers, articles, pins, follows and saves you made public on Zhihu, so your twin needs fewer questions.",
+            "授权后读取你在知乎公开的回答、文章、想法、关注和收藏，少填问卷，更快生成你的分身。",
+            "授權後讀取你在知乎公開的回答、文章、想法、關注和收藏，少填問卷，更快生成你的分身。"
+          )}</p>
+        </div>
+        <button type="button" class="darlink-guest-btn" data-action="guest-login" hidden>
+          ${copy("Enter as guest", "游客进入", "遊客進入")}<small>${copy("Look around with a demo account", "用演示账号直接逛逛", "用演示帳號直接逛逛")}</small>
         </button>
-        <p class="darlink-zhihu-note">${copy(
-          "We read the answers, articles, pins, follows and saves you made public on Zhihu, so your twin needs fewer questions.",
-          "授权后读取你在知乎公开的回答、文章、想法、关注和收藏，少填问卷，更快生成你的分身。",
-          "授權後讀取你在知乎公開的回答、文章、想法、關注和收藏，少填問卷，更快生成你的分身。"
-        )}</p>
+        <div class="darlink-auth-or"><span>${copy("or use your university email", "或用学校邮箱", "或用學校郵箱")}</span></div>
       </div>`;
   }
 
@@ -3037,7 +3097,10 @@
     const box = card.querySelector("[data-zhihu-login]");
     const button = card.querySelector("[data-action='zhihu-login']");
     getJSON("/api/auth/zhihu/status").then((res) => {
-      if (box && res?.enabled) box.hidden = false;
+      if (box && res?.enabled) {
+        box.hidden = false;
+        card.querySelector("[data-quick-login]")?.removeAttribute("hidden");
+      }
     });
     button?.addEventListener("click", () => {
       const top = appWindow();
@@ -10674,6 +10737,26 @@
       .darlink-zhihu-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border-radius:999px;border:1px solid #1772f6;background:#fff;color:#1772f6;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s}
       .darlink-zhihu-btn:hover{background:rgba(23,114,246,.06)}.darlink-zhihu-btn:disabled{opacity:.6;cursor:wait}
       .darlink-zhihu-note{margin:0;color:#8590a6;font-size:12px;line-height:1.6;text-align:center}
+      .darlink-quick-login{display:flex;flex-direction:column;gap:12px}.darlink-quick-login[hidden]{display:none}
+      .darlink-guest-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;border-radius:999px;border:1px solid rgba(18,18,18,.12);background:rgba(255,255,255,.7);color:#121212;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s}
+      .darlink-guest-btn small{color:#8590a6;font-size:12px;font-weight:500}.darlink-guest-btn:hover{background:#fff}.darlink-guest-btn:disabled{opacity:.6;cursor:wait}.darlink-guest-btn[hidden]{display:none}
+      .darlink-login-pitch{display:none}
+      @media (min-width:960px){
+        body.darlink-login-body{overflow-y:auto}
+        main.darlink-login-main{max-width:1120px!important;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:80px;align-items:center;padding:56px 64px!important}
+        .darlink-login-brand{text-align:left!important;margin:0!important}
+        body.darlink-login-body .darlink-login-brand h1{font-size:76px!important;line-height:1.05!important;letter-spacing:-.02em}
+        .darlink-login-pitch{display:block;margin-top:20px}
+        body.darlink-login-body .darlink-login-pitch p.darlink-login-tagline{margin:0!important;color:#121212!important;font-size:28px!important;line-height:1.45!important;font-weight:700!important;max-width:22em;white-space:nowrap}
+        .darlink-login-pitch ul{list-style:none;margin:32px 0 0;padding:0;display:flex;flex-direction:column;gap:20px}
+        .darlink-login-pitch li{display:flex;gap:14px;align-items:flex-start}
+        .darlink-login-pitch li>span{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:rgba(23,114,246,.1);color:#1772f6;font-size:15px;font-weight:800}
+        .darlink-login-pitch b{display:block;color:#121212;font-size:16px}
+        .darlink-login-pitch small{display:block;margin-top:4px;color:#535861;font-size:14px;line-height:1.6}
+        main.darlink-login-main .glass-layer-2{padding:32px!important;gap:18px!important}
+        main.darlink-login-main .darlink-auth-input{padding:11px 16px}
+        main.darlink-login-main .darlink-auth-form{gap:9px;margin-top:0}
+      }
     ` + zhihuImportCss();
   }
 

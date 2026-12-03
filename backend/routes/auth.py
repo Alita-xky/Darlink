@@ -339,6 +339,30 @@ async def forgot_password_reset(req: ResetPasswordReq, request: Request):
     }
 
 
+# ---- 游客进入：给评委和演示用的共享体验账号 ----
+# Off unless DARLINK_GUEST_LOGIN=1. Everyone who taps it shares one account, so the
+# client never needs a password; DARLINK_GUEST_EMAIL picks which account that is.
+GUEST_LOGIN = os.getenv("DARLINK_GUEST_LOGIN", "0") == "1"
+GUEST_EMAIL = (os.getenv("DARLINK_GUEST_EMAIL", "") or "guest@demo.darlink").strip().lower()
+
+
+@router.get('/api/auth/guest')
+async def guest_status():
+    return {'ok': True, 'enabled': GUEST_LOGIN}
+
+
+@router.post('/api/auth/guest')
+async def guest_login():
+    if not GUEST_LOGIN:
+        return {'ok': False, 'reason': 'guest_disabled'}
+    user_token = crud.get_or_create_user_token(GUEST_EMAIL)
+    if not user_token:
+        return {'ok': False, 'reason': 'guest_unavailable'}
+    resp = _session_resp(GUEST_EMAIL, user_token)
+    resp['session']['mode'] = 'guest'
+    return resp
+
+
 def _session_resp(email: str, user_token: str):
     return {
         'ok': True,
