@@ -15,7 +15,7 @@ import zhihu_oauth
 router = APIRouter()
 
 RETURN_COOKIE = "dl_zhihu_return"
-DEFAULT_RETURN = os.getenv("DARLINK_APP_URL", "http://127.0.0.1:54114/app.html") + "#login_luminous_identity_english_refined"
+DEFAULT_RETURN = os.getenv("DARLINK_APP_URL", "http://127.0.0.1:54114/app.html") + "#/login"
 
 
 def _allowed_return(url: str) -> bool:

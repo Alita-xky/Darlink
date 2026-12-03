@@ -110,7 +110,7 @@ def _row(db, post, viewer, liked, bookmarked, viewer_school):
     elif kind == "link" and extra.get("thumbnail"):
         cover = {"kind": "image", "url": extra["thumbnail"]}
     author_school = _school(meta)
-    base["tags"] = [str(t).lstrip("#") for t in (base.get("tags") or []) if str(t).lstrip("#")]
+    base["tags"] = [_tag(t) for t in (base.get("tags") or []) if _tag(t)]
     base.update({
         "post_type": kind,
         "visibility": "friends" if (post.extra or {}).get("vis") == "friends" else "public",
@@ -138,7 +138,16 @@ def _score(row, age_hours):
     return s
 
 
-def feed(token: str = "", tab: str = "recommend", tag: str = "", limit: int = 40):
+# Early composer templates put English hashtags on posts; show and filter them in Chinese.
+TAG_ALIAS = {"campuspulse": "校园日常", "studyvibes": "自习", "digitaltwin": "数字分身", "weekendplans": "周末计划", "campusmakers": "一起做点事"}
+
+
+def _tag(t) -> str:
+    t = str(t or "").strip().lstrip("#")
+    return TAG_ALIAS.get(t.lower(), t)
+
+
+def feed(token: str = "", tab: str = "recommend", tag: str = "", limit: int = 40, sort: str = ""):
     db = SessionLocal()
     try:
         viewer = _viewer(db, token)
@@ -153,12 +162,14 @@ def feed(token: str = "", tab: str = "recommend", tag: str = "", limit: int = 40
                 continue
             if is_friends_only(post) and (tab != "saved" or not can_see(db, post, viewer.id if viewer else None)):
                 continue
-            if tag and tag.lstrip("#") not in [str(t).lstrip("#") for t in (post.tags or [])]:
+            if tag and _tag(tag) not in [_tag(t) for t in (post.tags or [])]:
                 continue
             kind = post.post_type or "note"
             if tab == "buddy" and kind != "buddy":
                 continue
             if tab == "poll" and kind != "poll":
+                continue
+            if tab == "play" and kind not in ("poll", "who"):
                 continue
             if tab == "who" and kind != "who":
                 continue
@@ -170,7 +181,8 @@ def feed(token: str = "", tab: str = "recommend", tag: str = "", limit: int = 40
             age = max(0.0, (now - post.created_at).total_seconds() / 3600) if post.created_at else 999
             row["_score"] = _score(row, age) if post.source != "preset" else 0.01
             rows.append(row)
-        if tab in ("recommend", "school", "buddy", "poll", "who"):
+        # "new" keeps the time order; otherwise ranked tabs sort by engagement and freshness
+        if sort != "new" and tab in ("recommend", "school", "buddy", "poll", "who", "play"):
             rows.sort(key=lambda r: -r["_score"])
         for r in rows:
             r.pop("_score", None)
@@ -179,7 +191,9 @@ def feed(token: str = "", tab: str = "recommend", tag: str = "", limit: int = 40
             if r.get("source") == "preset":
                 continue
             for t in r.get("tags") or []:
-                tags[t] = tags.get(t, 0) + 1
+                t = _tag(t)
+                if t:
+                    tags[t] = tags.get(t, 0) + 1
         hot_tags = [t for t, _ in sorted(tags.items(), key=lambda kv: -kv[1])[:10]]
         return {"ok": True, "posts": rows[:limit], "hot_tags": hot_tags, "viewer_school": viewer_school}
     finally:

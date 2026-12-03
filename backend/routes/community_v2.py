@@ -16,8 +16,9 @@ def _user(token: str):
 
 
 @router.get("/feed")
-async def feed(user_token: str = "", tab: str = "recommend", tag: str = ""):
-    return v2.feed(user_token, tab if tab in {"recommend", "latest", "school", "buddy", "poll", "who", "saved"} else "recommend", tag[:16])
+async def feed(user_token: str = "", tab: str = "recommend", tag: str = "", sort: str = ""):
+    tab = tab if tab in {"recommend", "latest", "school", "buddy", "poll", "who", "play", "saved"} else "recommend"
+    return v2.feed(user_token, tab, tag[:16], sort="new" if sort == "new" else "")
 
 
 class PostBody(BaseModel):

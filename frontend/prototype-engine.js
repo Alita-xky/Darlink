@@ -13,6 +13,7 @@
     chat2: "darlink-chat-step-2",
     chat3: "darlink-chat-step-3",
     chatContext: "darlink-chat-context",
+    communityOpenPost: "darlink-community-open-post",
     zhihuSharePending: "darlink-zhihu-share-pending",
     registration: "darlink-registration-session",
     userProgress: "darlink-user-progress",
@@ -6628,6 +6629,12 @@
       .dlc-primary{border-radius:4px}
       .dlc-reply button.send{background:var(--accent)}
       .dlc-chips button.on,.dlc-tags button.on{background:rgba(23,114,246,.08);color:var(--accent)}
+      .dlc-filter{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 20px;box-shadow:0 1px 3px rgba(18,18,18,.1);clip-path:inset(0 -6px -6px -6px)}
+      .dlc-filter .dlc-tags{flex:1;min-width:0;padding:0;margin:0;box-shadow:none;clip-path:none}
+      .dlc-sort{flex:none;display:flex;gap:2px;padding:2px;border-radius:6px;background:var(--fill, rgba(133,144,166,.14))}
+      .dlc-sort button{border:0;background:transparent;border-radius:4px;padding:4px 10px;font-size:13px;font-weight:500;color:#8590a6;cursor:pointer}
+      .dlc-sort button.on{background:#fff;color:#121212;box-shadow:0 1px 2px rgba(18,18,18,.1)}
+      @media(max-width:640px){.dlc-filter{padding:8px 14px}}
       @media(max-width:640px){.dlc-bar{padding:0 14px}.dlc-tabs{gap:18px}.dlc-card{padding:14px}.dlc-thumb{width:104px;height:72px}.dlc-acts{gap:16px}.dlc-card h3{font-size:16px}.dlc-excerpt{font-size:14px}.dlc-tags{padding:8px 14px}}
     `;
   }
@@ -6642,8 +6649,10 @@
     const GRADS = [["#ffe3ea", "#fff1dc"], ["#dfeeff", "#ece6ff"], ["#dcf6ea", "#e6f6ff"], ["#fff3cc", "#ffe0d6"], ["#efe5ff", "#ffe3f1"], ["#e5f0ff", "#e9fff6"]];
     const KIND = { note: copy("Note", "笔记", "筆記"), buddy: copy("Find buddies", "找搭子", "找搭子"), poll: copy("Poll", "投票", "投票"), who: copy("Who's real", "谁是本人", "誰是本人"), link: copy("Link", "分享链接", "分享連結") };
     const WHO_QS = ["暗恋的人突然发来「在吗」，你回什么？", "室友凌晨两点还在打游戏，你怎么说？", "用一句话介绍你自己", "期末周凌晨三点，你在干嘛？", "你妈问「有对象了吗」，你怎么答？", "朋友找你借 500 块，你怎么回？"];
-    const TABS = [["recommend", copy("For you", "推荐", "推薦")], ["latest", copy("Latest", "最新", "最新")], ["school", copy("My school", "同校", "同校")],
-      ["buddy", copy("Buddies", "找搭子", "找搭子")], ["poll", copy("Polls", "投票", "投票")], ["who", copy("Who's real", "谁是本人", "誰是本人")], ["saved", copy("Saved", "收藏", "收藏")]];
+    // 最新 is a sort switch, 投票 and 谁是本人 share 互动, 收藏 lives on the profile page
+    const TABS = [["recommend", copy("For you", "推荐", "推薦")], ["school", copy("My school", "同校", "同校")],
+      ["buddy", copy("Buddies", "找搭子", "找搭子")], ["play", copy("Games", "互动", "互動")]];
+    let sort = "hot";
     const SUGGESTED_TAGS = ["学习氛围", "周末计划", "吃喝", "求助", "宿舍日常", "运动", "考研", "实习"];
     const ACTIVITIES = ["约自习", "约饭", "约运动", "约看展", "约旅行", "约游戏", "其他"];
     let tab = "recommend";
@@ -6656,7 +6665,7 @@
     root.innerHTML = `
       <div class="dlc-bar"><div class="dlc-tabs">${TABS.map(([k, label]) => `<button type="button" data-tab="${k}" class="${k === tab ? "on" : ""}">${label}</button>`).join("")}</div>
         <button type="button" class="dlc-new">＋ ${copy("Post", "发布", "發布")}</button></div>
-      <div class="dlc-tags"></div>
+      <div class="dlc-filter"><div class="dlc-sort"><button type="button" data-sort="hot" class="on">${copy("Popular", "热门", "熱門")}</button><button type="button" data-sort="new">${copy("Newest", "最新", "最新")}</button></div><div class="dlc-tags"></div></div>
       <div class="dlc-grid"><div class="dlc-empty">${copy("Loading…", "正在加载…", "正在載入…")}</div></div>`;
     if (oldComposer && oldComposer.parentNode) oldComposer.before(root);
     else feedColumn.appendChild(root);
@@ -6710,6 +6719,7 @@
 
     const load = async () => {
       const params = new URLSearchParams({ tab, tag: tagFilter });
+      if (sort === "new") params.set("sort", "new");
       if (token) params.set("user_token", token);
       const res = await getJSON(`/api/community/v2/feed?${params}`);
       if (!res || !res.ok) { grid.innerHTML = `<div class="dlc-empty">${copy("Community is unavailable right now.", "社区暂时打不开，稍后再试。", "社群暫時打不開，稍後再試。")}</div>`; return; }
@@ -6718,7 +6728,19 @@
       const tags = res.hot_tags || [];
       tagsBar.innerHTML = tags.map((t) => `<button type="button" data-tag="${escapeHtml(t)}" class="${t === tagFilter ? "on" : ""}">#${escapeHtml(t)}</button>`).join("");
       tagsBar.style.display = tags.length ? "" : "none";
+      const pending = read(STORAGE.communityOpenPost, null);
+      if (pending && pending.id) {
+        localStorage.removeItem(STORAGE.communityOpenPost);
+        if (!posts.find((x) => x.id === pending.id)) posts.push(pending);
+        openDetail(pending.id);
+      }
     };
+    root.querySelector(".dlc-sort").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sort]"); if (!b || b.dataset.sort === sort) return;
+      sort = b.dataset.sort;
+      root.querySelectorAll(".dlc-sort button").forEach((x) => x.classList.toggle("on", x === b));
+      load();
+    });
 
     const like = async (id) => {
       if (requireLogin && !requireLogin()) return null;
@@ -8340,18 +8362,18 @@
     const aiDrafts = [
       copy(
         "What is one small campus problem Darlink should help solve first? #Darlink #CampusPulse #DigitalTwin",
-        "你希望 Darlink 社区先帮大家解决哪一个小但真实的校园问题？ #Darlink #CampusPulse #DigitalTwin",
-        "你希望 Darlink 社群先幫大家解決哪一個小但真實的校園問題？ #Darlink #CampusPulse #DigitalTwin",
+        "你希望 Darlink 社区先帮大家解决哪一个小但真实的校园问题？ #Darlink #校园日常 #数字分身",
+        "你希望 Darlink 社群先幫大家解決哪一個小但真實的校園問題？ #Darlink #校園日常 #數位分身",
       ),
       copy(
         "If your digital twin could introduce you to one kind of person this week, who would it be? #DigitalTwin #CampusPulse",
-        "如果你的分身这周可以帮你介绍一种人，你最想遇见谁？ #DigitalTwin #CampusPulse",
-        "如果你的數位人這週可以幫你介紹一種人，你最想遇見誰？ #DigitalTwin #CampusPulse",
+        "如果你的分身这周可以帮你介绍一种人，你最想遇见谁？ #数字分身 #校园日常",
+        "如果你的數位人這週可以幫你介紹一種人，你最想遇見誰？ #數位分身 #校園日常",
       ),
       copy(
         "Share one thing you are building, learning, or testing this week. Maybe someone here can join you. #CampusMakers #Darlink",
-        "分享一个你这周正在做、正在学、或正在测试的事情，也许这里有人可以一起加入。 #CampusMakers #Darlink",
-        "分享一個你這週正在做、正在學、或正在測試的事情，也許這裡有人可以一起加入。 #CampusMakers #Darlink",
+        "分享一个你这周正在做、正在学、或正在测试的事情，也许这里有人可以一起加入。 #一起做点事 #Darlink",
+        "分享一個你這週正在做、正在學、或正在測試的事情，也許這裡有人可以一起加入。 #一起做點事 #Darlink",
       ),
     ];
     const quickDraftForButton = (button) => {
@@ -8360,15 +8382,15 @@
       if (/study|学习|學習/.test(text)) {
         return copy(
           "Looking for a focused study block today. Anyone working on similar coursework or want to co-work quietly? #StudyVibes #CampusPulse",
-          "今天想找一个专注学习时段。有没有人在学类似课程，或者想一起安静自习？ #StudyVibes #CampusPulse",
-          "今天想找一個專注學習時段。有沒有人在學類似課程，或者想一起安靜自習？ #StudyVibes #CampusPulse",
+          "今天想找一个专注学习时段。有没有人在学类似课程，或者想一起安静自习？ #自习 #校园日常",
+          "今天想找一個專注學習時段。有沒有人在學類似課程，或者想一起安靜自習？ #自習 #校園日常",
         );
       }
       if (/weekend|周末|週末/.test(text)) {
         return copy(
           "Any weekend plans around campus? I am looking for something low-pressure: coffee, walk, study break, or a small event. #WeekendPlans #CampusPulse",
-          "周末校园附近有什么计划吗？想找一个轻松一点的安排：咖啡、散步、学习间隙，或者小活动。 #WeekendPlans #CampusPulse",
-          "週末校園附近有什麼計畫嗎？想找一個輕鬆一點的安排：咖啡、散步、學習間隙，或者小活動。 #WeekendPlans #CampusPulse",
+          "周末校园附近有什么计划吗？想找一个轻松一点的安排：咖啡、散步、学习间隙，或者小活动。 #周末计划 #校园日常",
+          "週末校園附近有什麼計畫嗎？想找一個輕鬆一點的安排：咖啡、散步、學習間隙，或者小活動。 #週末計畫 #校園日常",
         );
       }
       return "";
@@ -9646,6 +9668,44 @@
       loadProfileFriends(doc);
     });
     loadProfileFriends(doc);
+    loadProfileSaved(doc, api);
+  }
+
+  // 收藏 moved off the campus tabs: the posts you saved, on your own page
+  async function loadProfileSaved(doc, api) {
+    const token = authUserToken();
+    const bento = doc.querySelector("main section.grid");
+    if (!token || !bento) return;
+    appendStyle(doc, "profile-saved", `
+      .darlink-profile-saved h3{display:flex;align-items:baseline;gap:8px}
+      .darlink-profile-saved h3 small{font-size:13px;font-weight:500;color:#8590a6}
+      .darlink-saved-list{list-style:none;margin:0;padding:0}
+      .darlink-saved-list li+li{border-top:1px solid rgba(18,18,18,.06)}
+      .darlink-saved-list button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px 4px;cursor:pointer;border-radius:8px}
+      .darlink-saved-list button:hover{background:#f6f8fb}
+      .darlink-saved-list b{display:block;font-size:15px;line-height:1.45;color:#121212;font-weight:600}
+      .darlink-saved-list span{display:block;font-size:13px;color:#8590a6;margin-top:3px}
+      .darlink-saved-empty{font-size:14px;color:#8590a6;margin:0}`);
+    let card = bento.querySelector(".darlink-profile-saved");
+    if (!card) {
+      card = doc.createElement("section");
+      card.className = "md:col-span-12 glass-card rounded-xl p-8 darlink-profile-saved";
+      card.dataset.darlinkLocalControl = "true";
+      bento.appendChild(card);
+    }
+    const res = await getJSON(`/api/community/v2/feed?tab=saved&user_token=${encodeURIComponent(token)}`);
+    const posts = res && res.ok ? (res.posts || []) : [];
+    const title = (p) => normalize(p.title || (p.extra && p.extra.title) || String(p.body || "").split("\n")[0]).slice(0, 60);
+    card.innerHTML = `<h3 class="font-headline-md text-headline-md text-on-surface mb-2">${copy("Saved posts", "我的收藏", "我的收藏")}${posts.length ? `<small>${posts.length}</small>` : ""}</h3>
+      ${posts.length
+        ? `<ul class="darlink-saved-list">${posts.slice(0, 8).map((p, i) => `<li><button type="button" data-saved="${i}" data-darlink-local-control="true"><b>${escapeHtml(title(p))}</b><span>${escapeHtml((p.author && p.author.name) || "")}${p.like_count ? ` · ${p.like_count} ${copy("likes", "赞", "讚")}` : ""}</span></button></li>`).join("")}</ul>`
+        : `<p class="darlink-saved-empty">${copy("Nothing saved yet. Tap Save on a campus post to keep it here.", "还没有收藏。在校园里看到喜欢的帖子，点「收藏」就会出现在这里。", "還沒有收藏。在校園裡看到喜歡的帖子，點「收藏」就會出現在這裡。")}</p>`}`;
+    card.querySelector(".darlink-saved-list")?.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-saved]");
+      if (!b) return;
+      write(STORAGE.communityOpenPost, posts[Number(b.dataset.saved)]);
+      navigateFromFrame(doc, api, api?.page?.community || "community_campus_pulse_feed", { immediate: true });
+    });
   }
 
   function enhanceXiaodaFreeChat(doc) {
