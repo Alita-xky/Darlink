@@ -1117,7 +1117,10 @@
     const authEmail = normalizeEmail(read(STORAGE.auth, {})?.email || "");
     if (qEmail && qEmail !== key) return false;
     if (authEmail && authEmail !== key) return false;
-    return true;
+    // Only adopt leftovers that say they belong to this email. Leftovers with no owner
+    // (an earlier account whose session ended without logging out) must not be carried
+    // into a different account: that is how one user's card got published under another.
+    return qEmail === key || regEmail === key;
   }
 
   function migrateLegacyProgress(email) {
