@@ -5275,6 +5275,117 @@
     write(STORAGE.plazaFeed, { real_users: Array.from(byId.values()), demo_users: cache.demo_users || [], fetchedAt: cache.fetchedAt || Date.now() });
   }
 
+  // 带回知乎: Zhihu has no publish API, so we draft; the user edits, copies and posts it themselves.
+  function zhihuAnswerCss() {
+    return `
+      .dza-open{margin-right:8px}
+      .dza-modal{position:fixed;inset:0;z-index:300;background:rgba(18,18,18,.55);display:grid;place-items:center;padding:16px}
+      .dza-box{background:#fff;border-radius:8px;width:min(640px,96vw);max-height:92vh;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+      .dza-box h3{margin:0;font-size:18px;color:#121212;display:flex;align-items:center;gap:8px}
+      .dza-box h3 i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#1772f6;color:#fff;font-size:13px}
+      .dza-box p{margin:0;color:#8590a6;font-size:13px;line-height:1.6}
+      .dza-list{display:flex;flex-direction:column;gap:6px}
+      .dza-q{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid #ebebeb;border-radius:6px;padding:10px 12px;background:#fff;cursor:pointer}
+      .dza-q:hover,.dza-q.is-on{border-color:#1772f6;background:rgba(23,114,246,.04)}
+      .dza-q b{display:block;color:#121212;font-size:14px;font-weight:600;line-height:1.5}.dza-q small{color:#8590a6;font-size:12px}
+      .dza-url{width:100%;height:36px;border:1px solid #ebebeb;border-radius:4px;padding:0 10px;font-size:13px}
+      .dza-text{width:100%;min-height:280px;border:1px solid #ebebeb;border-radius:6px;padding:12px;font-size:15px;line-height:1.7;color:#121212;resize:vertical}
+      .dza-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+      .dza-acts button,.dza-acts a{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;border:1px solid #1772f6}
+      .dza-acts .is-primary{background:#1772f6;color:#fff}.dza-acts .is-ghost{background:#fff;color:#1772f6}.dza-acts .is-plain{border-color:#ebebeb;background:#fff;color:#444}
+      .dza-acts button:disabled{opacity:.6;cursor:wait}
+      .dza-status{color:#175199;font-size:13px;min-height:18px}
+    `;
+  }
+
+  async function openZhihuAnswerDraft(doc, getSessionId) {
+    appendStyle(doc, "zhihu-answer", zhihuAnswerCss());
+    const token = authUserToken();
+    const sessionId = getSessionId();
+    const modal = doc.createElement("div");
+    modal.className = "dza-modal";
+    modal.innerHTML = `<div class="dza-box" role="dialog"><h3><i>知</i>${copy("Turn this chat into a Zhihu answer", "带回知乎", "帶回知乎")}</h3><p>${copy("Loading questions…", "正在找这次聊天能回答的知乎问题…", "正在找這次聊天能回答的知乎問題…")}</p></div>`;
+    doc.body.appendChild(modal);
+    const box = modal.querySelector(".dza-box");
+    const close = () => modal.remove();
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+    const res = await getJSON(`/api/zhihu/answer-targets?user_token=${encodeURIComponent(token)}&session_id=${encodeURIComponent(sessionId || "")}`);
+    const targets = res?.ok ? res.targets || [] : [];
+    let picked = targets[0] || null;
+    box.innerHTML = `
+      <h3><i>知</i>${copy("Turn this chat into a Zhihu answer", "带回知乎", "帶回知乎")}</h3>
+      <p>${copy("Pick the question to answer. Darlink drafts it in your voice from this chat; you edit it and post it on Zhihu yourself.", "选一个要回答的知乎问题。Darlink 会按你的口吻，把这次聊天整理成回答草稿；你改好后自己发到知乎。", "選一個要回答的知乎問題。Darlink 會按你的口吻，把這次聊天整理成回答草稿；你改好後自己發到知乎。")}</p>
+      <div class="dza-list">${targets.map((t, i) => `<button type="button" class="dza-q${i === 0 ? " is-on" : ""}" data-i="${i}"><div><b>${escapeHtml(t.title)}</b><small>${escapeHtml(t.why || "")}</small></div></button>`).join("")}</div>
+      <input class="dza-url" placeholder="${copy("Or paste a Zhihu question link", "或者粘贴一个知乎问题链接 https://www.zhihu.com/question/...", "或者貼上一個知乎問題連結 https://www.zhihu.com/question/...")}">
+      <div class="dza-status" role="status">${res?.ok && !res.messages ? copy("Chat a little first, then come back.", "先聊几句再来整理吧。", "先聊幾句再來整理吧。") : ""}</div>
+      <div class="dza-acts">
+        <button type="button" class="is-plain" data-close>${copy("Close", "关闭", "關閉")}</button>
+        <button type="button" class="is-primary" data-draft>${copy("Draft the answer", "生成回答草稿", "生成回答草稿")}</button>
+      </div>`;
+    const status = box.querySelector(".dza-status");
+    box.querySelector("[data-close]").addEventListener("click", close);
+    box.querySelectorAll(".dza-q").forEach((btn) => btn.addEventListener("click", () => {
+      box.querySelectorAll(".dza-q").forEach((b) => b.classList.remove("is-on"));
+      btn.classList.add("is-on");
+      picked = targets[Number(btn.dataset.i)];
+      box.querySelector(".dza-url").value = "";
+    }));
+    box.querySelector("[data-draft]").addEventListener("click", async (event) => {
+      const pasted = box.querySelector(".dza-url").value.trim();
+      const target = pasted ? { url: pasted, title: "" } : picked;
+      if (!target?.url) {
+        status.textContent = copy("Pick a question or paste a link.", "先选一个问题，或粘贴问题链接。", "先選一個問題，或貼上問題連結。");
+        return;
+      }
+      event.currentTarget.disabled = true;
+      status.textContent = copy("Drafting… this takes a few seconds.", "正在整理成回答，需要几秒钟…", "正在整理成回答，需要幾秒鐘…");
+      const draft = await postJSON("/api/zhihu/draft-answer", { user_token: token, session_id: sessionId || "", question_url: target.url, question_title: target.title || "" });
+      if (!draft?.ok) {
+        event.currentTarget.disabled = false;
+        status.textContent = draft?.reason === "no_chat"
+          ? copy("Say a few things in this chat first.", "这次聊天里你还没说什么，先聊几句吧。", "這次聊天裡你還沒說什麼，先聊幾句吧。")
+          : draft?.reason === "bad_question_url"
+            ? copy("That isn't a Zhihu question link.", "这不是知乎问题链接。", "這不是知乎問題連結。")
+            : copy("Couldn't draft it. Please try again.", "没有生成成功，请再试一次。", "沒有生成成功，請再試一次。");
+        return;
+      }
+      showZhihuDraft(box, target, draft, close);
+    });
+  }
+
+  function showZhihuDraft(box, target, draft, close) {
+    box.innerHTML = `
+      <h3><i>知</i>${copy("Your answer draft", "回答草稿", "回答草稿")}</h3>
+      <p>${escapeHtml(target.title || draft.question_url)}${draft.answers_seen ? copy(` · read ${draft.answers_seen} existing answers`, ` · 参考了这个问题下的 ${draft.answers_seen} 个回答`, ` · 參考了這個問題下的 ${draft.answers_seen} 個回答`) : ""}</p>
+      <textarea class="dza-text">${escapeHtml(draft.draft)}</textarea>
+      <p>${copy("Edit it, then copy and paste it into the answer box on Zhihu. Darlink never posts for you. With the Darlink browser extension, you can also fill it in from the question page.", "改好后点「复制并打开知乎」，在问题页点「写回答」粘贴即可。Darlink 不会替你发布；装了 Darlink 浏览器插件的话，也可以在问题页直接填入。", "改好後點「複製並打開知乎」，在問題頁點「寫回答」貼上即可。Darlink 不會替你發布；裝了 Darlink 瀏覽器外掛的話，也可以在問題頁直接填入。")}</p>
+      <div class="dza-status" role="status"></div>
+      <div class="dza-acts">
+        <button type="button" class="is-plain" data-close>${copy("Close", "关闭", "關閉")}</button>
+        <button type="button" class="is-ghost" data-copy>${copy("Copy", "复制", "複製")}</button>
+        <button type="button" class="is-primary" data-go>${copy("Copy and open Zhihu", "复制并打开知乎", "複製並打開知乎")}</button>
+      </div>`;
+    const text = box.querySelector(".dza-text");
+    const status = box.querySelector(".dza-status");
+    const copyText = async () => {
+      try {
+        await (box.ownerDocument.defaultView.navigator.clipboard || navigator.clipboard).writeText(text.value);
+        status.textContent = copy("Copied.", "已复制。", "已複製。");
+        return true;
+      } catch (_) {
+        text.select();
+        status.textContent = copy("Select all and copy (Ctrl/Cmd + C).", "请全选后手动复制（Ctrl/Cmd + C）。", "請全選後手動複製（Ctrl/Cmd + C）。");
+        return false;
+      }
+    };
+    box.querySelector("[data-close]").addEventListener("click", close);
+    box.querySelector("[data-copy]").addEventListener("click", copyText);
+    box.querySelector("[data-go]").addEventListener("click", async () => {
+      await copyText();
+      window.open(draft.question_url, "_blank", "noopener");
+    });
+  }
+
   // 「你和TA的契合度」: a picture card (canvas → PNG) people can save or share.
   function fitCardCss() {
     return `
@@ -9497,6 +9608,14 @@
       friendBtn.className = "darlink-friend-request-btn";
       friendBtn.dataset.darlinkLocalControl = "true";
       setFriendBtnState("idle");
+      const zhihuBtn = doc.createElement("button");
+      zhihuBtn.type = "button";
+      zhihuBtn.className = "darlink-friend-request-btn is-secondary dza-open";
+      zhihuBtn.dataset.darlinkLocalControl = "true";
+      zhihuBtn.textContent = copy("Turn into a Zhihu answer", "带回知乎", "帶回知乎");
+      zhihuBtn.title = copy("Draft a Zhihu answer from this chat", "把这次聊天整理成一篇知乎回答草稿", "把這次聊天整理成一篇知乎回答草稿");
+      zhihuBtn.addEventListener("click", () => openZhihuAnswerDraft(doc, () => sessionId));
+      actions.appendChild(zhihuBtn);
       actions.appendChild(friendBtn);
       header.appendChild(actions);
       await loadFriendStatus();

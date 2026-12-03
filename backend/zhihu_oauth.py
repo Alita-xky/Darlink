@@ -118,6 +118,7 @@ def _first(d: dict, *keys, default=""):
 
 
 def normalize_user(raw: dict) -> dict:
+    print(f"zhihu user info fields: {sorted(raw.keys())}")
     uid = str(_first(raw, "uid", "id", "user_id", "url_token", "urlToken", "hash_id"))
     return {
         "uid": uid,
@@ -137,11 +138,16 @@ async def _open_api(client: httpx.AsyncClient, path: str, oauth_token: str, para
     headers = {"Authorization": f"Bearer {secret}", "X-Request-Timestamp": str(int(time.time())), "Content-Type": "application/json"}
     if oauth_token:
         headers["X-OAuth-Token"] = oauth_token
-    try:
-        res = await client.get(f"{API}/{path}", params=params, headers=headers)
-        data = res.json()
-    except Exception as exc:  # one missing source must not break login
-        print(f"⚠ zhihu {path}: {type(exc).__name__}: {exc}")
+    data = None
+    for attempt in range(3):
+        try:
+            res = await client.get(f"{API}/{path}", params=params, headers=headers)
+            data = res.json()
+            break
+        except Exception as exc:  # one missing source must not break login
+            print(f"⚠ zhihu {path} (try {attempt + 1}): {type(exc).__name__}: {exc}")
+            await asyncio.sleep(0.6 * (attempt + 1))
+    if not isinstance(data, dict):
         return {}
     if data.get("Code") != 0:
         print(f"⚠ zhihu {path}: code={data.get('Code')} {data.get('Message')}")
@@ -155,13 +161,12 @@ def _clean(text, limit: int) -> str:
 
 
 async def import_snapshot(oauth_token: str) -> dict:
+    # one at a time: parallel calls got their connections dropped (EndOfStream) in testing
     async with httpx.AsyncClient(timeout=10.0) as client:
-        contents, liked, followees, saves = await asyncio.gather(
-            _open_api(client, "user/contents", oauth_token, {"ContentType": "all", "Limit": 50}),
-            _open_api(client, "user/contents", oauth_token, {"ContentType": "all", "Limit": 20, "SortField": "like_count"}),
-            _open_api(client, "user/followees", oauth_token, {"Limit": 50}),
-            _open_api(client, "user/collections", oauth_token, {"Limit": 30}),
-        )
+        contents = await _open_api(client, "user/contents", oauth_token, {"ContentType": "all", "Limit": 50})
+        liked = await _open_api(client, "user/contents", oauth_token, {"ContentType": "all", "Limit": 20, "SortField": "like_count"})
+        followees = await _open_api(client, "user/followees", oauth_token, {"Limit": 50})
+        saves = await _open_api(client, "user/collections", oauth_token, {"Limit": 30})
     seen = set()
     items = []
     for raw in (contents.get("Items") or []) + (liked.get("Items") or []):
@@ -201,7 +206,7 @@ async def import_snapshot(oauth_token: str) -> dict:
 
 
 # ---------------- digest ----------------
-_FILLER = re.compile(r"如何|什么|为什么|怎么|怎样|看待|是否|哪些|有没有|可以|觉得|一个|我们|你们|他们|自己|这个|那个|现在|时候|大家|应该|问题|评价|体验|感受")
+_FILLER = re.compile(r"如何|什么|为什么|怎么|怎样|看待|是否|哪些|有没有|可以|觉得|一个|我们|你们|他们|自己|这个|那个|现在|时候|大家|应该|问题|评价|体验|感受|公众号|全网|分享|关注|知乎|回答|作者|博主|主页|欢迎|合作|同名|私信|签约")
 
 
 def _keywords(texts: List[str], top: int = 6) -> List[str]:
@@ -233,7 +238,7 @@ def rule_digest(user: dict, snap: dict) -> dict:
     titles = [c["title"] for c in contents if c.get("title")]
     saved_titles = [c["title"] for c in snap.get("collections") or [] if c.get("title")]
     follows = snap.get("followees") or []
-    topics = _keywords(titles + saved_titles + [f.get("headline", "") for f in follows])
+    topics = _keywords(titles + saved_titles)  # followee headlines are mostly bios and ads, too noisy
     by_type = Counter(c.get("type") for c in contents)
     top = sorted(contents, key=lambda c: c.get("likes", 0), reverse=True)[:5]
     return {
