@@ -24,6 +24,7 @@
     profileEditMode: "darlink-profile-edit-mode",
     pathInlineEdit: "darlink-path-inline-edit",
     selfChatSession: "darlink-self-chat-session",
+    zhihu: "darlink-zhihu-import",
   };
 
   const DARLINK_TEST_AUTH_CODE = "000000";
@@ -1138,6 +1139,7 @@
       STORAGE.pathInlineEdit,
       STORAGE.avatarDraft,
       STORAGE.selfChatSession,
+      STORAGE.zhihu,
     ].forEach((key) => localStorage.removeItem(key));
   }
 
@@ -2705,6 +2707,7 @@
     if (!card || card.dataset.enhanced) return;
     card.dataset.enhanced = "true";
     const t = tr();
+    const zhihuReturn = takeZhihuLoginParams();
     const remembered = read(STORAGE.remembered, {});
     if (remembered && remembered.password) {
       // older builds stored the password in plain text; keep only the email
@@ -2712,7 +2715,7 @@
       write(STORAGE.remembered, remembered);
     }
     const auth = read(STORAGE.auth, null);
-    if (auth?.email && getUserProgress(auth.email) && hasCompletedOnboarding(auth.email)) {
+    if (!zhihuReturn.ticket && auth?.email && getUserProgress(auth.email) && hasCompletedOnboarding(auth.email)) {
       clearActiveUserSessionStorage();
       restoreOnboardingProgress(getUserProgress(auth.email));
       syncOnboardingProfileFromServer().finally(() => {
@@ -2752,6 +2755,7 @@
           ${icon("arrow_forward")}
         </button>
       </form>
+      ${zhihuLoginMarkup()}
       <p class="text-center text-xs text-on-surface-variant/60 relative z-10">${useTestAuth ? testAuthCopy("notice") : t.emailHint}</p>
     `;
     localizeStatic(doc, "login");
@@ -2857,6 +2861,133 @@
     };
     form.addEventListener("submit", handleLoginSubmit);
     form.querySelector("button[type='submit']").addEventListener("click", handleLoginSubmit);
+    bindZhihuLogin(card, api, setStatus, zhihuReturn);
+  }
+
+  // ---- 用知乎账号登录 ----
+  // The backend does the OAuth dance and the import, then sends the browser back here with a
+  // one-time ticket (?zhihu_login=...) that we swap for a normal Darlink session.
+  function appWindow() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.location.href) return window.parent;
+    } catch (_) {}
+    return window;
+  }
+
+  function takeZhihuLoginParams() {
+    const top = appWindow();
+    const params = new URLSearchParams(top.location.search || "");
+    const out = { ticket: params.get("zhihu_login") || "", error: params.get("zhihu_error") || "" };
+    if (out.ticket || out.error) {
+      params.delete("zhihu_login");
+      params.delete("zhihu_error");
+      const query = params.toString();
+      try {
+        top.history.replaceState(top.history.state, "", `${top.location.pathname}${query ? `?${query}` : ""}${top.location.hash}`);
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  function zhihuLoginMarkup() {
+    return `
+      <div class="darlink-zhihu-login relative z-10" data-zhihu-login hidden>
+        <div class="darlink-auth-or"><span>${copy("or", "或", "或")}</span></div>
+        <button type="button" class="darlink-zhihu-btn" data-action="zhihu-login">
+          <span class="darlink-zhihu-mark" aria-hidden="true">知</span>
+          ${copy("Continue with Zhihu", "用知乎账号登录", "用知乎帳號登入")}
+        </button>
+        <p class="darlink-zhihu-note">${copy(
+          "We read the answers, articles, pins, follows and saves you made public on Zhihu, so your twin needs fewer questions.",
+          "授权后读取你在知乎公开的回答、文章、想法、关注和收藏，少填问卷，更快生成你的分身。",
+          "授權後讀取你在知乎公開的回答、文章、想法、關注和收藏，少填問卷，更快生成你的分身。"
+        )}</p>
+      </div>`;
+  }
+
+  function zhihuErrorCopy(code) {
+    if (code === "denied") return copy("Zhihu sign-in was cancelled.", "你取消了知乎授权。", "你取消了知乎授權。");
+    if (code === "not_configured") return copy("Zhihu sign-in is not set up on this server yet.", "这个环境还没配置知乎登录。", "這個環境還沒配置知乎登入。");
+    return copy("Zhihu sign-in failed. Please try again or use email.", "知乎登录没有成功，请再试一次，或用邮箱登录。", "知乎登入沒有成功，請再試一次，或用郵箱登入。");
+  }
+
+  function bindZhihuLogin(card, api, setStatus, zhihuReturn) {
+    const box = card.querySelector("[data-zhihu-login]");
+    const button = card.querySelector("[data-action='zhihu-login']");
+    getJSON("/api/auth/zhihu/status").then((res) => {
+      if (box && res?.enabled) box.hidden = false;
+    });
+    button?.addEventListener("click", () => {
+      const top = appWindow();
+      const returnTo = `${top.location.origin}${top.location.pathname}${top.location.search}#${encodeURIComponent(api.page.login)}`;
+      button.disabled = true;
+      setStatus(copy("Opening Zhihu…", "正在打开知乎授权页…", "正在打開知乎授權頁…"));
+      top.location.href = resolveApiUrl(`/api/auth/zhihu/start?return_to=${encodeURIComponent(returnTo)}`);
+    });
+    if (zhihuReturn.error) setStatus(zhihuErrorCopy(zhihuReturn.error), "error");
+    if (zhihuReturn.ticket) completeZhihuLogin(api, setStatus, zhihuReturn.ticket, button);
+  }
+
+  async function completeZhihuLogin(api, setStatus, ticket, button) {
+    if (button) button.disabled = true;
+    setStatus(copy("Signed in with Zhihu. Reading your public posts…", "知乎授权成功，正在读取你的公开内容…", "知乎授權成功，正在讀取你的公開內容…"));
+    const res = await postJSON("/api/auth/zhihu/ticket", { ticket });
+    if (!res.ok || !res.session?.email) {
+      if (button) button.disabled = false;
+      setStatus(copy("That Zhihu sign-in expired. Please tap the button again.", "这次知乎登录已过期，请再点一次「用知乎账号登录」。", "這次知乎登入已過期，請再點一次「用知乎帳號登入」。"), "error");
+      return;
+    }
+    const session = res.session;
+    persistCurrentUserProgressBeforeSwitch(session.email);
+    write(STORAGE.auth, session);
+    let destination = prepareLoginForEmail(session.email);
+    if (destination === "home") await syncOnboardingProfileFromServer();
+    else if ((await syncOnboardingProfileFromServer()) && hasCompletedOnboarding(session.email)) destination = "home";
+    const prof = await getJSON(`/api/user/zhihu-profile?user_token=${encodeURIComponent(session.token)}`);
+    if (prof?.ok && prof.linked) {
+      write(STORAGE.zhihu, { digest: prof.digest || {}, rich: Boolean(prof.rich) });
+      if (destination !== "home") {
+        const questionnaire = { ...(read(STORAGE.questionnaire, {}) || {}) };
+        Object.entries(prof.prefill || {}).forEach(([key, value]) => {
+          if (value && !questionnaire[key]) questionnaire[key] = value;
+        });
+        questionnaire.email = session.email;
+        write(STORAGE.questionnaire, questionnaire);
+      }
+    }
+    const name = session.zhihu_name || "";
+    setStatus(destination === "home"
+      ? copy(`Welcome back${name ? `, ${name}` : ""}.`, `欢迎回来${name ? `，${name}` : ""}，正在进入首页。`, `歡迎回來${name ? `，${name}` : ""}，正在進入首頁。`)
+      : copy("Got your Zhihu profile. A few quick questions next.", "已读取你的知乎，接下来只需补几个问题。", "已讀取你的知乎，接下來只需補幾個問題。"), "success");
+    window.setTimeout(() => api.navigate(destination === "home" ? api.page.home : api.page.onboard1, { replace: true }), 600);
+  }
+
+  function zhihuImportBanner() {
+    const data = read(STORAGE.zhihu, null);
+    const digest = data?.digest;
+    if (!digest) return "";
+    const c = digest.counts || {};
+    const name = escapeHtml(digest.nickname || "");
+    const stats = [
+      c.answers ? copy(`${c.answers} answers`, `${c.answers} 个回答`, `${c.answers} 個回答`) : "",
+      c.articles ? copy(`${c.articles} articles`, `${c.articles} 篇文章`, `${c.articles} 篇文章`) : "",
+      c.pins ? copy(`${c.pins} pins`, `${c.pins} 条想法`, `${c.pins} 條想法`) : "",
+      c.followees ? copy(`follows ${c.followees}`, `关注 ${c.followees} 人`, `關注 ${c.followees} 人`) : "",
+      c.collections ? copy(`${c.collections} saves`, `${c.collections} 条收藏`, `${c.collections} 條收藏`) : "",
+    ].filter(Boolean).join(" · ");
+    const topics = (digest.topics || []).slice(0, 5).map((x) => `<em>${escapeHtml(x)}</em>`).join("");
+    const body = data.rich
+      ? copy("Your nickname and three words are filled in from Zhihu. Edit anything; your twin will also carry these interests.", "昵称和「三个词」已按你的知乎预填，可以直接改；你的分身也会带上这些兴趣。", "暱稱和「三個詞」已按你的知乎預填，可以直接改；你的分身也會帶上這些興趣。")
+      : copy("Your Zhihu has little public content, so please fill in the questions below.", "你的知乎公开内容不多，下面的问题还需要你自己填一下。", "你的知乎公開內容不多，下面的問題還需要你自己填一下。");
+    return `
+      <div class="darlink-zhihu-import">
+        <div class="darlink-zhihu-import-head">
+          ${digest.avatar ? `<img src="${escapeHtml(digest.avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="darlink-zhihu-mark">知</span>`}
+          <div><b>${copy("Read from your Zhihu", "已读取你的知乎", "已讀取你的知乎")}${name ? ` · ${name}` : ""}</b><small>${escapeHtml(stats || digest.headline || "")}</small></div>
+        </div>
+        ${topics ? `<div class="darlink-zhihu-import-topics">${topics}</div>` : ""}
+        <p>${body}</p>
+      </div>`;
   }
 
   function chatStateKey(phase) {
@@ -3015,7 +3146,7 @@
   }
 
   function enhanceStep1Questionnaire(doc, api) {
-    injectStyle(doc, sharedCss() + onboardingCss() + step1QuestionnaireCss());
+    injectStyle(doc, sharedCss() + onboardingCss() + step1QuestionnaireCss() + zhihuImportCss());
     const t = tr();
     const saved = read(STORAGE.questionnaire, {}) || {};
     const authEmail = currentUserEmail();
@@ -3035,6 +3166,7 @@
               <h1>${t.panelFoundation}</h1>
               <p>${t.formCaption || copy("Fill in your basics once.", "一次性填写基础信息。", "一次性填寫基礎資訊。")}</p>
             </div>
+            ${zhihuImportBanner()}
             <form id="darlinkStep1Form" class="darlink-step1-form" novalidate>
               <div class="darlink-step1-fields" id="darlinkStep1Fields">
                 ${step1FormFields().map((field) => renderStep1Field(field, saved[field.id] || "")).join("")}
@@ -9766,6 +9898,24 @@
       .darlink-auth-input{border-radius:18px;padding:14px 16px;width:100%}.darlink-auth-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
       .darlink-remember{display:flex;align-items:center;gap:8px;color:#444444;font-size:13px;font-weight:700}.darlink-auth-status{min-height:22px;font-size:13px;font-weight:750;color:#175199}
       .darlink-auth-status[data-tone='error']{color:#ba1a1a}.darlink-auth-status[data-tone='success']{color:#175199}
+      .darlink-zhihu-login{display:flex;flex-direction:column;gap:10px}.darlink-zhihu-login[hidden]{display:none}
+      .darlink-auth-or{display:flex;align-items:center;gap:12px;color:#8590a6;font-size:12px}.darlink-auth-or:before,.darlink-auth-or:after{content:"";flex:1;height:1px;background:#ebebeb}
+      .darlink-zhihu-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;border-radius:999px;border:1px solid #1772f6;background:#fff;color:#1772f6;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s}
+      .darlink-zhihu-btn:hover{background:rgba(23,114,246,.06)}.darlink-zhihu-btn:disabled{opacity:.6;cursor:wait}
+      .darlink-zhihu-note{margin:0;color:#8590a6;font-size:12px;line-height:1.6;text-align:center}
+    ` + zhihuImportCss();
+  }
+
+  function zhihuImportCss() {
+    return `
+      .darlink-zhihu-mark{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#1772f6;color:#fff;font-size:14px;font-weight:800;line-height:1}
+      .darlink-zhihu-import{margin:0 0 18px;padding:14px 16px;border-radius:8px;background:rgba(23,114,246,.06);border:1px solid rgba(23,114,246,.18)}
+      .darlink-zhihu-import-head{display:flex;align-items:center;gap:10px}.darlink-zhihu-import-head img{width:36px;height:36px;border-radius:6px;object-fit:cover}
+      .darlink-zhihu-import-head .darlink-zhihu-mark{width:36px;height:36px;font-size:18px}
+      .darlink-zhihu-import-head b{display:block;color:#121212;font-size:15px}.darlink-zhihu-import-head small{display:block;color:#8590a6;font-size:12px;margin-top:2px}
+      .darlink-zhihu-import-topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      .darlink-zhihu-import-topics em{font-style:normal;padding:3px 10px;border-radius:999px;background:#fff;color:#175199;font-size:12px;font-weight:600}
+      .darlink-zhihu-import p{margin:10px 0 0;color:#444;font-size:13px;line-height:1.6}
     `;
   }
 

@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 import crud
+import zhihu_oauth
 import embeddings
 from db import SessionLocal
 from fastapi import APIRouter, Query
@@ -235,6 +236,11 @@ async def onboarding_complete(req: OnboardingCompleteReq):
         req.twinName,
         req.twinTags,
     )
+    # Zhihu login: the imported Zhihu portrait seeds the twin and the matching text.
+    zhihu_md = zhihu_oauth.digest_markdown((zhihu_oauth.load_zhihu(user.id) or {}).get("digest") or {})
+    if zhihu_md:
+        skill_md = f"{skill_md.rstrip()}\n\n{zhihu_md}\n"
+        profile_text = f"{profile_text}\n{zhihu_md}"
     vector = embeddings.embed_text(profile_text)
     category = _intent_category(req.intent)
     paths_to_publish = _collect_paths_to_publish(req)

@@ -1,0 +1,345 @@
+"""Zhihu account login (OAuth 2.0 authorization code) and the Zhihu "seed" for a new twin.
+
+Flow (https://developer.zhihu.com/docs -> 接入知乎 OAuth):
+  1. /api/auth/zhihu/start sends the browser to openapi.zhihu.com/authorize
+  2. Zhihu redirects to ZHIHU_OAUTH_REDIRECT_URI?authorization_code=...
+  3. we swap the code for an access_token (valid ~1 h, no refresh token), read the user,
+     and right away import what the user allowed us to see: their public creations
+     (answers / articles / pins / questions: title + summary), who they follow and recent
+     saves. That snapshot, plus a short digest of it, is kept in UserProfile.meta["zhihu"].
+  4. the browser goes back to Darlink with a one-time ticket (never the session token in a URL).
+
+The digest seeds the twin: onboarding prefill (nickname, three words), and a
+"来自知乎的我" section that user_onboarding appends to the twin skill and to the
+matching text. Users with an empty Zhihu account just get the normal questionnaire.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import re
+import secrets
+import time
+from collections import Counter
+from typing import Dict, List, Optional
+from urllib.parse import urlencode
+
+import httpx
+
+import crud
+from db import SessionLocal
+from models import UserProfile
+
+AUTHORIZE_URL = "https://openapi.zhihu.com/authorize"
+TOKEN_URL = "https://openapi.zhihu.com/access_token"
+USER_URL = "https://openapi.zhihu.com/user"
+API = "https://developer.zhihu.com/api/v1"
+
+_TICKETS: Dict[str, dict] = {}  # one-time ticket -> {"session": ..., "at": ts}
+_TICKET_TTL = 180
+
+
+def app_id() -> str:
+    return os.getenv("ZHIHU_OAUTH_APP_ID", "").strip()
+
+
+def app_key() -> str:
+    return os.getenv("ZHIHU_OAUTH_APP_KEY", "").strip()
+
+
+def redirect_uri() -> str:
+    return os.getenv("ZHIHU_OAUTH_REDIRECT_URI", "").strip()
+
+
+def configured() -> bool:
+    return bool(app_id() and app_key() and redirect_uri())
+
+
+def authorize_url() -> str:
+    return f"{AUTHORIZE_URL}?{urlencode({'redirect_uri': redirect_uri(), 'app_id': app_id(), 'response_type': 'code'})}"
+
+
+# ---------------- tickets ----------------
+def issue_ticket(session: dict) -> str:
+    now = time.time()
+    for key in [k for k, v in _TICKETS.items() if now - v["at"] > _TICKET_TTL]:
+        _TICKETS.pop(key, None)
+    ticket = secrets.token_urlsafe(24)
+    _TICKETS[ticket] = {"session": session, "at": now}
+    return ticket
+
+
+def redeem_ticket(ticket: str) -> Optional[dict]:
+    item = _TICKETS.pop(ticket or "", None)
+    if not item or time.time() - item["at"] > _TICKET_TTL:
+        return None
+    return item["session"]
+
+
+# ---------------- Zhihu calls ----------------
+async def exchange_code(client: httpx.AsyncClient, code: str) -> str:
+    res = await client.post(
+        TOKEN_URL,
+        data={
+            "app_id": app_id(),
+            "app_key": app_key(),
+            "grant_type": "authorization_code",
+            "redirect_uri": redirect_uri(),
+            "code": code,
+        },
+    )
+    data = res.json()
+    inner = data.get("data") if isinstance(data, dict) else None
+    token = None
+    if isinstance(data, dict):
+        token = data.get("access_token") or (inner.get("access_token") if isinstance(inner, dict) else None)
+    if not token:
+        raise RuntimeError(f"token exchange failed: {str(data)[:200]}")
+    return token
+
+
+async def fetch_user(client: httpx.AsyncClient, token: str) -> dict:
+    res = await client.get(USER_URL, headers={"Authorization": f"Bearer {token}"})
+    data = res.json()
+    if isinstance(data, dict) and isinstance(data.get("data"), dict):
+        data = data["data"]
+    if not isinstance(data, dict) or data.get("code") not in (None, 0):
+        raise RuntimeError(f"user info failed: {str(data)[:200]}")
+    return data
+
+
+def _first(d: dict, *keys, default=""):
+    for k in keys:
+        v = d.get(k)
+        if v not in (None, ""):
+            return v
+    return default
+
+
+def normalize_user(raw: dict) -> dict:
+    uid = str(_first(raw, "uid", "id", "user_id", "url_token", "urlToken", "hash_id"))
+    return {
+        "uid": uid,
+        "name": str(_first(raw, "fullname", "name", "nickname", "Fullname", default="知乎用户")),
+        "headline": str(_first(raw, "headline", "Headline", "description")),
+        "avatar": str(_first(raw, "avatar_url", "avatar", "AvatarUrl")),
+        "url_token": str(_first(raw, "url_token", "urlToken", "UrlToken")),
+        "gender": _first(raw, "gender", "Gender", default=None),
+        "email": str(_first(raw, "email")),
+    }
+
+
+async def _open_api(client: httpx.AsyncClient, path: str, oauth_token: str, params: dict) -> dict:
+    secret = os.getenv("ZHIHU_ACCESS_SECRET", "").strip()
+    if not secret:
+        return {}
+    headers = {"Authorization": f"Bearer {secret}", "X-Request-Timestamp": str(int(time.time())), "Content-Type": "application/json"}
+    if oauth_token:
+        headers["X-OAuth-Token"] = oauth_token
+    try:
+        res = await client.get(f"{API}/{path}", params=params, headers=headers)
+        data = res.json()
+    except Exception as exc:  # one missing source must not break login
+        print(f"⚠ zhihu {path}: {type(exc).__name__}: {exc}")
+        return {}
+    if data.get("Code") != 0:
+        print(f"⚠ zhihu {path}: code={data.get('Code')} {data.get('Message')}")
+        return {}
+    return data.get("Data") or {}
+
+
+def _clean(text, limit: int) -> str:
+    text = re.sub(r"<[^>]+>", " ", str(text or ""))
+    return re.sub(r"\s+", " ", text).strip()[:limit]
+
+
+async def import_snapshot(oauth_token: str) -> dict:
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        contents, liked, followees, saves = await asyncio.gather(
+            _open_api(client, "user/contents", oauth_token, {"ContentType": "all", "Limit": 50}),
+            _open_api(client, "user/contents", oauth_token, {"ContentType": "all", "Limit": 20, "SortField": "like_count"}),
+            _open_api(client, "user/followees", oauth_token, {"Limit": 50}),
+            _open_api(client, "user/collections", oauth_token, {"Limit": 30}),
+        )
+    seen = set()
+    items = []
+    for raw in (contents.get("Items") or []) + (liked.get("Items") or []):
+        url = raw.get("Url") or ""
+        if url in seen:
+            continue
+        seen.add(url)
+        items.append({
+            "type": raw.get("ContentType") or "",
+            "title": _clean(raw.get("Title"), 120),
+            "summary": _clean(raw.get("Summary"), 280),
+            "url": url,
+            "likes": int(raw.get("LikeCount") or 0),
+            "created_at": int(raw.get("CreatedAt") or 0),
+        })
+    follow = [{
+        "name": _clean(f.get("Fullname"), 40),
+        "headline": _clean(f.get("Headline"), 80),
+        "url": f.get("Url") or "",
+        "followers": int(f.get("FollowerCount") or 0),
+    } for f in (followees.get("Items") or [])]
+    saved = [{
+        "type": s.get("ContentType") or "",
+        "title": _clean(s.get("Title"), 120),
+        "summary": _clean(s.get("Summary"), 200),
+        "url": s.get("Url") or "",
+        "folders": [_clean(f.get("Title"), 30) for f in (s.get("Favlists") or [])],
+    } for s in (saves.get("Items") or [])]
+    return {
+        "contents": items,
+        "contents_total": int(((contents.get("Paging") or {}).get("Totals")) or len(items)),
+        "followees": follow,
+        "followees_total": int(((followees.get("Paging") or {}).get("Totals")) or len(follow)),
+        "collections": saved,
+        "fetched_at": int(time.time()),
+    }
+
+
+# ---------------- digest ----------------
+_FILLER = re.compile(r"如何|什么|为什么|怎么|怎样|看待|是否|哪些|有没有|可以|觉得|一个|我们|你们|他们|自己|这个|那个|现在|时候|大家|应该|问题|评价|体验|感受")
+
+
+def _keywords(texts: List[str], top: int = 6) -> List[str]:
+    """Topics without a segmenter: 2-4 character pieces that show up in at least two items."""
+    df: Counter = Counter()
+    for text in texts:
+        grams = set()
+        for run in re.findall(r"[\u4e00-\u9fff]+", text or ""):
+            for n in (4, 3, 2):
+                for i in range(len(run) - n + 1):
+                    piece = run[i:i + n]
+                    if not _FILLER.search(piece) and not re.search(r"[的了是在和与或也就都吗呢吧啊么着过]", piece):
+                        grams.add(piece)
+        grams.update(w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9+#.]{1,20}", text or ""))
+        df.update(grams)
+    ranked = sorted((g for g, c in df.items() if c >= 2), key=lambda g: (-df[g] * min(len(g), 4), -len(g)))
+    picked: List[str] = []
+    for g in ranked:
+        if any(g in p or p in g for p in picked):
+            continue
+        picked.append(g)
+        if len(picked) >= top:
+            break
+    return picked
+
+
+def rule_digest(user: dict, snap: dict) -> dict:
+    contents = snap.get("contents") or []
+    titles = [c["title"] for c in contents if c.get("title")]
+    saved_titles = [c["title"] for c in snap.get("collections") or [] if c.get("title")]
+    follows = snap.get("followees") or []
+    topics = _keywords(titles + saved_titles + [f.get("headline", "") for f in follows])
+    by_type = Counter(c.get("type") for c in contents)
+    top = sorted(contents, key=lambda c: c.get("likes", 0), reverse=True)[:5]
+    return {
+        "nickname": user.get("name") or "",
+        "headline": user.get("headline") or "",
+        "avatar": user.get("avatar") or "",
+        "topics": topics,
+        "counts": {
+            "contents": snap.get("contents_total", len(contents)),
+            "answers": by_type.get("answer", 0),
+            "articles": by_type.get("article", 0),
+            "pins": by_type.get("pin", 0),
+            "questions": by_type.get("question", 0),
+            "followees": snap.get("followees_total", len(follows)),
+            "collections": len(snap.get("collections") or []),
+        },
+        "highlights": [{"title": c["title"], "url": c["url"], "type": c["type"], "likes": c["likes"]} for c in top if c.get("title")],
+        "followed": [{"name": f["name"], "headline": f["headline"], "url": f["url"]} for f in follows[:6]],
+        "summary": "",
+        "voice": "",
+        "self_words": "",
+        "by": "rule",
+    }
+
+
+async def llm_digest(digest: dict, snap: dict) -> dict:
+    """Ask the model for a short portrait; keep the rule digest if the model is unavailable."""
+    if not (os.getenv("DOUBAO_API_KEY") or os.getenv("ARK_API_KEY")):
+        return digest
+    import zhihu_reco  # reuse its Doubao call
+
+    lines = [f"昵称：{digest['nickname']}", f"一句话介绍：{digest['headline']}"]
+    for c in (snap.get("contents") or [])[:30]:
+        lines.append(f"[{c['type']}] {c['title']} —— {c['summary'][:120]}")
+    for s in (snap.get("collections") or [])[:15]:
+        lines.append(f"[收藏] {s['title']}")
+    for f in (snap.get("followees") or [])[:15]:
+        lines.append(f"[关注] {f['name']}：{f['headline']}")
+    system = (
+        "你在为一个校园社交产品给新用户起草数字分身的初稿。下面是用户授权导入的知乎公开数据（标题与摘要，不是全文）。"
+        "只根据这些材料推断，不要编造经历；材料少就说得少。输出 JSON："
+        '{"summary":"两三句话，用第三人称写这个人关心什么、怎么看问题","voice":"一句话描述TA在知乎上的表达风格",'
+        '"self_words":"三个词，用、分隔","topics":["4到6个兴趣关键词"]}'
+    )
+    try:
+        text = await asyncio.wait_for(zhihu_reco._llm(system, "\n".join(lines)[:6000], max_tokens=500), timeout=25)
+        match = re.search(r"\{.*\}", text, re.S)
+        data = json.loads(match.group(0)) if match else {}
+    except Exception as exc:
+        print(f"⚠ zhihu digest llm: {type(exc).__name__}: {exc}")
+        return digest
+    out = dict(digest)
+    for key in ("summary", "voice", "self_words"):
+        if isinstance(data.get(key), str):
+            out[key] = data[key].strip()[:300]
+    if isinstance(data.get("topics"), list) and data["topics"]:
+        out["topics"] = [str(t).strip()[:12] for t in data["topics"] if str(t).strip()][:6]
+    out["by"] = "llm"
+    return out
+
+
+def digest_markdown(digest: dict) -> str:
+    """The section appended to the twin skill / matching text."""
+    if not digest:
+        return ""
+    c = digest.get("counts") or {}
+    parts = ["## 来自知乎的我（用户授权导入，仅公开内容的标题与摘要）"]
+    if digest.get("headline"):
+        parts.append(f"- 知乎一句话介绍：{digest['headline']}")
+    if digest.get("summary"):
+        parts.append(f"- 画像：{digest['summary']}")
+    if digest.get("voice"):
+        parts.append(f"- 表达风格：{digest['voice']}")
+    if digest.get("topics"):
+        parts.append(f"- 常聊的话题：{'、'.join(digest['topics'])}")
+    if c:
+        parts.append(f"- 知乎上写过 {c.get('answers', 0)} 个回答、{c.get('articles', 0)} 篇文章、{c.get('pins', 0)} 条想法，关注了 {c.get('followees', 0)} 人")
+    for h in (digest.get("highlights") or [])[:5]:
+        parts.append(f"- 写过：「{h['title']}」")
+    if digest.get("followed"):
+        parts.append("- 关注的人：" + "；".join(f"{f['name']}（{f['headline']}）" if f.get("headline") else f["name"] for f in digest["followed"][:5]))
+    parts.append("说话时可以自然带出这些兴趣和观点，但不要逐条复述，也不要提“知乎数据”这几个字。")
+    return "\n".join(parts)
+
+
+# ---------------- storage ----------------
+def save_zhihu(user_id: int, user: dict, snap: dict, digest: dict) -> None:
+    db = SessionLocal()
+    try:
+        prof = db.query(UserProfile).filter_by(user_id=user_id).first()
+        if not prof:
+            prof = UserProfile(user_id=user_id, profile_text="", vector=[], meta={})
+            db.add(prof)
+        meta = dict(prof.meta or {})
+        meta["zhihu"] = {"user": user, "snapshot": snap, "digest": digest, "linked_at": int(time.time())}
+        prof.meta = meta
+        db.commit()
+    finally:
+        db.close()
+
+
+def load_zhihu(user_id: int) -> dict:
+    prof = crud.get_user_profile(user_id)
+    return ((prof.meta or {}).get("zhihu") or {}) if prof else {}
+
+
+def email_for(uid: str) -> str:
+    safe = re.sub(r"[^A-Za-z0-9_-]", "", uid)[:48] or secrets.token_hex(6)
+    return f"zhihu-{safe}@users.zhihu.darlink"

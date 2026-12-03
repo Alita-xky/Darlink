@@ -180,6 +180,8 @@ from routes import tongpin as tongpin_routes
 app.include_router(tongpin_routes.router)
 from routes import who as who_routes
 app.include_router(who_routes.router)
+from routes import zhihu_login as zhihu_login_routes
+app.include_router(zhihu_login_routes.router)
 @app.get('/health')
 async def health():
     return {'ok': True, 'status': 'ok'}
