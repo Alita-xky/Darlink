@@ -338,6 +338,35 @@ def digest_markdown(digest: dict) -> str:
     return "\n".join(parts)
 
 
+def card_evidence(digest: dict, snapshot: dict) -> str:
+    """Zhihu material for the profile card prompt: what the user wrote and saved, plus weaker signals."""
+    if not digest:
+        return ""
+    lines = []
+    if digest.get("headline"):
+        lines.append(f"- 一句话介绍：{digest['headline']}")
+    if digest.get("summary"):
+        lines.append(f"- 初步印象：{digest['summary']}")
+    if digest.get("voice"):
+        lines.append(f"- 表达风格：{digest['voice']}")
+    for h in (digest.get("highlights") or [])[:6]:
+        lines.append(f"- 自己写过：「{h['title']}」")
+    # contents carry a publish time; the newest say most about who they are now
+    recent = sorted((c for c in (snapshot or {}).get("contents") or [] if c.get("title") and c.get("created_at")), key=lambda c: -c["created_at"])[:4]
+    for c in recent:
+        if not any(h.get("title") == c["title"] for h in digest.get("highlights") or []):
+            lines.append(f"- 最近写过（{time.strftime('%Y-%m', time.localtime(c['created_at']))}）：「{c['title']}」")
+    saved = list(dict.fromkeys(x["title"] for x in (snapshot or {}).get("collections") or [] if x.get("title")))
+    for t in saved[:15]:
+        lines.append(f"- 最近收藏：「{t[:40]}」")
+    if digest.get("topics"):
+        lines.append(f"- 反复出现的词：{'、'.join(digest['topics'])}")
+    followed = [f["name"] for f in (digest.get("followed") or []) if f.get("name")]
+    if followed:
+        lines.append(f"- 关注的账号（不知道是哪年关注的，也混着机构号和营销号；只有收藏或自己写的内容里也出现相关内容时才能提）：{'、'.join(followed[:6])}")
+    return "\n".join(lines)
+
+
 def current_digest(user_id: int) -> dict:
     """The stored digest; a rule digest is rebuilt from the snapshot so topic fixes apply to old logins."""
     data = load_zhihu(user_id)

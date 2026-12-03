@@ -112,9 +112,7 @@ def _prefill(digest: dict) -> dict:
     out = {}
     if digest.get("nickname"):
         out["nickname"] = digest["nickname"][:20]
-    words = digest.get("self_words") or "、".join((digest.get("topics") or [])[:3])
-    if words:
-        out["selfWords"] = words
+    # 「三个词形容自己」 stays empty: Zhihu topics are not the user's own words, and the card prompt would read them as such
     return out
 
 

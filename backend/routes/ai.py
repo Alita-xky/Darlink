@@ -322,24 +322,55 @@ def _questionnaire_for_intent(questionnaire: dict, intent: str) -> dict:
     return filtered
 
 
+CARD_SYSTEM_PROMPT = (
+    "你是一个观察力很强、说话真诚的朋友。你读完一个人回答过的问题、聊过的话、"
+    "在知乎上写过和收藏过的东西之后，要写出别人一读就能认出“这就是 TA”的个人名片。"
+    "你只输出严格的 JSON。"
+)
+
+_PATH_FOCUS = {
+    "study": "学习搭子：TA 想要怎样的学习节奏和互相督促方式，什么样的人能和 TA 一起学下去",
+    "social": "社交搭子：TA 喜欢怎样相处、一起做什么，什么样的人和 TA 玩得来",
+    "romance": "恋爱对象：TA 在亲密关系里看重什么、怎样表达在乎，什么样的人能让 TA 安心",
+}
+
+
 def _analysis_prompt(req: XiaodaAnalyzeRequest) -> str:
     lang_rule = {
-        "en": "Write all card text in English.",
-        "zhHant": "所有卡片文字使用繁體中文。",
-    }.get(req.lang, "所有卡片文字使用简体中文。")
+        "en": "Write every field in natural English.",
+        "zhHant": "所有字段使用繁體中文。",
+    }.get(req.lang, "所有字段使用简体中文。")
+    intent = (req.intent or "").strip().lower()
     scoped_questionnaire = _questionnaire_for_intent(req.questionnaire, req.intent)
-    zhihu_md = zhihu_oauth.digest_markdown(_zhihu_digest(req)[0])
+    digest, snapshot = _zhihu_digest(req)
+    zhihu = zhihu_oauth.card_evidence(digest, snapshot)
     return (
-        f"{lang_rule}\n"
-        "Based on the following onboarding data, generate exactly 3 persona profile cards for Darlink.\n"
-        "Return strict JSON only with this shape: {\"cards\":[{\"label\":\"...\",\"title\":\"...\",\"body\":\"...\",\"tags\":[\"...\",\"...\"]}]}.\n"
-        "Do not include markdown fences or extra explanation.\n"
-        f"Generate cards ONLY for intent={req.intent}. Do not reuse or blend content from other paths "
-        "(study/social/romance). Ignore any other-path sync data even if present.\n\n"
-        f"intent: {req.intent}\n"
-        f"questionnaire: {json.dumps(scoped_questionnaire, ensure_ascii=False)}\n"
-        f"persona: {json.dumps(req.persona, ensure_ascii=False)}"
-        + (f"\n\n{zhihu_md}\nUse these Zhihu interests as real evidence for the cards; do not invent anything beyond them." if zhihu_md else "")
+        "请根据下面关于这个人的材料，为 Darlink（校园 AI 分身社交）写 3 张个人名片卡。"
+        "名片会出现在 TA 的个人主页和同学能看到的分身广场上。\n\n"
+        "【怎么写】\n"
+        "- 像一个认识 TA 很久的朋友在介绍 TA，用“TA”指代，不写名字。\n"
+        "- 写具体的观察，不写形容词清单。好的写法是从材料里找出一个规律或反差，"
+        "比如“收藏的几乎都是求职经验帖，看得出 TA 在给自己铺路，但也会存几篇医美和短发的帖子，生活里没那么紧绷”。\n"
+        "- 每一句都要能在材料里找到依据；材料没提到的经历、性格、家庭、收入一律不写。材料少就写短，不要硬凑。\n"
+        "- 不用简历腔和空话：同频、致力于、热爱生活、积极向上、多元视角、综合素质 这类词不要出现。\n"
+        "- 不提“问卷”“知乎”“数据”“材料”这些词，也不说自己是 AI。\n"
+        "- 文字里要用引号时用「」，不要用英文双引号，免得 JSON 出错。\n\n"
+        "【三张卡分别写】\n"
+        "1. 这个人最核心的一面：TA 现在最在意、最花心思的事，以及看得出来的原因。\n"
+        "2. TA 和人相处、说话做事的样子：语气、幽默感、边界、在乎别人的方式。材料里没有就写 TA 怎么对待自己在意的事。\n"
+        f"3. 只围绕这条路径：{_PATH_FOCUS.get(intent, _PATH_FOCUS['social'])}。结尾给一个具体的、可以拿来开口的话题。\n\n"
+        "【格式】\n"
+        "- label：2 到 6 个字的小标签，例如“正在忙的事”“相处方式”“想找的搭子”。\n"
+        "- title：一句具体的判断，8 到 18 个字，要能单独读懂，不要只写类别名。\n"
+        "- body：50 到 90 个字，1 到 2 句话。\n"
+        "- tags：2 到 4 个具体名词（如“暑期实习”“模拟面试”），不要“学习”“社交”这种泛词。\n"
+        f"- {lang_rule}\n"
+        '只返回 JSON，形如 {"cards":[{"label":"...","title":"...","body":"...","tags":["...","..."]}]}，不要 markdown 代码块，不要解释。\n'
+        f"只写 intent={intent} 这条路径；材料里如果有其他路径（study/social/romance）的回答，忽略它们。\n\n"
+        "【材料】\n"
+        f"基本信息和这条路径的回答：{json.dumps(scoped_questionnaire, ensure_ascii=False)}\n"
+        f"和小搭聊天时的回答（语气、幽默、边界、安慰方式）：{json.dumps(req.persona, ensure_ascii=False)}\n"
+        + (f"知乎上的公开内容（标题和摘要）：\n{zhihu}\n" if zhihu else "")
     )
 
 
@@ -971,7 +1002,7 @@ def _zhihu_fallback_cards(req: XiaodaAnalyzeRequest):
 async def ai_analyze(req: XiaodaAnalyzeRequest):
     try:
         raw, provider = await _call_llm(
-            system="You generate strict JSON for a product onboarding profile.",
+            system=CARD_SYSTEM_PROMPT,
             user=_analysis_prompt(req),
             max_tokens=int(os.getenv("AI_PROFILE_MAX_TOKENS", "900")),
             temperature=float(os.getenv("AI_PROFILE_TEMPERATURE", "0.5")),
