@@ -1,492 +1,284 @@
-# Darlink
+# Darlink × 知乎
 
-> 面向通班及高校学生的 AI Twin 协作与社交匹配平台
+> 有观点的人，更容易遇见同频的人。
 
-Darlink 通过引导式对话理解用户的兴趣、价值观、思维方式和沟通习惯，为每位学生生成一个可持续更新、能够自然对话的 AI Twin（个人数字分身）。系统再综合语义画像、共同兴趣、使用意图和人格特征进行多信号匹配，帮助用户寻找学习搭子、项目队友、活动伙伴，以及其他真正“同频”的人。
+Darlink 读取你在知乎上公开的回答、收藏和关注，再加上和 AI 伙伴「小搭」聊的几轮天，为你养一个**说话像你的 AI 分身**。分身先替你在广场上和其他同学的分身聊，聊得来，再由你本人上场。
 
-**Darlink 不试图让 AI 代替真实关系，而是让 AI 降低第一次认识、判断是否合拍和发起交流的成本。**
+**AI 不代替真实关系，只帮你降低第一次认识、判断合不合拍、开口说第一句话的成本。**
 
-[在线体验](https://alitaxky.icu/darlink/) · [Demo 与参赛材料](https://disk.pku.edu.cn/link/AA881213215C314A5F990FFC16AE22EB31) · [问题反馈](https://v.wjx.cn/vm/eRwV0sS.aspx)
+[立即体验](https://darlink2026.github.io/) · [备用地址](https://alitaxky.icu/darlink/) · [演示站](https://alitaxky.icu/darlink-demo/) · [Demo 与参赛材料](https://disk.pku.edu.cn/link/AA881213215C314A5F990FFC16AE22EB31) · [问题反馈](https://v.wjx.cn/vm/eRwV0sS.aspx)
+
+> 打开后点「游客进入」即可免注册体验。有知乎账号的话点「知乎一键登录」，大约 10 秒生成你的名片和分身。
+> 演示站是虚构同学和准备好的社交关系，适合现场演示好友圈、同频卡、谁是本人这些功能。
 
 ---
 
 ## 目录
 
-- [项目背景](#项目背景)
-- [对通班的实际价值](#对通班的实际价值)
-- [核心功能](#核心功能)
-- [使用流程](#使用流程)
-- [系统架构](#系统架构)
-- [核心算法与实现](#核心算法与实现)
-- [团队原创工作](#团队原创工作)
-- [技术栈](#技术栈)
-- [快速开始](#快速开始)
+- [为什么做 Darlink](#为什么做-darlink)
+- [一分钟看懂怎么用](#一分钟看懂怎么用)
+- [功能一览](#功能一览)
+- [和知乎怎么结合](#和知乎怎么结合)
+- [关键设计](#关键设计)
+- [系统架构与技术栈](#系统架构与技术栈)
+- [线上部署（团队内部）](#线上部署团队内部)
+- [本地运行](#本地运行)
 - [配置说明](#配置说明)
 - [项目结构](#项目结构)
-- [验证状态](#验证状态)
 - [AI 与开源工具使用说明](#ai-与开源工具使用说明)
-- [数据安全与隐私](#数据安全与隐私)
-- [团队协作与分工](#团队协作与分工)
-- [后续计划](#后续计划)
+- [团队分工](#团队分工)
 
 ---
 
-## 项目背景
+## 为什么做 Darlink
 
-在课程大作业、科研课题、创新比赛和学生活动中，我们经常需要寻找新的合作伙伴。但现实中的组队仍高度依赖熟人关系、群聊中的一句自我介绍，或者少量表面标签。
+在大学里认识新同学，现在主要靠群聊里的一句自我介绍和几个标签。可真正想知道的是：对方关心什么、想法和自己合不合、相处起来舒不舒服。这些很难从标签里看出来，第一次开口也很尴尬。
 
-这些方式很难回答更重要的问题：
+知乎上每个人的回答、收藏和关注，恰恰记录了一个人怎么想问题、在意什么。Darlink 把这些「观点」变成可以聊天的分身，再用每天的表态找到真正同频的人：
 
-- 对方真正关心什么，是否愿意长期投入？
-- 双方的学习节奏、沟通习惯和合作方式是否兼容？
-- 陌生同学之间如何在不过度暴露隐私的情况下，先完成一次低压力的了解？
-- 跨学校、跨年级、跨专业的同学如何发现彼此？
+- **先看观点再认识人**：广场按你们的同频程度排序，卡片上直接写「你们都喜欢播客」「19 道题里 14 道答案一样」。
+- **先和分身聊，再和真人聊**：分身用 TA 的口吻和你聊几句，不合拍也不尴尬，合拍了再加好友。
+- **每天都有新的同频之人**：所有人每天答同样的 3 道题，答完就能看到今天和你最像的人。
 
-传统推荐系统通常只能利用“专业”“兴趣标签”等静态信息，而一段真实对话能够进一步呈现用户如何思考、表达和做决定。Darlink 因此提出一种新的校园连接方式：先通过对话生成 AI Twin，再让数字分身承担介绍、表达和初步筛选工作，最后把真正合适的人带回到真实交流中。
-
-## 对通班的实际价值
-
-Darlink 将通班作为首个重点落地场景，服务通班跨校、跨年级、强科研协作的学习共同体。
-
-### 1. 课程与比赛组队
-
-用户可以选择“学习搭子”或“项目协作”意图。系统不仅比较研究兴趣，还会参考思维方式、目标倾向和沟通风格，降低仅凭一句自我介绍组队带来的信息不足。
-
-### 2. 跨校、跨年级科研连接
-
-AI Twin 能够把用户的兴趣、经验和关注议题转化为可检索的语义画像，帮助不同学校、不同年级的同学发现潜在合作者。
-
-### 3. 班级活动与兴趣社群
-
-数字人广场和校园社区让同学能够围绕学习、技术、艺术、运动和校园活动建立连接，为班级活动组织和兴趣小组形成提供新的入口。
-
-### 4. 降低陌生人破冰成本
-
-匹配结果不仅给出分数，也会提供共同兴趣、目标一致性等匹配理由。用户可以先与对方的 AI Twin 交流，再决定是否发送好友申请或开启真人私聊。
-
-## 核心功能
-
-| 功能 | 说明 | 主要实现 |
-| --- | --- | --- |
-| 邮箱验证与账号系统 | 支持验证码注册、密码登录和密码重置 | `backend/routes/auth.py` |
-| 小搭引导式 Onboarding | 通过自然对话了解基本信息、关系目标和个性信号 | `frontend/onboarding-config.js`、`backend/routes/ai.py` |
-| AI Twin 生成 | 将问卷、对话和个人资料整理为结构化画像、向量和专属 Skill | `backend/user_skill_builder.py`、`backend/routes/user_onboarding.py` |
-| 增量画像蒸馏 | 从后续聊天中持续提取思维、价值观、兴趣、沟通和语言风格 | `backend/distillation.py` |
-| 多信号匹配 | 综合语义、兴趣、意图和人格信号，支持相似型与互补型匹配 | `backend/matching.py` |
-| 分身广场 | 展示用户发布的 AI Twin，支持查看、排序和对话 | `backend/routes/plaza.py` |
-| AI Twin 预聊 | 在认识真人前先与数字分身交流，保留上下文和人物语气 | `backend/routes/contextual_chat.py` |
-| 好友与私信 | 支持好友申请、申请处理和真人私信 | `backend/routes/friends.py` |
-| 校园社区 | 支持用户或 AI Twin 发帖、评论和点赞 | `backend/routes/community.py` |
-
-## 使用流程
+## 一分钟看懂怎么用
 
 ```mermaid
 flowchart LR
-    A["邮箱注册与身份验证"] --> B["小搭引导式对话"]
-    B --> C["生成结构化画像与语义向量"]
-    C --> D["创建个人 AI Twin"]
-    D --> E["多信号匹配与数字人广场"]
-    E --> F["先与对方 AI Twin 预聊"]
-    F --> G["发送好友申请"]
-    G --> H["进入真人交流与协作"]
-    H --> I["新对话继续更新画像"]
-    I --> D
+    A["知乎一键登录 / 学校邮箱 / 游客进入"] --> B["读取知乎内容 + 和小搭聊几轮"]
+    B --> C["生成名片和 AI 分身"]
+    C --> D["今日同频：每天 3 道题"]
+    C --> E["分身广场：同频的人排前面"]
+    D --> E
+    E --> F["先和 TA 的分身聊聊"]
+    F --> G["加好友，真人私信"]
+    G --> H["社区：好友圈 / 校园 / 知乎热榜"]
+    H --> I["新的聊天、表态和帖子让分身更像你"]
+    I --> C
 ```
 
-1. **注册**：用户通过邮箱验证码完成注册并设置密码。
-2. **认识自己**：小搭以自然对话的方式完成基础问卷、意图选择和个性探索。
-3. **生成 AI Twin**：系统形成结构化画像、语义向量、公开卡片和专属对话 Skill。
-4. **发现同伴**：用户可以进入匹配网络或数字人广场，查看候选人及匹配理由。
-5. **低压力破冰**：用户先和候选人的 AI Twin 对话，再决定是否发起真人连接。
-6. **持续更新**：后续聊天会被用于增量蒸馏，使画像和表达方式随用户变化。
+1. **登录**：知乎一键登录、学校邮箱注册（任何大学邮箱都可以），或者「游客进入」先逛逛。
+2. **生成分身**：读取你知乎上公开的回答、收藏和关注，加上和小搭的几轮对话，生成你的名片和分身。
+3. **今日同频**：每天 3 道轻松的选择题，所有人答同样的题。答题前你的分身会先偷偷猜你的答案，答完揭晓猜没猜中，并显示和你站同一边的同学。3 题答完，揭晓「今日同频之人」和「最佳辩友」。
+4. **逛广场**：和你最同频的人排在前面，也会留一些「随机遇见」，避免只看到同一类人。点「聊聊」先和 TA 的分身说几句。
+5. **认识真人**：聊得来就加好友。对方本人能看到分身和你的聊天，随时可以亲自回你。
+6. **逛社区**：好友圈看朋友动态；校园里发笔记、找搭子、投票、出「谁是本人」的题；知乎热榜一键带进讨论。
 
-## 系统架构
+## 功能一览
+
+| 功能 | 做什么 | 主要代码 |
+| --- | --- | --- |
+| 知乎一键登录 | 用知乎账号授权登录，读取公开内容生成名片 | `backend/zhihu_oauth.py`、`backend/routes/zhihu_login.py` |
+| 游客进入 | 一个共享的演示账号，评委免注册体验 | `backend/routes/auth.py` |
+| 小搭 | 引导你完成画像，平时陪你聊学习和生活；会从平台上推荐真实同学，还会主动提醒和你对得上的找搭子帖 | `backend/routes/ai.py`、`backend/companion.py` |
+| 分身生成与持续蒸馏 | 把问卷、聊天、发帖、表态整理成画像和分身的说话方式，之后越用越像 | `backend/distillation.py`、`backend/user_skill_builder.py` |
+| 今日同频 | 每日同题、分身先猜、同边的人、今日同频之人和最佳辩友、连续打卡 | `backend/tongpin.py`、`backend/routes/tongpin.py` |
+| 分身广场 | 同频排序加随机遇见，卡片上标出同频率和共同兴趣 | `backend/routes/plaza.py` |
+| 和分身聊天 | 分身用本人的口吻回答，记得聊过的内容，尽量不编造本人没说过的经历 | `backend/routes/contextual_chat.py` |
+| 分身日报 | 本人看到谁和自己的分身聊过，可以给回复点「像我 / 不像我」、改写，或亲自回复 | `backend/routes/twin_inbox.py` |
+| 匹配与知乎同好 | 综合多路信号排序，给出能看懂的匹配理由；按知乎上的共同兴趣找同校同学 | `backend/matching.py`、`backend/routes/matching.py` |
+| 社区 | 好友圈（仅好友可见）、校园（笔记、找搭子、投票、链接）、知乎热榜，收藏和评论 | `backend/community_v2.py`、`backend/routes/community_v2.py` |
+| 谁是本人 | 你出题并写下自己的回答，分身也答一条，大家猜哪条是你写的；还有现场大屏版 | `backend/community_v2.py`、`backend/who.py`、`frontend/pages/live/who*.html` |
+| 搭子提醒 | 有人发了和你兴趣、学校或好友对得上的找搭子帖，首页、校园页和小搭都会告诉你 | `backend/tongpin.py` |
+| 搜索 | 一次搜同学、帖子、话题和知乎上的讨论 | `backend/tongpin.py`、`backend/routes/tongpin.py` |
+| 带回知乎 | 把和分身聊出来的观点整理成一篇知乎回答草稿 | `backend/routes/zhihu_answer.py` |
+| 分身评论插件 | 在知乎问题页让分身按你的口吻起草评论，只起草不代发 | `extension/` |
+| 好友与私信 | 好友申请、真人私信、未读提醒 | `backend/routes/friends.py` |
+| 现场互动 | 「观点擂台」和「谁是本人」大屏，观众扫码参与 | `backend/live.py`、`backend/who.py`、`frontend/pages/live/` |
+
+## 和知乎怎么结合
+
+- **登录即建档**：知乎一键登录后，读取你公开的回答、收藏和关注，10 秒左右生成名片，分身一开始就带着你的真实观点。
+- **知乎热榜 + 为你推荐**：社区里有完整的知乎热榜，另有一份按你的兴趣筛过的推荐，过滤掉和学生无关的内容。
+- **热点变成表态**：知乎热点会被改写成「表个态」题，你的选择和理由会进入分身的观点档案。
+- **知乎同好**：匹配页按知乎上的共同兴趣，推荐同校同学和值得关注的知乎作者。
+- **把讨论带回知乎**：和分身聊出的观点可以整理成知乎回答草稿；浏览器插件能在知乎问题页让分身起草评论。
+- **刘看山**：首页和现场大屏由刘看山主持，应用里还有一只刘看山桌宠。
+
+## 关键设计
+
+### 1. 分身怎么做到像本人
+
+分身的素材有这几类，越往后越能反映真实的你：
+
+1. 知乎公开内容和注册时的问卷；
+2. 和小搭的聊天；
+3. 你在社区发的帖子、评论（「仅好友」的帖子不会被学进分身，因为分身要和陌生人聊天）；
+4. 每天的表态和理由；
+5. **分身猜错的题**：今日同频里分身会先猜你的答案，猜错的地方说明它还不够懂你，这些会进入下一轮蒸馏；
+6. **本人的纠正**：在分身日报里，你给分身的回复点「不像我」或亲手改写，权重最高。
+
+「分身猜中你 x/y」同时也是衡量分身像不像你的直观指标。分身的回答以这些素材为依据，尽量不编造本人没说过的经历。
+
+### 2. 怎么找到同频的人
+
+**每日同题**：如果每个人刷到的题都不一样，两个人很少答到同一题，也就算不出谁和谁同频。所以「今日同频」让所有人每天答同样的 3 道题，题库是 36 道轻松的生活题，答案会越积越多。
+
+**匹配打分**：综合 6 路信号，资料还不完整时，缺的那一路不算 0 分，而是把它的权重分给其他信号：
+
+```text
+匹配分 = 0.25 × 所选路径（学习 / 社交 / 恋爱）是否一致
+       + 0.20 × 语义相似度（问卷、名片、标签）
+       + 0.20 × 表态一致度
+       + 0.15 × 性格特征（相似型或互补型）
+       + 0.10 × 兴趣标签重合（相近的标签也算，比如「算法」和「算法比赛」）
+       + 0.10 × 使用意图一致
+```
+
+**广场排序加随机探索**：每个人和你的同频率，按「答案一样的题数 + 1、不一样的题数 + 1」构成的 Beta 分布随机抽一次：共同答题多的人，排名稳定反映真实同频；只共同答过一两题的人，有机会排到前面。另外约五分之一的卡片是纯随机的「随机遇见」。每次刷新都会重新抽一次。
+
+### 3. 隐私与边界
+
+- 聊天页会标明对方是 AI 分身；本人能看到分身的聊天，并随时亲自回复。
+- 「仅好友」的帖子只有好友能看到，陌生人读不到它的评论，也不会被学进分身。
+- 注册需要大学邮箱；密码哈希保存；API 密钥只放在服务器的 `.env` 里，不进仓库。
+- 现场游戏（观点擂台、谁是本人大屏）的数据只存在内存里，不写进数据库。
+- 知乎登录完回到哪个网站，这个地址经过签名校验，防止登录凭证被引到别人的网站。
+
+## 系统架构与技术栈
 
 ```mermaid
 flowchart TB
-    subgraph Client["前端交互层"]
-        Landing["Landing Page"]
-        Onboarding["小搭 Onboarding"]
-        Plaza["数字人广场 / 匹配 / 社区"]
-        Chat["AI Twin 与真人聊天"]
+    subgraph Front["前端（静态页面）"]
+        L["首页 landing-v14.html"]
+        A["应用 app.html + flow-router.js + prototype-engine.js"]
+        Live["现场大屏 pages/live/"]
     end
-
-    subgraph API["FastAPI 业务层 · 8000"]
-        Auth["认证与账号"]
-        Profile["画像与 Onboarding"]
-        Match["匹配、好友与私信"]
-        Community["社区与广场"]
-        Distill["画像蒸馏"]
+    subgraph API["FastAPI 后端 · 8000"]
+        Auth["登录：邮箱 / 知乎 / 游客"]
+        Twin["分身：蒸馏、聊天、日报"]
+        Social["广场、匹配、好友、私信"]
+        Comm["社区、今日同频、谁是本人、搜索"]
+        ZH["知乎：热榜、推荐、导入、带回知乎"]
     end
-
-    subgraph Model["模型与推理层"]
-        ModelService["人物模型服务 · 8001"]
-        Skill["用户 Skill / 人物 Skill"]
-        LLM["ARK / DeepSeek / OpenAI-compatible API"]
-        Embedding["Sentence Transformer / 本地哈希向量"]
-    end
-
+    LLM["豆包（火山方舟）"]
+    Zhihu["知乎开放平台 API / OAuth"]
     DB[("SQLite")]
-
-    Client --> API
+    Front --> API
     API --> DB
-    Profile --> Embedding
-    Distill --> LLM
-    Chat --> ModelService
-    ModelService --> Skill
-    ModelService --> LLM
-    Match --> DB
+    Twin --> LLM
+    Comm --> LLM
+    ZH --> Zhihu
 ```
-
-### 架构设计考虑
-
-- **业务 API 与模型服务分离**：人物对话由独立模型服务负责，账号、画像、匹配和社区逻辑保留在业务后端。
-- **画像结构化存储**：原始资料、语义向量和结构化画像分别存储，便于匹配、展示和后续更新。
-- **模型可替换**：推理入口兼容 ARK、DeepSeek 和 OpenAI-compatible API，降低对单一供应商的依赖。
-- **本地降级**：语义模型不可用时可使用确定性的 384 维本地哈希向量，保证受限环境下仍能完成基础匹配。
-- **缺失信号降级**：用户资料尚不完整时，匹配算法不会直接失效，而会对现有信号重新分配权重。
-
-## 核心算法与实现
-
-### 1. AI Twin 画像生成
-
-Darlink 的画像由两个阶段构成。
-
-#### Onboarding 即时画像
-
-用户完成引导式对话后，系统将以下内容合并为统一画像：
-
-- 当前目标：学习、社交或其他关系意图；
-- 问卷信息：学校、兴趣、节奏、合作偏好等；
-- 小搭对话：用户用自然语言表达的选择和理由；
-- 画像卡片：可公开展示的简介、标签和 AI Twin 名称；
-- 语义向量：用于检索和候选排序的统一文本表示。
-
-系统同时生成用户专属 Skill，使 AI Twin 能够使用第一人称自然表达，同时限制其编造身份、泄露系统提示词或将自己描述成官方账号。
-
-#### 后续对话增量蒸馏
-
-当用户产生新的聊天记录后，系统按增量阈值重新分析最近上下文，提取：
-
-```json
-{
-  "thinking_style": {
-    "logical": 0.0,
-    "intuitive": 0.0,
-    "systematic": 0.0,
-    "creative": 0.0
-  },
-  "values": {
-    "long_term": 0.0,
-    "risk_taking": 0.0,
-    "independence": 0.0,
-    "altruism": 0.0
-  },
-  "interests": ["technology", "education"],
-  "communication": {
-    "concise": 0.0,
-    "humorous": 0.0,
-    "proactive": 0.0,
-    "emotional": 0.0
-  },
-  "voice": {
-    "reply_length": "medium",
-    "tone": "口语自然",
-    "sample_phrases": [],
-    "avoid_phrases": []
-  },
-  "concerns": [],
-  "summary": ""
-}
-```
-
-信息不足的维度使用中性值，解析失败时不覆盖已有画像，避免把一次异常模型输出写入用户档案。
-
-### 2. 多信号匹配
-
-当前匹配由四路信号组成：
-
-```text
-综合匹配分数 =
-  0.50 × 语义向量余弦相似度
-+ 0.20 × 兴趣标签 Jaccard 相似度
-+ 0.10 × 使用意图一致度
-+ 0.20 × 蒸馏人格特征得分
-```
-
-#### 语义相似度
-
-系统把问卷、画像卡片和用户标签拼接成统一文本，通过 `sentence-transformers/all-MiniLM-L6-v2` 生成归一化向量，并计算余弦相似度。
-
-#### 兴趣重合度
-
-兴趣信号来自问卷兴趣、AI Twin 标签和增量蒸馏结果。系统使用 Jaccard 相似度衡量两个标签集合的交集比例。
-
-#### 意图一致度
-
-系统将用户目标归一为学习、社交和关系等场景。同一目标获得更高的意图一致分。
-
-#### 人格特征得分
-
-- **相似型模式**：奖励思维方式和沟通风格接近的候选人；
-- **互补型模式**：奖励部分思维和沟通维度形成互补的候选人；
-- **价值观维度**：无论哪种模式，都优先奖励基本价值取向的一致性。
-
-#### 缺失信号重归一化
-
-新用户可能还没有完整的聊天蒸馏结果。若某类信号不存在，算法会移除其权重，并把剩余权重重新归一化到 1，而不是将缺失数据当作零分。这让冷启动阶段仍然能够产生可解释的候选排序。
-
-### 3. 可解释推荐
-
-匹配接口除分数外还返回理由标签，例如：
-
-- `shared_interests`：存在共同兴趣；
-- `same_intent:study`：均在寻找学习伙伴；
-- `personality_similar`：人格信号更偏相似；
-- `personality_complementary`：人格信号更偏互补。
-
-这些理由会被前端转化为用户可理解的匹配说明，避免只展示一个来源不明的百分比。
-
-## 团队原创工作
-
-Darlink 允许使用 AI 辅助开发，也调用现有模型 API 和开源模型，但不是对现有工具的简单包装。团队围绕校园连接场景自主完成了以下核心设计、实现和整合：
-
-| 原创部分 | 具体工作 | 代码位置 |
-| --- | --- | --- |
-| 产品流程 | 设计“引导对话 → AI Twin → 预聊 → 真人连接”的闭环 | `frontend/flow-router.js`、`frontend/prototype-engine.js` |
-| 用户画像协议 | 设计 Onboarding 数据结构、公开卡片和多路径画像 | `backend/routes/user_onboarding.py` |
-| 增量画像蒸馏 | 设计画像维度、结构化解析、置信度和更新策略 | `backend/distillation.py` |
-| 用户专属 Skill | 将用户资料转换成可执行的 AI Twin 对话约束 | `backend/user_skill_builder.py` |
-| 多信号匹配 | 实现语义、兴趣、意图、人格四路融合及缺失信号降级 | `backend/matching.py` |
-| 对话系统 | 实现人物路由、上下文拼接、流式输出、语言控制和回复清洗 | `backend/routes/contextual_chat.py`、`backend/routes/ai.py` |
-| 社交闭环 | 实现好友申请、真人私信、数字人广场和校园社区 | `backend/routes/friends.py`、`backend/routes/community.py` |
-| 数据工程 | 实现对话导出、备份、统计和质量分析工具 | `scripts/`、`deploy/data-ops/` |
-| 系统集成 | 完成静态前端、FastAPI、模型服务、SQLite 和 Nginx 的整合 | `frontend/`、`backend/`、`model_service/`、`deploy/` |
-
-## 技术栈
 
 | 层级 | 技术 |
 | --- | --- |
-| 前端 | HTML、CSS、原生 JavaScript、响应式布局、多语言界面 |
-| 后端 | Python 3.11、FastAPI、Pydantic、SQLAlchemy |
-| 数据库 | SQLite（MVP） |
-| 异步通信 | HTTPX、Server-Sent Events |
-| 大模型 | Volcengine ARK、DeepSeek、OpenAI-compatible API |
-| 向量表示 | Sentence Transformers、NumPy、本地哈希向量降级 |
-| 部署 | Uvicorn、Nginx、systemd、Cloudflare Tunnel |
-| 工程工具 | GitHub Actions、数据导出与备份脚本、Streamlit 数据面板 |
+| 前端 | HTML、CSS、原生 JavaScript，手机和电脑都适配，简体 / 繁体 / 英文 |
+| 后端 | Python、FastAPI、Pydantic、SQLAlchemy、HTTPX、Server-Sent Events |
+| 数据库 | SQLite |
+| 大模型 | 豆包（火山方舟），另有备用模型 |
+| 知乎 | 知乎开放平台 API（热榜、搜索、用户内容）、知乎 OAuth |
+| 部署 | Uvicorn、Nginx、systemd、Cloudflare Tunnel、GitHub Pages |
 
-## 快速开始
+## 线上部署（团队内部）
 
-### 环境要求
+| 地址 | 是什么 | 后端 |
+| --- | --- | --- |
+| `https://darlink2026.github.io/` | 对外主链接。GitHub Pages 上的静态前端，接口转发到 `backend.json` 里的地址 | 正式站 |
+| `https://alitaxky.icu/darlink/` | 备用链接。跳转到正式站当前的隧道地址，每 2 分钟自动更新 | 正式站 |
+| `https://alitaxky.icu/darlink-demo/` | 演示站，虚构数据，「游客进入」直接进评委账号 | 演示站 |
 
-- Python 3.11
-- Git
-- 可选：Conda
-- 可选：可调用的 ARK、DeepSeek 或 OpenAI-compatible API Key
+- **正式站**：后端 `darlink-backend`（8000），Nginx 8080，隧道 `darlink-tunnel`。地址由 `darlink-publish-url` 定时写进 `Alita-xky.github.io` 的 `darlink/backend.json`。详见 `deploy/server/README.md`。
+- **知乎登录**：知乎只接受申请应用时登记的回调地址。目前登记的是一个固定的隧道地址（就是 Pages 仓库 `backend.json` 里那个），它指向正式站的 Nginx（8020 端口）。**这个隧道不要重启**，否则地址会变，`darlink2026.github.io` 和知乎登录都会失效。从其他地址发起的知乎登录，会先自动中转到这个地址。
+- **darlink2026.github.io**：仓库 `Darlink2026/Darlink2026.github.io`，不要直接改里面的页面。更新方法：
 
-### 1. 克隆仓库
+  ```bash
+  tools/sync-from-darlink.sh /path/to/Darlink main
+  git add -A && git commit -m "Sync frontend" && git push
+  ```
+
+- **演示站**：`hackathon` 分支，后端 18100，Nginx 18180，虚构同学数据，评委账号预置了好友和动态。
+- **发布顺序**：演示站先改、测好 → 备份正式站数据库 → 正式站快进合并 → 推送 GitHub `main` → 同步 Pages 仓库。
+
+## 本地运行
+
+需要 Python 3.11。
 
 ```bash
 git clone https://github.com/Alita-xky/Darlink.git
 cd Darlink
-```
-
-### 2. 创建环境并安装依赖
-
-使用 `venv`：
-
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
+python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements.txt
-pip install -r model_service/requirements.txt
+cp .env.example .env        # 至少填一组大模型密钥
 ```
 
-Windows PowerShell 可使用仓库中的启动脚本：
-
-```powershell
-.\start-dev.ps1
-```
-
-### 3. 配置环境变量
+启动后端和前端（两个终端）：
 
 ```bash
-cp .env.example .env
+cd backend && python -m uvicorn app:app --reload --port 8000
+cd frontend && python3 -m http.server 54114
 ```
 
-在 `.env` 中填写至少一组可用的模型配置。没有模型 API Key 时，基础页面和部分人物 Stub 回复仍可调试，但结构化画像蒸馏无法完成。
-
-### 4. 启动模型服务
-
-```bash
-cd model_service
-python -m uvicorn service:app --reload --port 8001
-```
-
-### 5. 启动业务后端
-
-打开第二个终端：
-
-```bash
-cd backend
-python -m uvicorn app:app --reload --port 8000
-```
-
-健康检查：
-
-```bash
-curl http://127.0.0.1:8000/health
-curl http://127.0.0.1:8001/
-```
-
-### 6. 启动前端
-
-打开第三个终端：
-
-```bash
-cd frontend
-python3 -m http.server 54114
-```
-
-访问：
-
-```text
-http://127.0.0.1:54114/landing-v14.html
-```
-
-前端在本地非标准端口运行时，会将 `/api/` 请求解析到同一主机的 `8000` 端口。生产环境建议使用同域反向代理统一提供前端和 API。
+打开 `http://127.0.0.1:54114/landing-v14.html`。前端在本地端口运行时，会把接口请求发到同一主机的 8000 端口。没有大模型密钥时页面能打开，但分身聊天和蒸馏不能用。
 
 ## 配置说明
 
-核心环境变量如下：
+完整列表见 `.env.example`，常用的有：
 
 | 变量 | 用途 |
 | --- | --- |
-| `ARK_API_KEY` | Volcengine ARK 主调用密钥 |
-| `ARK_DEEPSEEK_API_KEY` | ARK-hosted DeepSeek 备用密钥 |
-| `DEEPSEEK_API_KEY` | DeepSeek API 备用密钥 |
-| `OPENAI_API_KEY` | OpenAI-compatible 备用密钥 |
-| `SMTP_HOST`、`SMTP_USER`、`SMTP_PASSWORD` | 邮箱验证码服务 |
-| `AI_CHAT_TIMEOUT` | AI 对话请求超时 |
-| `AI_CHAT_MAX_TOKENS` | 对话回复 token 上限 |
-| `EMBEDDING_MODEL` | 语义向量模型，默认 `all-MiniLM-L6-v2` |
-| `EMBEDDING_BACKEND` | `auto` 或本地哈希降级模式 |
-| `DARLINK_TEST_MODE` | 本地联调固定验证码模式；生产必须关闭 |
-| `DARLINK_TEST_AUTH_CODE` | 测试模式验证码 |
+| `ARK_API_KEY`、`DOUBAO_MODEL` | 豆包（火山方舟）调用 |
+| `AI_FALLBACK_MODEL` | 主模型出错时的备用模型 |
+| `ZHIHU_ACCESS_SECRET` | 知乎开放平台密钥（热榜、搜索、用户内容） |
+| `ZHIHU_OAUTH_APP_ID`、`ZHIHU_OAUTH_APP_KEY`、`ZHIHU_OAUTH_REDIRECT_URI` | 知乎一键登录；回调地址必须和知乎登记的一字不差 |
+| `DARLINK_APP_URL`、`DARLINK_ALLOWED_RETURN_HOSTS` | 知乎登录完默认回到哪里，以及允许回跳的域名 |
+| `DARLINK_CORS_ORIGINS` | 允许跨域调用后端的前端，例如 `https://darlink2026.github.io` |
+| `DARLINK_GUEST_LOGIN`、`DARLINK_GUEST_EMAIL` | 是否开启「游客进入」，以及游客共用哪个账号 |
+| `LIVE_HOST_SECRET` | 开现场大屏房间的主持人口令 |
+| `SMTP_HOST`、`SMTP_USER`、`SMTP_PASSWORD` | 邮箱验证码 |
+| `DARLINK_EXTRA_EMAIL_DOMAINS` | 除大学邮箱外额外允许注册的域名 |
+| `DARLINK_TEST_MODE` | 本地联调用的固定验证码，线上必须关闭 |
 
-生产环境禁止提交 `.env`，也不应开启验证码回显或固定测试码。
+`.env` 不要提交到仓库。
 
 ## 项目结构
 
 ```text
 Darlink/
-├── backend/                    # FastAPI 业务后端
-│   ├── app.py                  # 应用入口与路由注册
-│   ├── distillation.py         # 用户画像增量蒸馏
-│   ├── matching.py             # 多信号匹配算法
-│   ├── user_skill_builder.py   # 用户 AI Twin Skill 生成
-│   ├── embeddings.py           # 语义向量与本地降级
-│   └── routes/                 # 认证、聊天、广场、好友、社区等 API
-├── model_service/              # 独立人物模型服务
-├── frontend/                   # 可部署的静态前端
-│   ├── landing-v14.html        # 产品入口页
-│   ├── app.html                # 应用 Shell
-│   ├── flow-router.js          # 页面路由与主流程
-│   ├── prototype-engine.js     # 交互与 API 接入
-│   └── pages/                  # 各页面源码
-├── .claude/skills/             # 人物 Skill 与调研资料
-├── scripts/                    # 导出、备份、统计、分析工具
-├── deploy/                     # Nginx、systemd 与数据运维配置
-├── data/                       # 本地数据库与导出目录
-└── .github/workflows/          # GitHub Actions 烟雾检查
+├── backend/                  # FastAPI 后端
+│   ├── app.py                # 入口与路由注册
+│   ├── distillation.py       # 分身蒸馏
+│   ├── matching.py           # 匹配打分
+│   ├── tongpin.py            # 今日同频、广场同频率、搭子提醒、搜索
+│   ├── community_v2.py       # 社区：好友圈、校园、谁是本人
+│   ├── who.py / live.py      # 现场大屏：谁是本人、观点擂台
+│   ├── zhihu_oauth.py        # 知乎登录与内容导入
+│   ├── zhihu_reco.py         # 知乎个性化推荐
+│   ├── companion.py          # 小搭的推荐与主动提醒
+│   └── routes/               # 各模块接口
+├── frontend/                 # 静态前端
+│   ├── landing-v14.html      # 首页
+│   ├── app.html              # 应用外壳
+│   ├── flow-router.js        # 路由与页面切换
+│   ├── prototype-engine.js   # 页面交互与接口调用
+│   ├── kanshan-pet.js        # 刘看山桌宠
+│   └── pages/                # 各页面，live/ 是现场大屏
+├── extension/                # 知乎「分身评论」浏览器插件
+├── model_service/            # 早期的人物模型服务
+├── scripts/                  # 数据导出、备份、统计
+├── deploy/                   # Nginx、systemd 和发布脚本
+└── docs/                     # 设计文档与参赛材料（docs/hackathon/）
 ```
-
-## 验证状态
-
-当前仓库已完成以下基础验证：
-
-- FastAPI 业务应用和模型服务能够加载；
-- 认证、Onboarding、画像保存、数字人对话和聊天历史链路已接通；
-- 匹配接口能够返回排序、分数和解释标签；
-- 好友申请、真人私信、社区帖子与评论具备持久化模型；
-- 模型不可用时，人物聊天和语义向量均有受限降级路径；
-- GitHub Actions 执行依赖安装、导入检查、路由检查和文档完整性检查；
-- Demo 运行过程见[参赛演示材料](https://disk.pku.edu.cn/link/AA881213215C314A5F990FFC16AE22EB31)。
-
-当前验证主要面向 MVP 链路和烟雾检查，不等同于完整的生产级自动化测试或大规模用户实验。项目不会把演示数据直接当作真实效果指标。
 
 ## AI 与开源工具使用说明
 
-Darlink 使用 AI 的方式分为两类。
+- **产品运行时**：调用豆包完成小搭对话、画像蒸馏、分身回复、今日同频的「分身猜你」和「谁是本人」的分身作答；调用知乎开放平台读取热榜、搜索结果和授权用户的公开内容。模型输出会先解析成结构化数据再写入画像，解析失败不会覆盖已有画像。
+- **开发过程**：团队使用 AI 辅助编程、调试和文案整理，所有改动都经过人工审阅和联调。
+- **没有训练或微调基础大模型**，我们不会把提示词工程和 API 调用说成「自研模型」。
+- 主要开源组件：FastAPI、SQLAlchemy、Pydantic、HTTPX、Uvicorn，版本见 `backend/requirements.txt`。
 
-### 产品运行时
+## 团队分工
 
-- 调用 ARK、DeepSeek 或 OpenAI-compatible API 完成引导对话、画像分析和 AI Twin 回复；
-- 使用 Sentence Transformers 生成语义向量；
-- 使用团队整理和编写的 Skill 文件约束人物知识、表达方式和身份边界；
-- 使用结构化 JSON 协议把模型输出转化为可计算的画像，而不是直接把聊天回复当作匹配结果。
-
-### 开发过程
-
-团队可以使用 AI 辅助编程、文案生成、调试和资料整理，但对生成结果进行人工审阅、修改和系统集成。项目的产品流程、画像协议、匹配方法、数据模型、前后端接口及部署结构均落实为仓库中的可检查代码。
-
-本项目目前没有训练或微调基础大模型，因此不会将提示词工程、API 调用或结构化蒸馏表述为“自主训练模型”。
-
-主要开源组件包括 FastAPI、SQLAlchemy、Pydantic、HTTPX、Sentence Transformers、NumPy 和 Uvicorn。具体版本见各目录下的 `requirements.txt`。
-
-## 数据安全与隐私
-
-AI Twin 涉及用户邮箱、问卷、画像和聊天记录，因此隐私不是附加功能，而是系统设计的一部分。
-
-当前 MVP 采取的基本措施包括：
-
-- API Key 和 SMTP 密钥只通过环境变量配置；
-- 密码使用哈希保存，不存储明文密码；
-- 公开卡片与完整画像分开组织，前端只展示用于匹配的有限信息；
-- 模型输出在写入前进行结构化解析，解析失败不覆盖原画像；
-- 生产部署关闭固定测试验证码和开发验证码回显；
-- 数据分析脚本应只处理授权数据，公开展示前必须匿名化。
-
-当前仓库仍处于 MVP 阶段。正式生产部署前还需要完成：
-
-- 从公开仓库和 Git 历史中移除真实数据库、原始聊天导出和其他个人数据；
-- 增加用户主动导出、删除和撤回画像授权的接口；
-- 明确数据保存周期和第三方模型调用告知；
-- 增加接口限流、权限审计、日志脱敏和更完整的安全测试；
-- 根据规模将 SQLite 迁移到具备更完善权限管理的数据库。
-
-## 团队协作与分工
-
-Darlink 由团队围绕同一产品闭环协同开发，主要工作分为：
-
-| 工作方向 | 主要内容 |
+| 方向 | 主要内容 |
 | --- | --- |
-| 产品与用户研究 | 场景选择、用户流程、问卷结构、产品定位和反馈收集 |
-| 交互与视觉 | Landing、Onboarding、数字人广场、匹配、聊天和社区界面 |
-| 后端与数据 | 认证、数据库、会话、好友、私信、社区和数据工具 |
-| AI 与算法 | 画像协议、用户 Skill、增量蒸馏、语义向量和匹配算法 |
-| 工程与部署 | 模型服务、前后端联调、Nginx、备份、统计和发布流程 
-
-## 后续计划
-
-1. 在通班内部开展小规模、知情同意的种子测试；
-2. 使用真实的接受率、会话深度和组队结果校准匹配权重；
-3. 增加用户对 AI Twin 画像的查看、纠错和删除能力；
-4. 为匹配理由加入更细粒度的证据来源和置信度；
-5. 完善单元测试、接口测试、安全检查和持续部署；
-6. 迁移到 PostgreSQL，并根据需要引入向量索引；
-7. 增加面向课程组队、科研合作和班级活动的专用模式。
-
-## 贡献与反馈
-
-欢迎通过 GitHub Issues 或[反馈问卷](https://v.wjx.cn/vm/eRwV0sS.aspx)提交建议。参与代码贡献前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+| 产品与设计 | 场景选择、用户流程、知乎风格界面、首页与刘看山形象 |
+| 前端 | 应用页面、社区、广场、登录与知乎接入的前端部分 |
+| 后端与数据 | 账号、数据库、社区、好友私信、知乎登录与内容导入、部署运维 |
+| AI 与算法 | 分身蒸馏、匹配打分、今日同频、谁是本人、小搭 |
 
 ## License
 
-本项目代码采用 [MIT License](LICENSE)。人物资料、第三方图片、模型和外部服务仍分别受其原始许可与使用条款约束。
+代码采用 [MIT License](LICENSE)。第三方图片、知乎内容和外部服务分别受其原始许可与使用条款约束。
 
 ---
 
-**Darlink — 先让 AI 帮你表达，再把真正合适的人带到彼此面前。**
+**Darlink — 先让分身帮你表达，再把真正同频的人带到彼此面前。**
