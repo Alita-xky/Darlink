@@ -1,4 +1,6 @@
 """Routes for "用知乎账号登录". The logic lives in backend/zhihu_oauth.py."""
+import hashlib
+import hmac
 import os
 import time
 from typing import Optional
@@ -46,21 +48,48 @@ async def zhihu_status():
     return {"ok": True, "enabled": zhihu_oauth.configured()}
 
 
+def _sign(value: str) -> str:
+    key = (zhihu_oauth.app_key() or os.getenv("LIVE_HOST_SECRET", "") or "darlink").encode()
+    return hmac.new(key, value.encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _signed(value: str, sig: str) -> bool:
+    return bool(sig) and hmac.compare_digest(sig, _sign(value))
+
+
+def _request_host(request: Request) -> str:
+    return (request.headers.get("x-forwarded-host") or request.headers.get("host") or "").split(",")[0].split(":")[0].strip().lower()
+
+
+def _same_host(url: str, host: str) -> bool:
+    try:
+        return bool(host) and (urlparse(url).hostname or "").lower() == host
+    except ValueError:
+        return False
+
+
 @router.get("/api/auth/zhihu/start")
-async def zhihu_start(return_to: str = Query("")):
-    target = return_to if _allowed_return(return_to) else DEFAULT_RETURN
+async def zhihu_start(request: Request, return_to: str = Query(""), sig: str = Query("")):
+    own_host = _request_host(request)
+    ok = _signed(return_to, sig) or _allowed_return(return_to) or _same_host(return_to, own_host)
+    target = return_to if ok and return_to else DEFAULT_RETURN
     if not zhihu_oauth.configured():
         return _back(target, zhihu_error="not_configured")
+    callback = urlparse(zhihu_oauth.redirect_uri())
+    if callback.hostname and own_host and own_host != callback.hostname.lower():
+        # Zhihu only sends people back to the registered callback host; start there so the return cookie lives on it
+        hop = f"{callback.scheme}://{callback.netloc}/api/auth/zhihu/start?{urlencode({'return_to': target, 'sig': _sign(target)})}"
+        return RedirectResponse(hop, status_code=302)
     resp = RedirectResponse(zhihu_oauth.authorize_url(), status_code=302)
-    resp.set_cookie(RETURN_COOKIE, target, max_age=600, httponly=True, samesite="lax")
+    resp.set_cookie(RETURN_COOKIE, f"{target}|{_sign(target)}", max_age=600, httponly=True, samesite="lax")
     return resp
 
 
 @router.get("/api/auth/zhihu/callback")
 async def zhihu_callback(request: Request):
-    target = request.cookies.get(RETURN_COOKIE) or DEFAULT_RETURN
-    if not _allowed_return(target):
-        target = DEFAULT_RETURN
+    raw = request.cookies.get(RETURN_COOKIE) or ""
+    value, _, sig = raw.strip('"').rpartition("|")
+    target = value if value and _signed(value, sig) else DEFAULT_RETURN
     code = request.query_params.get("authorization_code") or request.query_params.get("code") or ""
     if not code:
         return _back(target, zhihu_error="denied")
