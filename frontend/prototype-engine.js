@@ -4578,6 +4578,11 @@
     render();
   }
 
+  // 问题反馈: the same questionnaire link as the landing page footer
+  function feedbackLinkMarkup() {
+    return `<a class="darlink-feedback-link" href="https://v.wjx.cn/vm/eRwV0sS.aspx" target="_blank" rel="noopener" data-darlink-local-control="true"><span class="full">${copy("Feedback", "问题反馈", "問題反饋")}</span><span class="short">${copy("Feedback", "反馈", "反饋")}</span></a>`;
+  }
+
   function renderHomeTopbar(activeKey = "discover") {
     const items = [
       ["discover", copy("Discover", "发现", "發現")],
@@ -4591,6 +4596,7 @@
           ${items.map(([key, label]) => `<a href="#" class="${activeKey && key === activeKey ? "is-active" : ""}">${label}</a>`).join("")}
         </div>
         <div class="darlink-standard-actions">
+          ${feedbackLinkMarkup()}
           ${langSwitchMarkup()}
           ${userTopbarAvatarMarkup()}
         </div>
@@ -11004,7 +11010,7 @@
       .darlink-standard-tabs a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 13px;border-radius:999px;color:#444444;text-decoration:none;font-size:14px;font-weight:850;transition:background .18s ease,color .18s ease,transform .18s ease;white-space:nowrap}
       .darlink-standard-tabs a:hover{background:rgba(255,255,255,.58);color:#175199;transform:translateY(-1px)}
       .darlink-standard-tabs a.is-active{background:linear-gradient(135deg,rgba(196,220,255,.42),rgba(108,182,255,.28));color:#0b2a5b;box-shadow:inset 0 0 0 1px rgba(23,114,246,.1)}
-      .darlink-standard-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+      .darlink-standard-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}.darlink-feedback-link{display:inline-flex;align-items:center;height:34px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.56);border:1px solid rgba(23,114,246,.12);color:#1772f6;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap}.darlink-feedback-link:hover{background:#fff}.darlink-feedback-link .short{display:none}@media(max-width:480px){.darlink-feedback-link{height:30px;padding:0 10px;font-size:12px}.darlink-feedback-link .full{display:none}.darlink-feedback-link .short{display:inline}}
       .darlink-standard-avatar{border:1px solid rgba(255,255,255,.62);background:rgba(255,255,255,.58);color:#175199;box-shadow:0 10px 24px rgba(31,42,68,.08);cursor:pointer}
       .darlink-standard-avatar{width:42px;height:42px;border-radius:999px;padding:0;overflow:hidden}
       .darlink-standard-avatar img{width:100%;height:100%;object-fit:cover;display:block}
@@ -11274,6 +11280,7 @@
           ${items.map(([key, label]) => `<a href="#" class="${activeKey && key === activeKey ? "is-active" : ""}">${label}</a>`).join("")}
         </div>
         <div class="darlink-standard-actions">
+          ${feedbackLinkMarkup()}
           ${langSwitchMarkup()}
           ${userTopbarAvatarMarkup()}
         </div>

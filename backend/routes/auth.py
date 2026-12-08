@@ -351,14 +351,31 @@ async def guest_status():
     return {'ok': True, 'enabled': GUEST_LOGIN}
 
 
+# Each visitor gets a private copy of that account (guest_clone.py), so one visitor's chats and answers
+# never reach the next visitor or reshape the preset twin. DARLINK_GUEST_PER_VISITOR=0 shares the account.
+GUEST_PER_VISITOR = os.getenv("DARLINK_GUEST_PER_VISITOR", "1") == "1"
+
+
 @router.post('/api/auth/guest')
-async def guest_login():
+async def guest_login(request: Request):
     if not GUEST_LOGIN:
         return {'ok': False, 'reason': 'guest_disabled'}
-    user_token = crud.get_or_create_user_token(GUEST_EMAIL)
+    email, user_token = GUEST_EMAIL, None
+    if GUEST_PER_VISITOR:
+        import guest_clone
+        import tongpin
+        ip = (request.headers.get('cf-connecting-ip') or (request.headers.get('x-forwarded-for') or '').split(',')[0].strip()
+              or (request.client.host if request.client else ''))
+        if not guest_clone.allow(ip):
+            return {'ok': False, 'reason': 'guest_busy'}
+        made = guest_clone.clone(GUEST_EMAIL, {t['topic_key'] for t in tongpin.daily_topics()})
+        if made:
+            email, user_token = made
+    if not user_token:
+        user_token = crud.get_or_create_user_token(GUEST_EMAIL)
     if not user_token:
         return {'ok': False, 'reason': 'guest_unavailable'}
-    resp = _session_resp(GUEST_EMAIL, user_token)
+    resp = _session_resp(email, user_token)
     resp['session']['mode'] = 'guest'
     return resp
 
