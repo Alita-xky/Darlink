@@ -68,7 +68,7 @@ flowchart LR
 | 功能 | 做什么 | 主要代码 |
 | --- | --- | --- |
 | 知乎一键登录 | 用知乎账号授权登录，读取公开内容生成名片 | `backend/zhihu_oauth.py`、`backend/routes/zhihu_login.py` |
-| 游客进入 | 一个共享的演示账号，评委免注册体验 | `backend/routes/auth.py` |
+| 游客进入 | 免注册体验：每人拿到一份预设账号的独立副本，互不影响，也不会改动预设 | `backend/guest_clone.py`、`backend/routes/auth.py` |
 | 小搭 | 引导你完成画像，平时陪你聊学习和生活；会从平台上推荐真实同学，还会主动提醒和你对得上的找搭子帖 | `backend/routes/ai.py`、`backend/companion.py` |
 | 分身生成与持续蒸馏 | 把问卷、聊天、发帖、表态整理成画像和分身的说话方式，之后越用越像 | `backend/distillation.py`、`backend/user_skill_builder.py` |
 | 今日同频 | 每日同题、分身先猜、同边的人、今日同频之人和最佳辩友、连续打卡 | `backend/tongpin.py`、`backend/routes/tongpin.py` |
@@ -131,6 +131,7 @@ flowchart LR
 - 聊天页会标明对方是 AI 分身；本人能看到分身的聊天，并随时亲自回复。
 - 「仅好友」的帖子只有好友能看到，陌生人读不到它的评论，也不会被学进分身。
 - 注册需要大学邮箱；密码哈希保存；API 密钥只放在服务器的 `.env` 里，不进仓库。
+- 每个游客用的是自己的副本，看不到别的游客的聊天和私信，副本也不会出现在分身广场上。
 - 现场游戏（观点擂台、谁是本人大屏）的数据只存在内存里，不写进数据库。
 - 知乎登录完回到哪个网站，这个地址经过签名校验，防止登录凭证被引到别人的网站。
 
@@ -175,7 +176,7 @@ flowchart TB
 | --- | --- | --- |
 | `https://darlink2026.github.io/` | 对外主链接。GitHub Pages 上的静态前端，接口转发到 `backend.json` 里的地址 | 正式站 |
 | `https://alitaxky.icu/darlink/` | 备用链接。跳转到正式站当前的隧道地址，每 2 分钟自动更新 | 正式站 |
-| `https://alitaxky.icu/darlink-demo/` | 演示站，虚构数据，「游客进入」直接进评委账号 | 演示站 |
+| `https://alitaxky.icu/darlink-demo/` | 演示站，虚构数据，「游客进入」拿到一份评委账号的副本（带好友和动态） | 演示站 |
 
 - **正式站**：后端 `darlink-backend`（8000），Nginx 8080，隧道 `darlink-tunnel`。地址由 `darlink-publish-url` 定时写进 `Alita-xky.github.io` 的 `darlink/backend.json`。详见 `deploy/server/README.md`。
 - **知乎登录**：知乎只接受申请应用时登记的回调地址。目前登记的是一个固定的隧道地址（就是 Pages 仓库 `backend.json` 里那个），它指向正式站的 Nginx（8020 端口）。**这个隧道不要重启**，否则地址会变，`darlink2026.github.io` 和知乎登录都会失效。从其他地址发起的知乎登录，会先自动中转到这个地址。
@@ -222,7 +223,8 @@ cd frontend && python3 -m http.server 54114
 | `ZHIHU_OAUTH_APP_ID`、`ZHIHU_OAUTH_APP_KEY`、`ZHIHU_OAUTH_REDIRECT_URI` | 知乎一键登录；回调地址必须和知乎登记的一字不差 |
 | `DARLINK_APP_URL`、`DARLINK_ALLOWED_RETURN_HOSTS` | 知乎登录完默认回到哪里，以及允许回跳的域名 |
 | `DARLINK_CORS_ORIGINS` | 允许跨域调用后端的前端，例如 `https://darlink2026.github.io` |
-| `DARLINK_GUEST_LOGIN`、`DARLINK_GUEST_EMAIL` | 是否开启「游客进入」，以及游客共用哪个账号 |
+| `DARLINK_GUEST_LOGIN`、`DARLINK_GUEST_EMAIL` | 是否开启「游客进入」，以及用哪个账号当游客预设（每个游客拿到它的一份副本） |
+| `DARLINK_GUEST_PER_VISITOR` | 默认 1：每个游客一份副本；设成 0 则所有游客共用预设账号 |
 | `LIVE_HOST_SECRET` | 开现场大屏房间的主持人口令 |
 | `SMTP_HOST`、`SMTP_USER`、`SMTP_PASSWORD` | 邮箱验证码 |
 | `DARLINK_EXTRA_EMAIL_DOMAINS` | 除大学邮箱外额外允许注册的域名 |
