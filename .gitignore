@@ -32,4 +32,5 @@ data/exports/
 *.backup-*
 *.log
 data/zhihu_reco_state.json
+data/interest_state.json
 data/*.tmp

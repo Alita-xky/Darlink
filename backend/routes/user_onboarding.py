@@ -5,7 +5,6 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 import crud
-import zhihu_oauth
 import embeddings
 from db import SessionLocal
 from fastapi import APIRouter, Query
@@ -123,7 +122,7 @@ def _merge_existing_avatar(public_card: dict, user_id: int) -> dict:
                 if avatar:
                     existing_public["avatar"] = avatar
                     break
-    avatar = existing_public.get("avatar") or existing_public.get("avatar_url") or zhihu_oauth.avatar_url(user_id)
+    avatar = existing_public.get("avatar") or existing_public.get("avatar_url")
     if avatar and "avatar" not in public_card:
         public_card["avatar"] = avatar
     return public_card
@@ -247,11 +246,6 @@ async def onboarding_complete(req: OnboardingCompleteReq):
         req.twinName,
         req.twinTags,
     )
-    # Zhihu login: the imported Zhihu portrait seeds the twin and the matching text.
-    zhihu_md = zhihu_oauth.digest_markdown(zhihu_oauth.current_digest(user.id))
-    if zhihu_md:
-        skill_md = f"{skill_md.rstrip()}\n\n{zhihu_md}\n"
-        profile_text = f"{profile_text}\n{zhihu_md}"
     vector = embeddings.embed_text(profile_text)
     category = _intent_category(req.intent)
     paths_to_publish = _collect_paths_to_publish(req)
@@ -308,7 +302,7 @@ async def onboarding_complete(req: OnboardingCompleteReq):
     )
     invalidate_user_twin_cache(user.id)
     if skill_in_background:
-        _spawn(_write_full_skill(user.id, skill_args, zhihu_md, published_at))
+        _spawn(_write_full_skill(user.id, skill_args, published_at))
 
     return {
         "ok": True,
@@ -329,11 +323,9 @@ def _spawn(coro) -> None:
     task.add_done_callback(_background_tasks.discard)
 
 
-async def _write_full_skill(user_id: int, skill_args: dict, zhihu_md: str, generation: str) -> None:
+async def _write_full_skill(user_id: int, skill_args: dict, generation: str) -> None:
     try:
         skill_md = await user_skill_builder.build_onboarding_skill(**skill_args)
-        if zhihu_md:
-            skill_md = f"{skill_md.rstrip()}\n\n{zhihu_md}\n"
         if crud.set_onboarding_skill(user_id, skill_md, generation):
             invalidate_user_twin_cache(user_id)
     except Exception as exc:

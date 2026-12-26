@@ -363,41 +363,12 @@ def _meta(html: str, *names):
     return ""
 
 
-def _zhihu_cached(url: str) -> Optional[dict]:
-    """Zhihu blocks scrapers; use what the hot list / search caches already know about this link."""
-    m = re.search(r"/question/(\d+)|/p/(\d+)", url)
-    if not m:
-        return None
-    key = m.group(1) or m.group(2)
-    pools = []
-    try:
-        from routes import zhihu as zr
-        pools.append(((zr._cache.get("payload") or {}).get("items") or []))
-    except Exception:
-        pass
-    try:
-        import zhihu_reco
-        for hit in zhihu_reco._search_cache.values():
-            pools.append(hit.get("items") or [])
-    except Exception:
-        pass
-    for pool in pools:
-        for item in pool:
-            if key in (item.get("url") or ""):
-                return {"title": item.get("title", ""), "summary": item.get("summary", ""), "thumbnail": item.get("thumbnail", "")}
-    return None
-
-
 async def link_preview(url: str) -> dict:
     url = (url or "").strip()
     if not re.match(r"^https?://", url) or len(url) > 500:
         return {"ok": False, "reason": "bad_url"}
     host = urlparse(url).hostname or ""
     result = {"url": url, "domain": host, "title": "", "summary": "", "thumbnail": ""}
-    if host.endswith("zhihu.com"):
-        cached = _zhihu_cached(url)
-        if cached:
-            result.update(cached)
     if not result["title"]:
         current = url
         try:
@@ -417,7 +388,7 @@ async def link_preview(url: str) -> dict:
                         m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
                         title = m.group(1) if m else ""
                     title = _html.unescape(title)
-                    result["title"] = _clean(re.sub(r"\s*[-|–—]\s*知乎\s*$", "", title), 120)
+                    result["title"] = _clean(title, 120)
                     result["summary"] = _clean(_html.unescape(_meta(html, "og:description", "description", "twitter:description")), 200)
                     image = _meta(html, "og:image", "twitter:image")
                     if image:
@@ -433,7 +404,7 @@ async def link_preview(url: str) -> dict:
 async def twin_draft(user_id: int, kind: str, hint: str) -> Optional[dict]:
     """The user's twin drafts a post in their voice; the user edits and publishes it themselves."""
     import distillation
-    from zhihu_reco import _llm, _parse_json
+    from llm_light import llm as _llm, parse_json as _parse_json
 
     system = distillation.build_plaza_twin_system_prompt(user_id, "zhHans", adaptive_lang=False)
     kind_note = {"buddy": "一条「找搭子」帖：说清想约什么、什么氛围、希望什么样的人", "poll": "一条投票帖的引子：抛一个有趣的二选一问题",

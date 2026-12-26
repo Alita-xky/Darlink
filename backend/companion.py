@@ -1,63 +1,26 @@
-"""Companion helpers for Xiaoda: grounded answers and a proactive opener.
+"""Companion helpers for Xiaoda: a proactive opener and real classmates to recommend.
 
-- ground(): for knowledge / advice questions, look up a few well-voted real discussions (Zhihu
-  search, cached) and hand them to the model as references; the client shows them as a small
-  "参考了 N 条讨论" chip.
 - opener(): when the chat opens, Xiaoda speaks first, picking up the user's latest stance, their
   interests or what they talked about last time.
+- people_prompt(): the user's top plaza matches, so Xiaoda can name real classmates.
 """
-import os
 import re
 from typing import Dict, List, Optional
 
-_ASKING = re.compile(r"(怎么|如何|为什么|为啥|推荐|建议|哪个|哪些|值得|区别|经验|攻略|是什么|要不要|该不该|好不好|靠谱|方法|技巧|\?|？)")
-_SMALLTALK = re.compile(r"^(你好|hi|hello|在吗|哈哈|嗯|好的|谢谢|晚安|早安)", re.I)
-
-
-def wants_grounding(text: str) -> bool:
-    text = (text or "").strip()
-    return 6 <= len(text) <= 200 and bool(_ASKING.search(text)) and not _SMALLTALK.match(text)
-
-
-async def ground(text: str, limit: int = 3) -> List[Dict]:
-    if not wants_grounding(text):
-        return []
-    import zhihu_reco
-
-    secret = os.getenv("ZHIHU_ACCESS_SECRET", "").strip()
-    query = re.sub(r"[？?！!。，,\s]+", " ", text).strip()[:38]
-    try:
-        items = await zhihu_reco.search(query, secret)
-    except Exception:
-        return []
-    refs = [i for i in items if i.get("votes", 0) >= 5 and not zhihu_reco._BLOCK_WORDS.search(i["title"])]
-    refs.sort(key=lambda i: -i.get("votes", 0))
-    return [{"title": r["title"], "url": r["url"], "votes": r["votes"], "summary": r["summary"][:120]} for r in refs[:limit]]
-
-
-def refs_prompt(refs: List[Dict]) -> str:
-    if not refs:
-        return ""
-    lines = "\n".join(f"{i}. {r['title']}：{r['summary']}（{r['votes']} 人赞同）" for i, r in enumerate(refs, 1))
-    return (
-        "\n\n[参考资料：下面是真实用户对类似问题的高赞讨论。挑有用的观点融进你的回答，用你自己的语气说，"
-        "可以说「有不少人的经验是…」，不要逐条复述，不要提网站名，不要编造资料里没有的事实。]\n" + lines
-    )
-
 
 async def opener(user_id: int, recent: List[Dict], lang: str = "zhHans") -> Optional[str]:
+    import interests as interest_profiles
     import stances
-    import zhihu_reco
-    from zhihu_reco import _llm
+    from llm_light import llm as _llm
 
     bits = []
     mine = stances.user_stances(user_id, 3)
     if mine:
         s = mine[0]
         bits.append(f"TA 最近在「{s['question']}」上表态：{s['stance']}" + (f"，理由：{s['reason']}" if s["reason"] else ""))
-    interests = (zhihu_reco._user_state(user_id).get("interests") or {}).get("queries") or []
-    if interests:
-        bits.append("TA 的兴趣：" + "、".join(q["q"] for q in interests[:4]))
+    queries = interest_profiles.user_interests(user_id).get("queries") or []
+    if queries:
+        bits.append("TA 的兴趣：" + "、".join(q["q"] for q in queries[:4]))
     nudge = None
     try:  # a buddy post that fits this user: Xiaoda brings it up first
         import tongpin

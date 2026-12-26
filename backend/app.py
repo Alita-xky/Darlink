@@ -154,7 +154,7 @@ async def index():
     return HTMLResponse("<h1>Darlink</h1><p>Front-end not found</p>")
 
 
-from routes import auth, persona, chat, profile, distill, ai, contextual_chat, user_onboarding, plaza, friends, matching, community, zhihu, stances, icebreaker, live, companion, community_v2
+from routes import auth, persona, chat, profile, distill, ai, contextual_chat, user_onboarding, plaza, friends, matching, community, stances, icebreaker, live, companion, community_v2
 
 app.include_router(auth.router)
 app.include_router(persona.router)
@@ -168,7 +168,6 @@ app.include_router(plaza.router)
 app.include_router(friends.router)
 app.include_router(matching.router)
 app.include_router(community.router)
-app.include_router(zhihu.router)
 app.include_router(stances.router)
 app.include_router(icebreaker.router)
 app.include_router(live.router)
@@ -182,9 +181,6 @@ from routes import tongpin as tongpin_routes
 app.include_router(tongpin_routes.router)
 from routes import who as who_routes
 app.include_router(who_routes.router)
-from routes import zhihu_login as zhihu_login_routes, zhihu_answer as zhihu_answer_routes
-app.include_router(zhihu_login_routes.router)
-app.include_router(zhihu_answer_routes.router)
 @app.get('/health')
 async def health():
     return {'ok': True, 'status': 'ok'}

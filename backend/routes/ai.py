@@ -11,7 +11,6 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 import crud
-import zhihu_oauth
 
 
 router = APIRouter(prefix="/api/ai")
@@ -49,7 +48,7 @@ class XiaodaAnalyzeRequest(BaseModel):
     intent: str
     questionnaire: Dict[str, Any] = {}
     persona: Dict[str, Any] = {}
-    user_token: str = ""  # when set and the user signed in with Zhihu, their Zhihu digest feeds the cards
+    user_token: str = ""
 
 
 async def init_http_client() -> None:
@@ -323,8 +322,8 @@ def _questionnaire_for_intent(questionnaire: dict, intent: str) -> dict:
 
 
 CARD_SYSTEM_PROMPT = (
-    "你是一个观察力很强、说话真诚的朋友。你读完一个人回答过的问题、聊过的话、"
-    "在知乎上写过和收藏过的东西之后，要写出别人一读就能认出“这就是 TA”的个人名片。"
+    "你是一个观察力很强、说话真诚的朋友。你读完一个人回答过的问题、聊过的话之后，"
+    "要写出别人一读就能认出“这就是 TA”的个人名片。"
     "你只输出严格的 JSON。"
 )
 
@@ -342,18 +341,16 @@ def _analysis_prompt(req: XiaodaAnalyzeRequest) -> str:
     }.get(req.lang, "所有字段使用简体中文。")
     intent = (req.intent or "").strip().lower()
     scoped_questionnaire = _questionnaire_for_intent(req.questionnaire, req.intent)
-    digest, snapshot = _zhihu_digest(req)
-    zhihu = zhihu_oauth.card_evidence(digest, snapshot)
     return (
         "请根据下面关于这个人的材料，为 Darlink（校园 AI 分身社交）写 3 张个人名片卡。"
         "名片会出现在 TA 的个人主页和同学能看到的分身广场上。\n\n"
         "【怎么写】\n"
         "- 像一个认识 TA 很久的朋友在介绍 TA，用“TA”指代，不写名字。\n"
         "- 写具体的观察，不写形容词清单。好的写法是从材料里找出一个规律或反差，"
-        "比如“收藏的几乎都是求职经验帖，看得出 TA 在给自己铺路，但也会存几篇医美和短发的帖子，生活里没那么紧绷”。\n"
+        "比如“三个问题都绕回实习和作品集，看得出 TA 在给自己铺路，但聊到周末又会说想去看海，生活里没那么紧绷”。\n"
         "- 每一句都要能在材料里找到依据；材料没提到的经历、性格、家庭、收入一律不写。材料少就写短，不要硬凑。\n"
         "- 不用简历腔和空话：同频、致力于、热爱生活、积极向上、多元视角、综合素质 这类词不要出现。\n"
-        "- 不提“问卷”“知乎”“数据”“材料”这些词，也不说自己是 AI。\n"
+        "- 不提“问卷”“数据”“材料”这些词，也不说自己是 AI。\n"
         "- 文字里要用引号时用「」，不要用英文双引号，免得 JSON 出错。\n\n"
         "【三张卡分别写，第一张是主角】\n"
         "1. 一句话认识 TA：TA 现在最在意、最花心思的事，以及看得出来的原因。这张会放大显示，title 要像一句让人想认识 TA 的介绍，body 写 60 到 100 个字。\n"
@@ -364,14 +361,13 @@ def _analysis_prompt(req: XiaodaAnalyzeRequest) -> str:
         "- label：固定写「一句话认识 TA」「和人相处」「想找的人」。\n"
         "- title：一句具体的判断，8 到 18 个字，要能单独读懂，不要只写类别名。\n"
         "- tags：每张 1 到 3 个具体名词（如「暑期实习」「模拟面试」），三张加起来不重复。"
-        "只选和这条路径、和 TA 最在意的事有关的词；收藏里偶尔出现的生活琐事（看病、维权、购物之类）不要做成标签。不要「学习」「社交」这种泛词。\n"
+        "只选和这条路径、和 TA 最在意的事有关的词；偶尔提到的生活琐事（看病、维权、购物之类）不要做成标签。不要「学习」「社交」这种泛词。\n"
         f"- {lang_rule}\n"
         '只返回 JSON，形如 {"cards":[{"label":"...","title":"...","body":"...","tags":["..."]},{...},{"label":"...","title":"...","body":"...","tags":["..."],"opener":"..."}]}，不要 markdown 代码块，不要解释。\n'
         f"只写 intent={intent} 这条路径；材料里如果有其他路径（study/social/romance）的回答，忽略它们。\n\n"
         "【材料】\n"
         f"基本信息和这条路径的回答：{json.dumps(scoped_questionnaire, ensure_ascii=False)}\n"
         f"和小搭聊天时的回答（语气、幽默、边界、安慰方式）：{json.dumps(req.persona, ensure_ascii=False)}\n"
-        + (f"知乎上的公开内容（标题和摘要）：\n{zhihu}\n" if zhihu else "")
     )
 
 
@@ -941,11 +937,8 @@ async def ai_chat(req: XiaodaChatRequest):
     try:
         system = _system_prompt_prefix(req.lang) + _system_prompt(req.lang, req.phase)
         user = _chat_user_prompt(req)
-        refs = []
-        if str(req.phase) == "free":  # knowledge questions get real discussions as references
+        if str(req.phase) == "free":
             import companion
-            refs = await companion.ground(req.answer)
-            user += companion.refs_prompt(refs)
             if req.user_token and companion.wants_people(req.answer):
                 user += await companion.people_prompt(req.user_token)
         reply, provider = await _call_llm(
@@ -957,7 +950,7 @@ async def ai_chat(req: XiaodaChatRequest):
         if not reply or not reply.strip():
             raise RuntimeError("empty_llm_response")
         reply = await _ensure_reply_language(reply, req.lang)
-        return {"ok": True, "provider": provider, "reply": reply, "normalized_answer": req.answer, "refs": refs}
+        return {"ok": True, "provider": provider, "reply": reply, "normalized_answer": req.answer}
     except RuntimeError as exc:
         reason = str(exc)
         return {"ok": False, "provider": "volcengine-ark", "reason": reason, "error": _localized_error(req.lang, reason)}
@@ -967,36 +960,14 @@ async def ai_chat(req: XiaodaChatRequest):
 
 @router.post("/chat/stream")
 async def ai_chat_stream(req: XiaodaChatRequest):
-    refs = []
-    extra_user = ""
-    if str(req.phase) == "free":  # knowledge questions get real discussions as references
-        import companion
-        refs = await companion.ground(req.answer)
-        extra_user = companion.refs_prompt(refs)
     generator = _sse_generator(
         system=_system_prompt_prefix(req.lang) + _system_prompt(req.lang, req.phase),
-        user=_chat_user_prompt(req) + extra_user,
+        user=_chat_user_prompt(req),
         max_tokens=int(os.getenv("AI_CHAT_MAX_TOKENS", "1024")),
         temperature=float(os.getenv("AI_CHAT_TEMPERATURE", "0.68")),
-        extra_done={"lang": req.lang, "normalized_answer": req.answer, "refs": refs},
+        extra_done={"lang": req.lang, "normalized_answer": req.answer},
     )
     return StreamingResponse(generator, media_type="text/event-stream", headers=SSE_HEADERS)
-
-
-def _zhihu_digest(req: XiaodaAnalyzeRequest):
-    user = crud.get_user_by_token(req.user_token) if req.user_token else None
-    if not user:
-        return {}, {}
-    data = zhihu_oauth.load_zhihu(user.id)
-    return (zhihu_oauth.current_digest(user.id) if data else {}), (data.get("snapshot") or {})
-
-
-def _zhihu_fallback_cards(req: XiaodaAnalyzeRequest):
-    digest, snapshot = _zhihu_digest(req)
-    if not digest:
-        return None
-    cards = zhihu_oauth.rule_cards(digest, snapshot, (req.intent or "").strip().lower(), req.questionnaire or {})
-    return {"ok": True, "provider": "zhihu-rule", "cards": cards} if cards else None
 
 
 @router.post("/analyze")
@@ -1023,6 +994,6 @@ async def ai_analyze(req: XiaodaAnalyzeRequest):
         return {"ok": True, "provider": provider, "cards": cards[:3]}
     except RuntimeError as exc:
         reason = str(exc)
-        return _zhihu_fallback_cards(req) or {"ok": False, "provider": "volcengine-ark", "reason": reason, "error": _localized_error(req.lang, reason)}
+        return {"ok": False, "provider": "volcengine-ark", "reason": reason, "error": _localized_error(req.lang, reason)}
     except Exception as exc:
-        return _zhihu_fallback_cards(req) or {"ok": False, "provider": "volcengine-ark", "reason": str(exc), "error": _localized_error(req.lang)}
+        return {"ok": False, "provider": "volcengine-ark", "reason": str(exc), "error": _localized_error(req.lang)}

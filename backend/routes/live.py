@@ -96,9 +96,7 @@ async def host(req: HostBody):
     if not r or req.host_key != r["host_key"]:
         return {"ok": False, "reason": "forbidden"}
     if req.action == "next":
-        from routes.zhihu import zhihu_feed
-        feed = await zhihu_feed(user_token="", tab="foryou")
-        await live.next_topic(r, feed.get("items") or [])
+        await live.next_topic(r)
     elif req.action == "pair":
         await live.make_pairs(r)
     elif req.action == "reveal":

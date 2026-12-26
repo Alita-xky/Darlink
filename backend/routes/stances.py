@@ -1,6 +1,6 @@
 """Stance cards and twin-written takes.
 
-GET  /api/stances/next     next stance card for the user (from their own ranked feed)
+GET  /api/stances/next     next stance card for the user (built-in campus topics)
 POST /api/stances/answer   save a stance, return how everyone voted
 GET  /api/stances/mine     the user's opinion profile
 POST /api/twin/take        a short comment / hot take written by the user's twin, in their voice
@@ -23,12 +23,9 @@ def _user(token: str):
 
 @router.get("/api/stances/next")
 async def stances_next(user_token: str = "", skip: str = ""):
-    from routes.zhihu import zhihu_feed
-
     user = _user(user_token)
-    feed = await zhihu_feed(user_token=user_token if user else "", tab="foryou")
     skip_keys = {k for k in skip.split(",") if k}
-    card = await stances.next_card(user.id if user else None, feed.get("items") or [], skip_keys)
+    card = stances.next_card(user.id if user else None, skip_keys)
     if not card:
         return {"ok": False, "reason": "no_topic"}
     return {"ok": True, "card": card, **stances.distribution(card["topic_key"], card["options"])}
@@ -83,7 +80,7 @@ async def twin_take(req: TakeBody):
     if not user:
         return {"ok": False, "reason": "auth_required"}
     import distillation
-    from zhihu_reco import _llm
+    from llm_light import llm as _llm
 
     topic = stances.get_topic(req.topic_key) if req.topic_key else None
     title = (topic or {}).get("question") or req.title.strip()
@@ -116,7 +113,7 @@ class OpenerBody(BaseModel):
 async def twin_opener(req: OpenerBody):
     """The other student's twin opens the chat: natural, from common ground or its latest opinion."""
     import distillation
-    from zhihu_reco import _llm
+    from llm_light import llm as _llm
 
     owner_id = crud.parse_user_profile_id(req.profile_id)
     if not owner_id or not crud.get_plaza_card_by_profile_id(req.profile_id):

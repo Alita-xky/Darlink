@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Tuple
 
 import crud
 import stances
-from zhihu_reco import _llm, _parse_json
+from llm_light import llm as _llm, parse_json as _parse_json
 
 _cache: Dict[Tuple[int, int, str], Tuple[float, dict]] = {}
 CACHE_SECONDS = 24 * 3600

@@ -101,7 +101,7 @@ def next_round(room: dict, question: str = "") -> Optional[dict]:
 
 async def _twin_answer(user_id: int, question: str, length: int, examples: List[str]) -> str:
     import distillation
-    from zhihu_reco import _llm
+    from llm_light import llm as _llm
     try:
         system = distillation.build_plaza_twin_system_prompt(user_id, "zhHans", adaptive_lang=False)
     except Exception:

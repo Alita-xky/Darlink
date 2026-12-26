@@ -14,7 +14,7 @@ import time
 from typing import Dict, List, Optional
 
 import stances
-from zhihu_reco import _llm, _parse_json
+from llm_light import llm as _llm, parse_json as _parse_json
 
 ROOMS: Dict[str, dict] = {}
 MAX_TAKES = 120
@@ -25,13 +25,6 @@ VIBES = {
     "tone": ["吐槽役", "暖心型"],
     "energy": ["i 人", "e 人"],
 }
-
-FALLBACK_TOPICS = [
-    {"question": "早八和晚课，你更恨哪个？", "background": "两种课表，两种痛苦。", "options": ["早八", "晚课", "都还好"]},
-    {"question": "朋友圈该不该屏蔽父母？", "background": "成年人的边界感话题。", "options": ["该屏蔽", "不该", "分组可见"]},
-    {"question": "AI 写的情书算真心吗？", "background": "越来越多人用 AI 帮忙表达。", "options": ["算", "不算", "看改了多少"]},
-    {"question": "室友半夜打游戏，你会直说吗？", "background": "宿舍关系经典难题。", "options": ["直接说", "忍着", "旁敲侧击"]},
-]
 
 
 def _slots() -> asyncio.Semaphore:
@@ -74,17 +67,11 @@ def join(room: dict, nickname: str, vibes: List[str]) -> dict:
     return room["guests"][guest_id]
 
 
-async def next_topic(room: dict, feed_items: List[dict]) -> dict:
-    topic = None
-    for item in feed_items[:16]:
-        card = await stances.make_card(item)
-        if card and card["topic_key"] not in room["used_topics"]:
-            topic = card
-            break
-    if not topic:
-        unused = [t for t in FALLBACK_TOPICS if t["question"] not in room["used_topics"]] or FALLBACK_TOPICS
-        base = random.choice(unused)
-        topic = {**base, "topic_key": base["question"]}
+async def next_topic(room: dict) -> dict:
+    """A campus topic this room has not had yet (the built-in 表个态 list)."""
+    cards = stances.campus_cards()
+    unused = [c for c in cards if c["topic_key"] not in room["used_topics"]] or cards
+    topic = dict(random.choice(unused))
     room["used_topics"].append(topic["topic_key"])
     room.update(topic=topic, topic_no=room["topic_no"] + 1, phase="vote", answers={}, takes=[], pairs=[], votes={})
     return topic

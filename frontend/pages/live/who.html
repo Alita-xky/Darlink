@@ -17,7 +17,7 @@
     .brand { font-size:clamp(20px,1.8vw,30px); font-weight:700; letter-spacing:-.02em; }
     .brand small { margin-left:10px; font-size:.6em; font-weight:600; color:var(--ink2); }
     .host { margin-left:auto; display:flex; align-items:center; gap:14px; max-width:46vw; }
-    .host img { width:clamp(64px,6vw,96px); height:clamp(64px,6vw,96px); object-fit:cover; border-radius:22px; background:#fff; }
+    .host img { width:clamp(64px,6vw,96px); height:clamp(64px,6vw,96px); object-fit:contain; border-radius:22px; background:transparent; }
     .bubble { position:relative; padding:12px 16px; border-radius:18px; background:#fff; color:#1d1d1f; font-size:clamp(14px,1.2vw,20px); font-weight:600; line-height:1.4; }
     .bubble::before { content:""; position:absolute; left:-7px; top:50%; width:14px; height:14px; background:#fff; transform:translateY(-50%) rotate(45deg); border-radius:3px; }
     main { min-height:0; display:flex; flex-direction:column; gap:3vh; }
@@ -76,7 +76,7 @@
   <div class="stage">
     <header>
       <div class="brand">谁是本人<small id="roomLabel"></small></div>
-      <div class="host"><div class="bubble" id="hostLine">台上的同学和 TA 的分身答同一道题，你能认出本人吗？</div><img src="/files/kanshan/kanshan.jpg" alt="刘看山"></div>
+      <div class="host"><div class="bubble" id="hostLine">台上的同学和 TA 的分身答同一道题，你能认出本人吗？</div><img src="/files/landing/dl-heart-coin-red-transparent-v12.webp" alt="小搭"></div>
     </header>
     <main id="main"></main>
     <footer>

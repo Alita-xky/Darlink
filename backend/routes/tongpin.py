@@ -1,6 +1,5 @@
 """同频 endpoints (daily questions, twin guesses, matches), buddy nudges, search and single-post reads."""
 import asyncio
-import os
 from typing import List
 
 from fastapi import APIRouter
@@ -89,24 +88,12 @@ async def nudges_seen(req: NudgeBody):
 
 
 @router.get("/api/community/v2/search")
-async def search(q: str = "", user_token: str = "", zhihu: int = 1):
+async def search(q: str = "", user_token: str = ""):
     q = (q or "").strip()[:30]
     if not q:
-        return {"ok": True, "people": [], "posts": [], "tags": [], "zhihu": []}
+        return {"ok": True, "people": [], "posts": [], "tags": []}
     result = await asyncio.to_thread(tongpin.search, q, _user(user_token))
-    zh = []
-    secret = os.getenv("ZHIHU_ACCESS_SECRET", "").strip()
-    if zhihu and secret and len(q) >= 2:
-        try:
-            import zhihu_reco
-            items = await asyncio.wait_for(zhihu_reco.search(q, secret), timeout=6)
-            import re as _re
-            school = _re.compile(r"小学|初中|高中|中考|高考|幼儿园|孩子|宝宝|家长|[一二三四五六]年级")
-            keep = [it for it in (items or []) if school.search(q) or not school.search(f"{it.get('title', '')} {it.get('summary', '')}")]
-            zh = [{k: it.get(k, "") for k in ("title", "url", "summary", "votes")} for it in keep[:5]]
-        except Exception:
-            zh = []
-    return {"ok": True, **result, "zhihu": zh}
+    return {"ok": True, **result}
 
 
 @router.get("/api/community/v2/posts/{post_id}")
